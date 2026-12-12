@@ -34,7 +34,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **More Silicon Valley props and activities**: pizza box on the kitchen island with an `eat`
   activity, a gold trophy on the credenza, seven local-only parody achievements (settings panel,
   optional toast, off by default) and rotating footer phrases in the agent panel (toggle in settings).
+- **Debug scene `props`**: `#/office?demo=1&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner`
+  starts with no agents and frames one prop with the camera, for visual checks (demo mode only).
 - Tests for roles, profiles, the VR flow and data center layout (21 new).
+
+### Fixed
+
+- The Pied Piper sign and the Hooli banner sit higher so they no longer collide with the data center cable
+  trays or the meeting room TV; the meditation aura is smaller and no longer crosses the floor.
 
 ### Changed
 
