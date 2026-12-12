@@ -257,8 +257,7 @@ export const PLANT_FOOTPRINT: Record<PlantSize, number> = { s: 0.4, m: 0.55, l: 
 
 /** Fixed furniture placements (centers; w along x, d along z unless rotated by yaw). */
 export const PLACES = {
-  serverRack: { x: -4.9, z: -8.55, w: 0.7, d: 0.8, h: 2.0 },
-  bookshelf: { x: -2.4, z: -8.73, w: 2.2, d: 0.45, h: 2.2 },
+  bookshelf: { x: -1.6, z: -8.73, w: 2.2, d: 0.45, h: 2.2 },
   credenza: { x: 1.2, z: -8.75, w: 2.6, d: 0.45, h: 0.62 },
   /** Logo panel on the back wall (flat, not an obstacle). */
   logo: { x: 1.2, y: 1.95, w: 3.6, h: 1.1 },
@@ -317,12 +316,30 @@ export const PLACES = {
   clock: { z: DOOR.z, y: 2.68 },
   /** Kitchen tiles area (visual only). */
   kitchenFloor: { minX: 6.0, maxX: 13, minZ: -9, maxZ: -4.2 },
+  /** Data center raised-floor tiles (visual only). */
+  datacenterFloor: { minX: -5.97, maxX: -2.7, minZ: -9, maxZ: -5.2 },
+  /**
+   * VR corner (front right): TV + PS5 on a low console facing +x, a rug with a glowing play-area
+   * ring where one player stands in VR, a side table with the spare headset, two beanbags to watch.
+   */
+  vr: {
+    rug: { x: 7.9, z: 6.6, w: 4.2, d: 3.4 },
+    console: { x: 6.15, z: 6.6, w: 0.42, d: 1.9, h: 0.42 },
+    tv: { w: 1.3, h: 0.74, y: 1.12 },
+    ps5: { z: 7.45 },
+    player: { x: 8.0, z: 6.6 },
+    boundaryR: 0.95,
+    table: { x: 9.2, z: 8.05, r: 0.3, h: 0.46 },
+    beanbags: [
+      { x: 9.75, z: 5.45, color: 'teal' },
+      { x: 9.75, z: 7.55, color: 'terracotta' },
+    ],
+  },
   /** Meeting room carpet (visual only). */
   meetingFloor: { minX: -13, maxX: -6, minZ: -9, maxZ: -3.4 },
   plants: [
     { x: -12.35, z: -8.4, size: 'l', variant: 0 },
     { x: -6.55, z: -8.45, size: 'm', variant: 1 },
-    { x: -4.0, z: -8.6, size: 's', variant: 2 },
     { x: 3.15, z: -8.55, size: 'm', variant: 3 },
     { x: 12.45, z: -3.8, size: 'm', variant: 4 },
     { x: 12.4, z: 8.4, size: 'l', variant: 5 },
@@ -348,10 +365,59 @@ export const MEETING_ROOM = {
   glassThickness: 0.06,
 } as const;
 
+/**
+ * Data center: a glass room on the back wall right next to the meeting room (it shares the
+ * meeting room's east glass as its west wall). Two rows of racks around a 1.1 m aisle; the
+ * doorway is on the south (camera) side, in the free strip east of the second row.
+ */
+export const DATACENTER = {
+  minX: -5.97,
+  maxX: -2.7,
+  minZ: -9,
+  maxZ: -5.2,
+  doorway: { from: -3.85, to: -2.75 },
+  /** z of the aisle center (between the two rack rows). */
+  aisleZ: -7.45,
+} as const;
+
+export type RackKind = 'compute' | 'network' | 'storage' | 'cooling' | 'ups';
+export interface RackPlacement {
+  id: string;
+  kind: RackKind;
+  x: number;
+  z: number;
+  /** yaw 0: front faces +z; yaw π: front faces -z. */
+  yaw: number;
+  w: number;
+  d: number;
+  h: number;
+}
+const RACK = { w: 0.6, d: 1.0, h: 2.0 } as const;
+function rack(id: string, kind: RackKind, x: number, z: number, yaw: number, size: { w: number; d: number; h: number } = RACK): RackPlacement {
+  return { id, kind, x, z, yaw, ...size };
+}
+/** Row A stands against the back wall (fronts face the aisle); row B faces row A. */
+export const DC_RACKS: RackPlacement[] = [
+  rack('a1', 'network', -5.45, -8.5, 0),
+  rack('a2', 'compute', -4.8, -8.5, 0),
+  rack('a3', 'compute', -4.15, -8.5, 0),
+  rack('a4', 'storage', -3.5, -8.5, 0),
+  rack('ups', 'ups', -2.95, -8.55, 0, { w: 0.5, d: 0.9, h: 1.5 }),
+  rack('b1', 'compute', -5.45, -6.4, PI),
+  rack('b2', 'storage', -4.8, -6.4, PI),
+  rack('b3', 'cooling', -4.15, -6.4, PI),
+];
+/** Racks that carry blinking LEDs (everything but the cooling unit and the UPS). */
+export const DC_LED_RACKS: RackPlacement[] = DC_RACKS.filter((r) => r.kind !== 'cooling' && r.kind !== 'ups');
+
 export const GLASS_WALLS: Rect[] = [
   { minX: -6.03, maxX: -5.97, minZ: -9, maxZ: -3.4, tag: 'glass-east' },
   { minX: -13, maxX: MEETING_ROOM.doorway.from, minZ: -3.43, maxZ: -3.37, tag: 'glass-south-a' },
   { minX: MEETING_ROOM.doorway.to, maxX: -5.97, minZ: -3.43, maxZ: -3.37, tag: 'glass-south-b' },
+  // data center: east wall + south wall with a doorway
+  { minX: DATACENTER.maxX - 0.03, maxX: DATACENTER.maxX + 0.03, minZ: DATACENTER.minZ, maxZ: DATACENTER.maxZ + 0.03, tag: 'dc-glass-east' },
+  { minX: DATACENTER.minX, maxX: DATACENTER.doorway.from, minZ: DATACENTER.maxZ - 0.03, maxZ: DATACENTER.maxZ + 0.03, tag: 'dc-glass-south-a' },
+  { minX: DATACENTER.doorway.to, maxX: DATACENTER.maxX + 0.03, minZ: DATACENTER.maxZ - 0.03, maxZ: DATACENTER.maxZ + 0.03, tag: 'dc-glass-south-b' },
 ];
 
 /** Meeting chairs: 3 per long side of the table, facing the table. */
@@ -380,7 +446,7 @@ function buildObstacles(): Rect[] {
   const p = PLACES;
   const list: Rect[] = [
     ...DESK_CLUSTERS.map(clusterRect),
-    rectAt(p.serverRack.x, p.serverRack.z, p.serverRack.w, p.serverRack.d, 'server-rack'),
+    ...DC_RACKS.map((r) => rectAt(r.x, r.z, r.w, r.d, `dc-${r.id}`)),
     rectAt(p.bookshelf.x, p.bookshelf.z, p.bookshelf.w, p.bookshelf.d, 'bookshelf'),
     rectAt(p.credenza.x, p.credenza.z, p.credenza.w, p.credenza.d, 'credenza'),
     rectAt(p.waterCooler.x, p.waterCooler.z, p.waterCooler.w, p.waterCooler.d, 'water-cooler'),
@@ -400,6 +466,9 @@ function buildObstacles(): Rect[] {
     ...p.poufs.map((q, i) => rectAt(q.x, q.z, p.poufR * 2, p.poufR * 2, `pouf-${i}`)),
     // Cabinets are rotated by π/2: local depth runs along x.
     ...p.arcades.map((a, i) => rectAt(a.x, a.z, p.arcadeSize.d, p.arcadeSize.w, `arcade-${i}`)),
+    rectAt(p.vr.console.x, p.vr.console.z, p.vr.console.w, p.vr.console.d, 'vr-console'),
+    rectAt(p.vr.table.x, p.vr.table.z, p.vr.table.r * 2, p.vr.table.r * 2, 'vr-table'),
+    ...p.vr.beanbags.map((b, i) => rectAt(b.x, b.z, p.beanbag.r * 2, p.beanbag.r * 2, `vr-beanbag-${i}`)),
     ...p.spectatorBeanbags.map((b, i) => rectAt(b.x, b.z, p.beanbag.r * 2, p.beanbag.r * 2, `spectator-beanbag-${i}`)),
     ...p.plants.map((pl, i) => rectAt(pl.x, pl.z, PLANT_FOOTPRINT[pl.size], PLANT_FOOTPRINT[pl.size], `plant-${i}`)),
     ...GLASS_WALLS,
@@ -411,7 +480,7 @@ export const OBSTACLES: Rect[] = buildObstacles();
 
 /* ---------------------------- Points of interest --------------------------- */
 
-export type PoiActivity = 'relax' | 'mug' | 'drink' | 'look' | 'read' | 'play' | 'idle' | 'work' | 'arcade';
+export type PoiActivity = 'relax' | 'mug' | 'drink' | 'look' | 'read' | 'play' | 'idle' | 'work' | 'arcade' | 'vr';
 
 export interface Poi {
   id: string;
@@ -468,6 +537,14 @@ function buildPois(): Poi[] {
     sitPoi('pouf-2', p.poufs[1], p.poufH, yawTowards(p.poufs[1], p.rollingBoard), { x: -2.2, z: 6.1 }, 'idle', [8, 14]),
     // Arcade cabinets (players stand in front of the screens, facing -x)
     ...p.arcades.map((a, i) => standPoi(`arcade-${i + 1}`, { x: a.x + p.arcadeSize.d / 2 + 0.55, z: a.z }, -PI / 2, 'arcade', [8, 14])),
+    // VR corner: one player (PS5 + headset) facing the TV, two beanbags to watch
+    { id: 'vr-play', approach: p.vr.player, yaw: -PI / 2, activity: 'vr', dwell: [16, 26], wander: true, overflow: false },
+    ...p.vr.beanbags.map((b, i) =>
+      sitPoi(`vr-watch-${i + 1}`, b, 0.3, yawTowards(b, p.vr.console), { x: b.x - 0.9, z: b.z }, 'relax', [10, 18]),
+    ),
+    // Data center: two engineers inspecting the racks from the aisle
+    standPoi('dc-aisle-1', { x: -5.0, z: DATACENTER.aisleZ }, PI, 'look', [8, 14]),
+    standPoi('dc-aisle-2', { x: -4.3, z: DATACENTER.aisleZ }, 0, 'look', [8, 14]),
     // Ping-pong spectators
     ...p.spectatorBeanbags.map((b, i) =>
       sitPoi(`spectator-${i + 1}`, b, 0.3, yawTowards(b, p.pingPong), { x: b.x, z: b.z - 0.95 }, 'relax', [8, 14]),
@@ -476,8 +553,8 @@ function buildPois(): Poi[] {
     standPoi('loiter-1', { x: 5.8, z: -4.0 }, -PI / 4, 'idle', [4, 7]),
     standPoi('loiter-2', { x: -3.2, z: 0.8 }, PI / 4, 'idle', [4, 7]),
     standPoi('loiter-3', { x: 11.4, z: 0.2 }, -PI / 2, 'idle', [4, 7]),
-    standPoi('loiter-4', { x: 6.4, z: 6.6 }, PI, 'idle', [4, 7]),
-    standPoi('loiter-5', { x: -4.4, z: -6.0 }, PI / 2, 'idle', [4, 7]),
+    standPoi('loiter-4', { x: 12.0, z: 3.2 }, PI, 'idle', [4, 7]),
+    standPoi('loiter-5', { x: -1.2, z: -5.4 }, PI / 2, 'idle', [4, 7]),
   ];
   // Overflow seats: meeting room chairs (agents without a desk work there on a laptop).
   MEETING_CHAIRS.forEach((c, i) => {

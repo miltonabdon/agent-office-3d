@@ -5,8 +5,10 @@
 import { CAFE_CHAIRS, HANGING_LAMPS, LEFT_WALL, MEETING_CHAIRS, PLACES, WALL, type PlantPlacement } from '../layout.ts';
 import { PALETTE } from '../materials.ts';
 import { mulberry32 } from '../util/random.ts';
+import { buildDatacenter } from './datacenter.ts';
 import { buildFrontArea } from './frontArea.ts';
 import type { Kit } from './kit.ts';
+import { buildVrCorner } from './vrCorner.ts';
 import { officeChair } from './workspace.ts';
 
 const P = PLACES;
@@ -230,20 +232,6 @@ function bookshelf(kit: Kit): void {
   }
 }
 
-function serverRack(kit: Kit): void {
-  const r = P.serverRack;
-  kit.rbox('satin', PALETTE.charcoal, r.w, r.h, r.d, 0.02, r.x, r.h / 2, r.z);
-  const front = r.z + r.d / 2;
-  kit.box('satin', '#111311', r.w - 0.08, r.h - 0.12, 0.01, r.x, r.h / 2, front + 0.002, { cast: false });
-  for (let i = 0; i < 8; i++) {
-    const y = 0.2 + i * 0.21;
-    kit.box('satin', PALETTE.graphiteSoft, r.w - 0.12, 0.16, 0.02, r.x, y, front + 0.01, { cast: false });
-    for (let v = 0; v < 6; v++) kit.box('matte', '#202421', 0.012, 0.1, 0.004, r.x - 0.05 + v * 0.03, y, front + 0.021, { cast: false, detail: true });
-  }
-  // feet + cable
-  kit.cyl('satin', PALETTE.graphite, 0.15, 0.15, 0.02, r.x, r.h + 0.01, r.z, { seg: 12, cast: false });
-}
-
 function credenza(kit: Kit): void {
   const c = P.credenza;
   kit.rbox('satin', PALETTE.walnut, c.w, c.h - 0.1, c.d, 0.02, c.x, (c.h - 0.1) / 2 + 0.1, c.z);
@@ -422,7 +410,8 @@ export function buildZones(kit: Kit): void {
   buildMeeting(kit);
   buildKitchen(kit);
   bookshelf(kit);
-  serverRack(kit);
+  buildDatacenter(kit);
+  buildVrCorner(kit);
   credenza(kit);
   coatRack(kit);
   pingPong(kit);

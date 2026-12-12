@@ -169,6 +169,44 @@ export function tileTexture(): THREE.CanvasTexture {
   );
 }
 
+/** Data center raised floor: 60 cm anti-static tiles, every other tile perforated. */
+export function serverFloorTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    'floor-datacenter',
+    512,
+    512,
+    (ctx, w, h) => {
+      const n = 2;
+      const s = w / n;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          ctx.fillStyle = (i + j) % 2 === 0 ? '#c9cfd1' : '#bcc3c6';
+          ctx.fillRect(i * s, j * s, s, s);
+          if ((i + j) % 2 === 1) {
+            ctx.fillStyle = 'rgba(40,48,52,0.55)';
+            for (let a = 0; a < 12; a++)
+              for (let b = 0; b < 12; b++) {
+                ctx.beginPath();
+                ctx.arc(i * s + 22 + a * ((s - 44) / 11), j * s + 22 + b * ((s - 44) / 11), 3.4, 0, Math.PI * 2);
+                ctx.fill();
+              }
+          }
+        }
+      ctx.strokeStyle = '#8c9598';
+      ctx.lineWidth = 5;
+      for (let i = 0; i <= n; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * s, 0);
+        ctx.lineTo(i * s, h);
+        ctx.moveTo(0, i * s);
+        ctx.lineTo(w, i * s);
+        ctx.stroke();
+      }
+    },
+    { repeat: [(2.97 + 0.3) / 1.2, 3.8 / 1.2] },
+  );
+}
+
 /** Meeting room carpet (soft sage noise). */
 export function carpetTexture(): THREE.CanvasTexture {
   return canvasTexture(

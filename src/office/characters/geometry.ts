@@ -34,11 +34,12 @@ function create() {
   const brim = new THREE.CylinderGeometry(0.17, 0.17, 0.018, 18);
   const mug = new THREE.CylinderGeometry(0.045, 0.042, 0.1, 12);
   const box = new THREE.BoxGeometry(1, 1, 1);
+  const collar = new THREE.TorusGeometry(0.16, 0.034, 8, 20);
   const paddle = new THREE.CylinderGeometry(0.08, 0.08, 0.015, 16);
   const ring = new THREE.PlaneGeometry(1, 1);
   const hit = new THREE.CylinderGeometry(0.36, 0.36, 1.6, 8);
   hit.translate(0, 0.8, 0);
-  return { leg, arm, torso, belt, sphere, head, hairCap, smile, band, cup, rim, brim, mug, box, paddle, ring, hit };
+  return { leg, arm, torso, belt, sphere, head, hairCap, smile, band, cup, rim, brim, mug, box, collar, paddle, ring, hit };
 }
 
 export function charGeo() {

@@ -7,6 +7,7 @@ import { activityMatches, filterOptions, groupAgents } from './grouping.ts';
 import { trapTabKey, useNow, useRestoreFocus, useStaleLive } from './hooks.ts';
 import { lookupMessage } from './messages.ts';
 import { IconClose, IconList, IconUsers } from './icons.tsx';
+import { useIdentity } from './identity.ts';
 import { Avatar, CommandLine, cx, StaleHint, StateBadge, Tag } from './ui.tsx';
 
 type Tab = 'agents' | 'activity';
@@ -247,6 +248,7 @@ function AgentRow({ agent, now, nested = false, onPicked }: { agent: AgentSnapsh
   const select = useOfficeStore((s) => s.select);
   const follow = useOfficeStore((s) => s.follow);
   const hover = useOfficeStore((s) => s.hover);
+  const identity = useIdentity(agent);
   const gone = agent.state === 'disconnected';
   const activityLine = agent.currentTool ?? agent.currentTask;
   const pickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -306,7 +308,8 @@ function AgentRow({ agent, now, nested = false, onPicked }: { agent: AgentSnapsh
           </span>
         </span>
         <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-400">
-          <span className="truncate">{agent.role ?? (agent.kind === 'subagent' ? t('app.detail.subagent') : t('app.detail.mainAgent'))}</span>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: identity.def.color }} aria-hidden="true" />
+          <span className="truncate">{identity.label}</span>
           <span aria-hidden="true">·</span>
           <span className="shrink-0 font-mono">{agent.shortId}</span>
         </span>
@@ -392,7 +395,7 @@ function ActivityTab({ mode, onPicked }: { mode: DataMode; onPicked?: () => void
                 {formatClock(e.ts)}
               </time>
               <span className="truncate font-medium" style={{ color: agent?.color ?? undefined }}>
-                {e.agentName}
+                {agent?.name ?? e.agentName}
               </span>
               {e.simulated && (
                 <Tag tone="demo" className="ml-auto shrink-0">

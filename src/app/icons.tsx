@@ -160,3 +160,10 @@ export const IconInfo = (p: IconProps) => (
     <path d="M12 11v5M12 8h.01" />
   </Svg>
 );
+
+export const IconEdit = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3z" />
+    <path d="m13.5 6.5 3 3" />
+  </Svg>
+);

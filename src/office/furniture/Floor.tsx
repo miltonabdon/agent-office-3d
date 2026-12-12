@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import { DESK_CLUSTERS, FLOOR, PLACES } from '../layout.ts';
-import { carpetTexture, doorMatTexture, loungeRugTexture, tileTexture, woodFloorTexture, workspaceRugTexture } from '../textures.ts';
+import { carpetTexture, doorMatTexture, loungeRugTexture, serverFloorTexture, tileTexture, woodFloorTexture, workspaceRugTexture } from '../textures.ts';
 
 interface FloorProps {
   /** Click on empty floor (not after a drag). */
@@ -20,7 +20,7 @@ const WORKSPACE_RUGS = DESK_CLUSTERS.map((c) => {
 /** Wood floor + zone overlays (kitchen tiles, meeting carpet, rugs). Receives shadows. */
 export function Floor({ onEmptyClick }: FloorProps) {
   const tex = useMemo(
-    () => ({ wood: woodFloorTexture(), tile: tileTexture(), carpet: carpetTexture(), rug: loungeRugTexture(), mat: doorMatTexture(), work: workspaceRugTexture() }),
+    () => ({ wood: woodFloorTexture(), tile: tileTexture(), carpet: carpetTexture(), rug: loungeRugTexture(), mat: doorMatTexture(), work: workspaceRugTexture(), dc: serverFloorTexture() }),
     [],
   );
   const w = FLOOR.maxX - FLOOR.minX;
@@ -29,6 +29,7 @@ export function Floor({ onEmptyClick }: FloorProps) {
   const m = PLACES.meetingFloor;
   const r = PLACES.loungeRug;
   const dm = PLACES.doorMat;
+  const dc = PLACES.datacenterFloor;
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     // ignore clicks that end a drag (orbit/pan)
@@ -49,6 +50,10 @@ export function Floor({ onEmptyClick }: FloorProps) {
       <mesh rotation={ROT} position={[(m.minX + m.maxX) / 2, 0.003, (m.minZ + m.maxZ) / 2]} receiveShadow>
         <planeGeometry args={[m.maxX - m.minX, m.maxZ - m.minZ]} />
         <meshStandardMaterial map={tex.carpet} roughness={0.98} polygonOffset polygonOffsetFactor={-1} />
+      </mesh>
+      <mesh rotation={ROT} position={[(dc.minX + dc.maxX) / 2, 0.004, (dc.minZ + dc.maxZ) / 2]} receiveShadow>
+        <planeGeometry args={[dc.maxX - dc.minX, dc.maxZ - dc.minZ]} />
+        <meshStandardMaterial map={tex.dc} roughness={0.5} metalness={0.1} polygonOffset polygonOffsetFactor={-1} />
       </mesh>
       <mesh rotation={ROT} position={[r.x, 0.008, r.z]} receiveShadow>
         <planeGeometry args={[r.w, r.d]} />

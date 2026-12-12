@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DOOR, LEFT_WALL, PING_PONG_POIS, PLACES, POI_BY_ID } from '../layout.ts';
+import { LEDS_PER_UNIT, rackLeds } from './datacenter.ts';
 import { PALETTE } from '../materials.ts';
 import { animationsOn, animSpeed, useScene } from '../runtime.ts';
 import { softDotTexture } from '../textures.ts';
@@ -14,31 +15,27 @@ import { damp, mulberry32 } from '../util/random.ts';
 /* ------------------------------- Server LEDs ------------------------------- */
 
 export function ServerLeds({ glow }: { glow: number }) {
-  const r = PLACES.serverRack;
-  const UNITS = 8;
-  const PER = 5;
-  const count = UNITS * PER;
+  const slots = useMemo(() => rackLeds(), []);
+  const count = slots.length;
+  const PER = LEDS_PER_UNIT;
   const { mesh, base } = useMemo(() => {
     const geo = new THREE.BoxGeometry(0.02, 0.016, 0.006);
     const mat = new THREE.MeshBasicMaterial({ toneMapped: false });
     const m = new THREE.InstancedMesh(geo, mat, count);
     const base: THREE.Color[] = [];
     const tmp = new THREE.Object3D();
-    let i = 0;
-    for (let u = 0; u < UNITS; u++) {
-      for (let k = 0; k < PER; k++) {
-        tmp.position.set(r.x + 0.1 + k * 0.035, 0.2 + u * 0.21 + 0.03, r.z + r.d / 2 + 0.024);
-        tmp.updateMatrix();
-        m.setMatrixAt(i, tmp.matrix);
-        const c = new THREE.Color(i % 7 === 3 ? '#ffd166' : i % 11 === 5 ? '#7FB8FF' : PALETTE.brand).multiplyScalar(glow > 1 ? 3 : 1.15);
-        base.push(c);
-        m.setColorAt(i, c);
-        i++;
-      }
-    }
+    slots.forEach((slot, i) => {
+      tmp.position.set(slot.x, slot.y, slot.z);
+      tmp.rotation.set(0, slot.yaw, 0);
+      tmp.updateMatrix();
+      m.setMatrixAt(i, tmp.matrix);
+      const c = new THREE.Color(i % 7 === 3 ? '#ffd166' : i % 11 === 5 ? '#7FB8FF' : PALETTE.brand).multiplyScalar(glow > 1 ? 3 : 1.15);
+      base.push(c);
+      m.setColorAt(i, c);
+    });
     m.instanceMatrix.needsUpdate = true;
     return { mesh: m, base };
-  }, [count, r.d, r.x, r.z, glow]);
+  }, [count, slots, glow]);
 
   useEffect(
     () => () => {

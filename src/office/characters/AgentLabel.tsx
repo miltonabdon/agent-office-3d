@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
 import type { AgentSnapshot, AgentState } from '../../../shared/protocol.ts';
 import { useT } from '../../i18n/index.ts';
+import { useIdentity } from '../../app/identity.ts';
 import { useOfficeStore } from '../../state/store.ts';
 import type { AgentSim } from './crowd.ts';
 import { useLabelLayout, type LabelEntry } from './labelLayout.ts';
@@ -52,6 +53,7 @@ interface Props {
  */
 export function AgentLabel({ agent, sim, selected, hovered, y }: Props) {
   const t = useT();
+  const identity = useIdentity(agent);
   const layout = useLabelLayout();
   const anchor = useRef<THREE.Group>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -63,11 +65,12 @@ export function AgentLabel({ agent, sim, selected, hovered, y }: Props) {
   const showTool = expanded && agent.state === 'working' && !!agent.currentTool;
   const name = agent.name.length > 22 ? `${agent.name.slice(0, 21)}…` : agent.name;
   const stateText = t(`state.${agent.state}`);
+  const roleText = expanded ? identity.label : identity.short;
 
   // Content changed → re-measure on the next frame.
   useEffect(() => {
     dirty.current = true;
-  }, [name, stateText, showState, showTool, agent.currentTool, selected]);
+  }, [name, stateText, showState, showTool, agent.currentTool, selected, roleText]);
 
   useEffect(
     () => () => {
@@ -119,10 +122,16 @@ export function AgentLabel({ agent, sim, selected, hovered, y }: Props) {
               className={`pointer-events-auto flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-full border bg-ink-900/85 px-2.5 py-1 font-sans text-[11px] leading-none text-ink-100 shadow-lg shadow-black/40 backdrop-blur-sm transition-colors ${
                 selected ? 'border-brand/80 ring-1 ring-brand/40' : hovered ? 'border-white/30' : 'border-white/10'
               }`}
-              aria-label={`${agent.name} — ${stateText}`}
+              aria-label={`${agent.name} (${identity.label}) — ${stateText}`}
             >
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: agent.color, boxShadow: `0 0 6px ${agent.color}` }} />
               <span className="font-medium">{name}</span>
+              <span
+                className="max-w-28 truncate rounded px-1 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wide"
+                style={{ color: identity.def.color, backgroundColor: `${identity.def.color}22`, boxShadow: `inset 0 0 0 1px ${identity.def.color}55` }}
+              >
+                {roleText}
+              </span>
               {showState ? (
                 <span className={`font-medium ${STATE_TEXT[agent.state]}`}>· {stateText}</span>
               ) : (

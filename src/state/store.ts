@@ -6,6 +6,7 @@
  */
 import { create } from 'zustand';
 import type { ActivityEntry, AgentSnapshot, OfficeSnapshot, ProviderId } from '../../shared/protocol.ts';
+import { deriveRole, resolveRole, sanitizeProfile, sanitizeProfiles, type AgentProfile, type DerivedRole, type RoleId } from './roles.ts';
 
 export type DataMode = 'live' | 'demo';
 export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'offline';
@@ -63,7 +64,14 @@ export interface CameraCommand {
 
 export interface OfficeStore {
   connection: ConnectionInfo;
+  /** Agents as shown in the UI: the server snapshot with the user's name override applied. */
   agents: Record<string, AgentSnapshot>;
+  /** Agents exactly as the data source sent them (used to re-apply / reset profiles). */
+  baseAgents: Record<string, AgentSnapshot>;
+  /** User edits (name / role / title) per agent key; persisted. */
+  profiles: Record<string, AgentProfile>;
+  /** Live-derived role per agent key (not persisted). */
+  derived: Record<string, DerivedRole>;
   activity: ActivityEntry[];
   selectedKey: string | null;
   followKey: string | null;
@@ -79,6 +87,9 @@ export interface OfficeStore {
   removeAgent: (key: string) => void;
   pushActivity: (entry: ActivityEntry) => void;
   clearAll: () => void;
+
+  /** Edit an agent: an empty or null profile resets it. */
+  setProfile: (key: string, profile: AgentProfile | null) => void;
 
   // UI actions
   select: (key: string | null) => void;
@@ -161,9 +172,41 @@ function saveSettings(s: Settings): void {
   }
 }
 
+const PROFILES_KEY = 'agent-office-3d:profiles:v1';
+
+function loadProfiles(): Record<string, AgentProfile> {
+  try {
+    const raw = localStorage.getItem(PROFILES_KEY);
+    return raw ? sanitizeProfiles(JSON.parse(raw)) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveProfiles(p: Record<string, AgentProfile>): void {
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(p));
+  } catch {
+    // storage unavailable — ignore
+  }
+}
+
+/** The agent as displayed: server snapshot + the user's name override. */
+function displayAgent(base: AgentSnapshot, profile: AgentProfile | undefined): AgentSnapshot {
+  return profile?.name && profile.name !== base.name ? { ...base, name: profile.name } : base;
+}
+
+/** Resolved role id of an agent key (profile > live derivation > default). */
+export function roleIdOf(state: Pick<OfficeStore, 'profiles' | 'derived'>, key: string): RoleId {
+  return resolveRole(state.profiles[key], state.derived[key]);
+}
+
 export const useOfficeStore = create<OfficeStore>()((set, get) => ({
   connection: { mode: 'demo', status: 'idle', attempts: 0, providers: [] },
   agents: {},
+  baseAgents: {},
+  profiles: typeof window === 'undefined' ? {} : loadProfiles(),
+  derived: {},
   activity: [],
   selectedKey: null,
   followKey: null,
@@ -175,27 +218,47 @@ export const useOfficeStore = create<OfficeStore>()((set, get) => ({
   setConnection: (patch) => set((s) => ({ connection: { ...s.connection, ...patch } })),
 
   applySnapshot: (snapshot) =>
-    set(() => {
+    set((st) => {
+      const now = Date.now();
       const agents: Record<string, AgentSnapshot> = {};
-      for (const a of snapshot.agents) agents[a.key] = a;
+      const baseAgents: Record<string, AgentSnapshot> = {};
+      const derived: Record<string, DerivedRole> = {};
+      for (const a of snapshot.agents) {
+        baseAgents[a.key] = a;
+        agents[a.key] = displayAgent(a, st.profiles[a.key]);
+        derived[a.key] = deriveRole(a, st.derived[a.key], now);
+      }
       const { selectedKey, followKey } = get();
       return {
         agents,
+        baseAgents,
+        derived,
         activity: snapshot.activity.slice(0, MAX_ACTIVITY),
         selectedKey: selectedKey && agents[selectedKey] ? selectedKey : null,
         followKey: followKey && agents[followKey] ? followKey : null,
       };
     }),
 
-  upsertAgent: (agent) => set((s) => ({ agents: { ...s.agents, [agent.key]: agent } })),
+  upsertAgent: (agent) =>
+    set((s) => ({
+      baseAgents: { ...s.baseAgents, [agent.key]: agent },
+      agents: { ...s.agents, [agent.key]: displayAgent(agent, s.profiles[agent.key]) },
+      derived: { ...s.derived, [agent.key]: deriveRole(agent, s.derived[agent.key], Date.now()) },
+    })),
 
   removeAgent: (key) =>
     set((s) => {
       if (!s.agents[key]) return {};
       const agents = { ...s.agents };
+      const baseAgents = { ...s.baseAgents };
+      const derived = { ...s.derived };
       delete agents[key];
+      delete baseAgents[key];
+      delete derived[key];
       return {
         agents,
+        baseAgents,
+        derived,
         selectedKey: s.selectedKey === key ? null : s.selectedKey,
         followKey: s.followKey === key ? null : s.followKey,
         hoveredKey: s.hoveredKey === key ? null : s.hoveredKey,
@@ -214,11 +277,24 @@ export const useOfficeStore = create<OfficeStore>()((set, get) => ({
   clearAll: () =>
     set({
       agents: {},
+      baseAgents: {},
+      derived: {},
       activity: [],
       selectedKey: null,
       followKey: null,
       hoveredKey: null,
       filters: { project: null, session: null },
+    }),
+
+  setProfile: (key, profile) =>
+    set((s) => {
+      const clean = sanitizeProfile(profile);
+      const profiles = { ...s.profiles };
+      if (clean) profiles[key] = clean;
+      else delete profiles[key];
+      saveProfiles(profiles);
+      const base = s.baseAgents[key];
+      return base ? { profiles, agents: { ...s.agents, [key]: displayAgent(base, clean ?? undefined) } } : { profiles };
     }),
 
   select: (key) => set({ selectedKey: key }),

@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { useT } from '../i18n/index.ts';
 import { useOfficeStore } from '../state/store.ts';
 import { activityText, formatAgo, formatClock, formatElapsed, labelFor, reasonLabel, shortSession } from './format.ts';
 import { useNow, useRestoreFocus, useStaleLive } from './hooks.ts';
 import { lookupMessage } from './messages.ts';
-import { IconClose, IconFocus, IconFollow } from './icons.tsx';
+import { AgentEditor } from './AgentEditor.tsx';
+import { IconClose, IconEdit, IconFocus, IconFollow } from './icons.tsx';
+import { useIdentity } from './identity.ts';
 import { Avatar, CopyButton, cx, StaleHint, StateBadge, StateDot, Tag } from './ui.tsx';
 
 export function DetailPanel({ onClose }: { onClose: () => void }) {
@@ -19,9 +21,11 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
   const stale = useStaleLive();
   const now = useNow(1000);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [editing, setEditing] = useState(false);
 
   const agent = selectedKey ? agents[selectedKey] : undefined;
   const parent = agent?.parentKey ? agents[agent.parentKey] : undefined;
+  const identity = useIdentity(agent ?? { key: '', kind: 'main', role: undefined });
   const children = useMemo(
     () => (agent && agent.kind === 'main' ? Object.values(agents).filter((a) => a.parentKey === agent.key).sort((a, b) => a.createdAt - b.createdAt) : []),
     [agent, agents],
@@ -31,6 +35,7 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
   useRestoreFocus(true);
   useEffect(() => {
     if (selectedKey) headingRef.current?.focus({ preventScroll: true });
+    setEditing(false);
   }, [selectedKey]);
 
   if (!agent) return null;
@@ -72,8 +77,9 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
           <h2 id="agent-detail-title" ref={headingRef} tabIndex={-1} className="truncate text-base font-semibold text-ink-100 outline-none">
             {agent.name}
           </h2>
-          <p className="truncate text-xs text-ink-300">
-            {agent.role ?? (agent.kind === 'subagent' ? t('app.detail.subagent') : t('app.detail.mainAgent'))}
+          <p className="flex items-center gap-1.5 truncate text-xs text-ink-300">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: identity.def.color }} aria-hidden="true" />
+            <span className="truncate">{identity.label}</span>
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <StateBadge state={agent.state} />
@@ -81,6 +87,16 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
             {agent.simulated && <Tag tone="demo">{t('app.activity.simulated')}</Tag>}
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setEditing((v) => !v)}
+          aria-label={t('app.edit.open')}
+          aria-expanded={editing}
+          title={t('app.edit.open')}
+          className={cx('-mt-1 rounded p-1.5 hover:text-ink-100', editing ? 'text-brand' : 'text-ink-300')}
+        >
+          <IconEdit size={16} />
+        </button>
         <button
           type="button"
           onClick={onClose}
@@ -91,6 +107,8 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
           <IconClose size={16} />
         </button>
       </header>
+
+      {editing && <AgentEditor key={agent.key} agent={agent} onDone={() => setEditing(false)} />}
 
       {stale && <StaleHint className="border-b border-ink-700 px-4 py-2" />}
 

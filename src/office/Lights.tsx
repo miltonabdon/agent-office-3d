@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
-import { PLACES } from './layout.ts';
+import { DATACENTER, PLACES } from './layout.ts';
 import type { QualityConfig } from './runtime.ts';
 
 export function Lights({ config }: { config: QualityConfig }) {
@@ -46,6 +46,8 @@ export function Lights({ config }: { config: QualityConfig }) {
       {config.pointLights && (
         <>
           <pointLight position={[lamp.x, 1.5, lamp.z]} intensity={2.6} distance={5.5} decay={2} color="#ffc98a" />
+          <pointLight position={[-4.4, 1.7, DATACENTER.aisleZ]} intensity={1.6} distance={4.2} decay={2} color="#6fc7ff" />
+          <pointLight position={[PLACES.vr.player.x, 1.6, PLACES.vr.player.z]} intensity={1.2} distance={4} decay={2} color="#b57bff" />
           <pointLight position={[island.x, 2.0, island.z]} intensity={2.2} distance={5} decay={2} color="#ffd9a0" />
         </>
       )}

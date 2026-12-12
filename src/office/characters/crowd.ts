@@ -34,6 +34,7 @@ export type Activity =
   | 'look'
   | 'read'
   | 'play'
+  | 'vr'
   | 'puzzled';
 
 export type Phase = 'entering' | 'rising' | 'walking' | 'settling' | 'idle' | 'exiting' | 'gone';
@@ -436,6 +437,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
       if (p.activity === 'idle') return 0.6;
       if (p.activity === 'play') return partnerWaiting(p.id) ? 6 : 0.8;
       if (p.activity === 'relax') return 2.2;
+      if (p.activity === 'vr') return 2.6;
       return 1.6;
     });
     if (!poi) {
@@ -820,6 +822,8 @@ function poiActivity(a: PoiActivity): Activity {
       return 'laptop';
     case 'arcade':
       return 'type';
+    case 'vr':
+      return 'vr';
     default:
       return a;
   }
