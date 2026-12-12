@@ -699,3 +699,142 @@ export function tvTexture(): THREE.CanvasTexture {
     { text: true },
   );
 }
+
+/* ------------------------- Pied Piper / Hooli homages ------------------------- */
+// Parody props (original drawings, no official logos or assets).
+
+/** Neon-style "Pied Piper" sign: a little piper's hat + a rounded wordmark. */
+export function piedPiperTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    'pied-piper',
+    1024,
+    384,
+    (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      roundRect(ctx, 6, 6, w - 12, h - 12, 40);
+      ctx.fillStyle = '#0d1410';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(86,224,120,0.55)';
+      ctx.stroke();
+      // piper hat / "P" glyph made of two arcs
+      ctx.save();
+      ctx.shadowColor = '#3ddc6c';
+      ctx.shadowBlur = 22;
+      ctx.strokeStyle = '#56e078';
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(130, 300);
+      ctx.lineTo(130, 90);
+      ctx.arc(190, 150, 60, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(130, 210);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(190, 150, 28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#d9ffe3';
+      ctx.font = `700 104px ${SANS}`;
+      ctx.fillText('Pied Piper', 300, h / 2 - 28);
+      ctx.restore();
+      ctx.font = `500 34px ${MONO}`;
+      ctx.fillStyle = '#7fcf95';
+      ctx.fillText('middle-out compression since 2014', 304, h / 2 + 70);
+    },
+    { text: true },
+  );
+}
+
+/** "Hooli" banner: parody corporate wordmark with a feel-good slogan. */
+export function hooliTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    'hooli',
+    768,
+    288,
+    (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      roundRect(ctx, 4, 4, w - 8, h - 8, 28);
+      ctx.fillStyle = '#f4f6fb';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#c9d2e6';
+      ctx.stroke();
+      ctx.textBaseline = 'middle';
+      const letters: [string, string][] = [['H', '#4285f4'], ['o', '#ea4335'], ['o', '#fbbc05'], ['l', '#4285f4'], ['i', '#34a853']];
+      ctx.font = `800 128px ${SANS}`;
+      let x = 70;
+      for (const [ch, col] of letters) {
+        ctx.fillStyle = col;
+        ctx.fillText(ch, x, h / 2 - 22);
+        x += ctx.measureText(ch).width + 4;
+      }
+      ctx.font = `500 30px ${SANS}`;
+      ctx.fillStyle = '#5b6578';
+      ctx.fillText('Making the world a better place™', 74, h / 2 + 82);
+    },
+    { text: true },
+  );
+}
+
+/** Whiteboard face: the "middle-out" diagram and a Weissman-score curve. */
+export function middleOutBoardTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    'middle-out-board',
+    640,
+    430,
+    (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = `700 34px ${MONO}`;
+      ctx.fillStyle = '#2459c7';
+      ctx.fillText('MIDDLE-OUT', 24, 46);
+      // data blocks, left/right of the middle, with arrows pointing outwards
+      const mid = 320;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#d84b3b';
+      for (let i = 0; i < 6; i++) {
+        const dx = 30 + i * 34;
+        ctx.strokeRect(mid - dx - 24, 96, 24, 24);
+        ctx.strokeRect(mid + dx, 96, 24, 24);
+      }
+      ctx.strokeStyle = '#2459c7';
+      ctx.beginPath();
+      ctx.moveTo(mid - 14, 170);
+      ctx.lineTo(mid - 170, 170);
+      ctx.moveTo(mid + 14, 170);
+      ctx.lineTo(mid + 170, 170);
+      ctx.moveTo(mid - 170, 170);
+      ctx.lineTo(mid - 148, 154);
+      ctx.moveTo(mid - 170, 170);
+      ctx.lineTo(mid - 148, 186);
+      ctx.moveTo(mid + 170, 170);
+      ctx.lineTo(mid + 148, 154);
+      ctx.moveTo(mid + 170, 170);
+      ctx.lineTo(mid + 148, 186);
+      ctx.stroke();
+      // Weissman curve
+      ctx.strokeStyle = '#2f9e44';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(40, 395);
+      ctx.lineTo(40, 240);
+      ctx.moveTo(40, 395);
+      ctx.lineTo(300, 395);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(48, 380);
+      ctx.bezierCurveTo(110, 370, 170, 330, 285, 255);
+      ctx.stroke();
+      ctx.font = `600 22px ${MONO}`;
+      ctx.fillStyle = '#2f9e44';
+      ctx.fillText('weissman score', 56, 232);
+      ctx.fillStyle = '#d84b3b';
+      ctx.font = `700 52px ${MONO}`;
+      ctx.fillText('5.2', 400, 330);
+      ctx.font = `600 20px ${MONO}`;
+      ctx.fillStyle = '#5b6578';
+      ctx.fillText('(pls don’t tell Hooli)', 340, 375);
+    },
+    { text: true },
+  );
+}

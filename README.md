@@ -56,6 +56,19 @@ isometric office, so you can tell at a glance.
   linked to their parent, with their task title, and leave when they finish.
 - **Honest states** — `available`, `working`, `waiting`, `done`, `error`, `disconnected`,
   `unknown`. Errors only come from real failure events; silence becomes `unknown`, never `error`.
+- **Editable agents and roles** — rename any agent and give it a role (and an optional job title)
+  from the pencil in the detail panel. Eight roles — dev, QA, architect, designer, devops, PM,
+  security, analyst — each with its own color and gear on the character (hoodie + headset, hard
+  hat + vest, beret + scarf, lab coat...). Unless you pin one, the role follows the tool the agent
+  is using (with a 4 s hold so characters don't change clothes on every call). Edits are saved in
+  your browser, per agent.
+- **PS5 + VR corner** — idle agents can wander to a console corner with an animated TV, a PS5,
+  beanbags and a rug, and play in a VR headset with controllers.
+- **A real data center** — the single server rack became a glass-walled room with two rows of
+  racks (compute, network, storage, cooling, UPS), blinking LEDs, cable trays, a raised floor and
+  walkable aisles.
+- **Easter eggs** — a neon *Pied Piper* sign over the data center, a *Hooli* banner in the meeting
+  room and a "middle-out" whiteboard. Original parody art; not affiliated with the show.
 - **Many sessions and projects** — filter by project or session, see who needs attention first.
 - **Camera controls** — orbit, zoom, pan, focus a character, follow it around.
 - **Demo mode** — a fully client-side simulator, always labeled
@@ -238,7 +251,9 @@ Deep dive: [docs/architecture.md](docs/architecture.md) · adapters: [docs/adapt
 
 - [x] Claude Code adapter with subagents, 3D office, demo mode, EN/PT-BR (v0.1)
 - [ ] Codex, OpenCode, Gemini CLI and OpenClaw adapters
-- [ ] Custom office layouts and character customization
+- [x] Editable agent names/roles with per-role looks, PS5/VR corner, data center (unreleased)
+- [ ] Custom office layouts and further character customization
+- [ ] Persist role profiles across sessions (by role or project)
 - [ ] Session replay / timeline
 - [ ] Optional desktop notifications when an agent waits for you
 

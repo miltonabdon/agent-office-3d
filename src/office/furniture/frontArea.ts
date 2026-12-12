@@ -36,23 +36,7 @@ function rollingBoard(kit: Kit): void {
   kit.box('metal', PALETTE.metal, b.w - 0.1, 0.02, 0.08, 0, 0.93, 0.05, { cast: false });
   kit.box('matte', '#3b7dd8', 0.12, 0.018, 0.018, -0.3, 0.95, 0.06, { ry: 0.2, cast: false, detail: true });
   kit.box('matte', '#d84b3b', 0.12, 0.018, 0.018, -0.1, 0.95, 0.06, { ry: -0.1, cast: false, detail: true });
-  // kanban columns of sticky notes (readable from the default camera)
-  const face = 0.025;
-  const notes = ['#ffe07a', '#ff9ec7', '#7FB8FF', '#a3e8a3'];
-  const cols = [-0.42, 0, 0.42];
-  cols.forEach((cx, ci) => {
-    kit.box('matte', PALETTE.graphiteSoft, 0.3, 0.012, 0.003, cx, 1.74, face, { cast: false });
-    const count = 3 - ci;
-    for (let i = 0; i < count; i++) {
-      const color = notes[(ci * 2 + i) % notes.length];
-      kit.box('matte', color, 0.13, 0.13, 0.004, cx + (i % 2 === 0 ? -0.07 : 0.07), 1.58 - i * 0.17, face, { rz: (i - 1) * 0.06, cast: false });
-    }
-  });
-  for (const x of [-0.21, 0.21]) kit.box('matte', '#c9cbc6', 0.006, 0.7, 0.003, x, 1.38, face, { cast: false, detail: true });
-  // a little chart on the "done" column
-  kit.box('matte', '#2f9e44', 0.22, 0.012, 0.003, 0.42, 1.1, face, { rz: 0.35, cast: false, detail: true });
-  kit.box('matte', '#2f9e44', 0.012, 0.16, 0.003, 0.32, 1.12, face, { cast: false, detail: true });
-  kit.box('matte', '#2f9e44', 0.24, 0.012, 0.003, 0.43, 1.04, face, { cast: false, detail: true });
+  // the board face (middle-out diagram) is a textured plane drawn by <WallDecor/>
   kit.pop();
 }
 

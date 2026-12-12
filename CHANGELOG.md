@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Editable agents**: rename an agent and set its role and optional job title from the detail
+  panel (`AgentEditor`); names are sanitized and edits are persisted in `localStorage` per agent.
+- **Roles**: eight roles (dev, QA, architect, designer, devops, PM, security, analyst), each with
+  an accent color and character gear. Resolution order: role picked by the user, then specific
+  role/subagent-type text, then live detection from the tool in use (4 s hold).
+- **PS5 + VR corner**: TV with animated game, PS5, rug and beanbags; new `vr` leisure activity in
+  the crowd simulation with headset/controller pose.
+- **Data center**: glass-walled room with two rows of racks (compute, network, storage, cooling,
+  UPS), blinking LEDs, cable trays, raised floor and two aisle points of interest.
+- **Silicon Valley homages** (original parody art, no official assets): a neon "Pied Piper" sign
+  above the data center, a "Hooli" banner above the meeting room TV, and the rolling whiteboard
+  now shows the "middle-out" diagram and a Weissman-score curve (replacing the kanban sticky notes).
+- Tests for roles, profiles, the VR flow and data center layout (21 new).
+
+### Changed
+
+- The single server rack was replaced by the data center; `layout.ts` gained the new obstacles,
+  places and POIs.
+
 ## [0.1.0] — 2026-12-05
 
 First public release.

@@ -60,6 +60,19 @@ personagem num escritório isométrico, para você entender tudo num relance.
   entram ligados ao agente principal, com o título da tarefa, e saem quando terminam.
 - **Estados honestos** — disponível, trabalhando, aguardando, finalizado, erro, desconectado,
   desconhecido. Erros só vêm de eventos reais de falha; silêncio vira "desconhecido", nunca "erro".
+- **Agentes e papéis editáveis** — renomeie qualquer agente e defina um papel (e um cargo opcional)
+  pelo lápis no painel de detalhes. Oito papéis — dev, QA, arquiteto, designer, devops, PM,
+  segurança, analista — cada um com cor e acessórios próprios no personagem (moletom + headset,
+  capacete + colete, boina + cachecol, jaleco...). Se você não fixar um, o papel segue a
+  ferramenta em uso (com 4 s de histerese para o personagem não trocar de roupa a cada chamada).
+  As edições ficam salvas no navegador, por agente.
+- **Canto de PS5 + VR** — agentes ociosos podem ir a um canto com TV animada, PS5, pufes e tapete
+  e jogar com headset de VR e controles.
+- **Um datacenter de verdade** — o rack único virou uma sala de vidro com duas fileiras de racks
+  (compute, rede, storage, refrigeração, UPS), LEDs piscando, bandejas de cabos, piso elevado e
+  corredores.
+- **Easter eggs** — letreiro neon do *Pied Piper* sobre o datacenter, banner *Hooli* na sala de
+  reunião e um quadro "middle-out". Arte paródica original; sem vínculo com a série.
 - **Várias sessões e projetos** — filtre por projeto ou sessão e veja quem precisa de atenção.
 - **Controles de câmera** — girar, aproximar, mover, focar um personagem e segui-lo.
 - **Modo demonstração** — um simulador que roda só no navegador, sempre identificado como
@@ -249,7 +262,9 @@ Aprofundamento: [docs/architecture.md](docs/architecture.md) · adaptadores:
 
 - [x] Adaptador do Claude Code com subagentes, escritório 3D, modo demonstração, EN/PT-BR (v0.1)
 - [ ] Adaptadores para Codex, OpenCode, Gemini CLI e OpenClaw
-- [ ] Layouts de escritório e personalização de personagens
+- [x] Nomes/papéis editáveis com visual por papel, canto PS5/VR, datacenter (não lançado)
+- [ ] Layouts de escritório e mais personalização de personagens
+- [ ] Persistir perfis de papel entre sessões (por papel ou projeto)
 - [ ] Replay / linha do tempo das sessões
 - [ ] Notificações opcionais quando um agente espera por você
 
