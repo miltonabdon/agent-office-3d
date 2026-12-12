@@ -34,6 +34,12 @@ export interface Settings {
   autoRotate: boolean;
   locale: Locale;
   sidebarOpen: boolean;
+  /** Rotating one-liner footer in the agent detail panel. */
+  phrases: boolean;
+  /** Quiet, silent toast when a parody achievement unlocks (off by default). */
+  achievementToasts: boolean;
+  /** Opt-in browser notification when an agent starts waiting for the user (off by default). */
+  notifyWaiting: boolean;
 }
 
 export interface Filters {
@@ -135,6 +141,9 @@ export const DEFAULT_SETTINGS: Settings = {
   autoRotate: false,
   locale: 'en',
   sidebarOpen: true,
+  phrases: true,
+  achievementToasts: false,
+  notifyWaiting: false,
 };
 
 function loadSettings(): Settings {
@@ -165,6 +174,9 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     autoRotate: bool(r.autoRotate, base.autoRotate),
     locale: LOCALES.includes(r.locale as Locale) ? (r.locale as Locale) : base.locale,
     sidebarOpen: bool(r.sidebarOpen, base.sidebarOpen),
+    phrases: bool(r.phrases, base.phrases),
+    achievementToasts: bool(r.achievementToasts, base.achievementToasts),
+    notifyWaiting: bool(r.notifyWaiting, base.notifyWaiting),
   };
 }
 

@@ -36,6 +36,7 @@ export type Activity =
   | 'play'
   | 'vr'
   | 'meditate'
+  | 'eat'
   | 'puzzled';
 
 export type Phase = 'entering' | 'rising' | 'walking' | 'settling' | 'idle' | 'exiting' | 'gone';
@@ -444,6 +445,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
       if (p.activity === 'relax') return 2.2;
       if (p.activity === 'vr') return 2.6;
       if (p.activity === 'meditate') return 1.8;
+      if (p.activity === 'eat') return 1.5;
       return 1.6;
     });
     if (!poi) {

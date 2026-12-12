@@ -121,3 +121,30 @@ describe('Data center', () => {
     }
   });
 });
+
+describe('Pizza on the kitchen island', () => {
+  it('is a standing wander POI with the eat activity, facing the island, and props block the island', () => {
+    const poi = POI_BY_ID['pizza-1'];
+    expect(poi.activity).toBe('eat');
+    expect(poi.wander).toBe(true);
+    expect(grid.isWalkable(poi.approach.x, poi.approach.z)).toBe(true);
+    expect(OBSTACLES.some((o) => o.tag === 'island')).toBe(true);
+    expect(Math.cos(poi.yaw)).toBeLessThan(-0.9); // faces -z, towards the island
+  });
+
+  it('idle agents eventually eat (only one at a time)', () => {
+    const crowd = new Crowd(grid);
+    crowd.forcePoiPrefix = 'pizza';
+    run(crowd, 2);
+    crowd.sync(Array.from({ length: 3 }, (_, i) => agent(`pz${i}`, 'available', i)));
+    let ate = false;
+    let max = 0;
+    run(crowd, 300, () => {
+      const e = crowd.list().filter((s) => s.activity === 'eat' && s.phase === 'idle');
+      max = Math.max(max, e.length);
+      if (e.length) ate = true;
+    });
+    expect(ate).toBe(true);
+    expect(max).toBe(1);
+  });
+});

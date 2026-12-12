@@ -86,7 +86,7 @@ export default function OfficeCanvas({ variant, className }: OfficeCanvasProps) 
   const [crowd] = useState(() => {
     const c = new Crowd<AgentSnapshot>(getNavGrid());
     const scene = parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
-    c.forcePoiPrefix = scene === 'vr' ? 'vr-' : scene === 'meditate' ? 'meditate' : null;
+    c.forcePoiPrefix = scene === 'vr' ? 'vr-' : scene === 'meditate' ? 'meditate' : scene === 'eat' ? 'pizza' : null;
     return c;
   });
   const [webgl] = useState(() => (typeof document === 'undefined' ? false : detectWebGL()));

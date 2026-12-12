@@ -56,6 +56,8 @@ personagem num escritório isométrico, para você entender tudo num relance.
 
 - **Tempo real a partir de hooks reais** — sessões, prompts, ferramentas, pedidos de permissão,
   notificações, subagentes e falhas, transmitidos por um WebSocket local.
+- **Notificações opcionais de espera** — notificação do navegador (apenas nome e pasta do projeto)
+  quando um agente passa a esperar por você com a aba em segundo plano; desativada por padrão.
 - **Um personagem por agente e subagente** — cada sessão ganha uma mesa e uma cor; subagentes
   entram ligados ao agente principal, com o título da tarefa, e saem quando terminam.
 - **Estados honestos** — disponível, trabalhando, aguardando, finalizado, erro, desconectado,
@@ -266,7 +268,7 @@ Aprofundamento: [docs/architecture.md](docs/architecture.md) · adaptadores:
 - [ ] Layouts de escritório e mais personalização de personagens
 - [ ] Persistir perfis de papel entre sessões (por papel ou projeto)
 - [ ] Replay / linha do tempo das sessões
-- [ ] Notificações opcionais quando um agente espera por você
+- [x] Notificações opcionais quando um agente espera por você (não lançado)
 
 Ideias são bem-vindas nas [issues](https://github.com/vitormenoli/agent-office-3d/issues).
 

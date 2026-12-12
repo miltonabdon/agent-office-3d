@@ -57,6 +57,9 @@ and `NotebookEdit`. It is **off** by default.
   no CDN requests, remote fonts, remote models or HDR environments.
 - Settings (language, quality, animations…) are stored in your browser's `localStorage`.
 - In live mode the app only talks to the local service (`/ws` on the same origin).
+- Optional browser notifications (Settings, off by default) fire when an agent starts waiting for you.
+  They contain only the displayed agent name, the project folder name and a generic line; never
+  prompts, tools, tool inputs or file names. They are created locally by your browser; nothing is sent anywhere.
 - The project folder path is used locally for grouping; the UI shows only the folder name by default.
 
 ## Demo mode and the hosted website

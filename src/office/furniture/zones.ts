@@ -8,6 +8,7 @@ import { mulberry32 } from '../util/random.ts';
 import { buildDatacenter } from './datacenter.ts';
 import { buildFrontArea } from './frontArea.ts';
 import type { Kit } from './kit.ts';
+import { buildPizzaAndTrophy } from './pizzaTrophy.ts';
 import { buildMeditateCorner } from './meditateCorner.ts';
 import { buildVrCorner } from './vrCorner.ts';
 import { officeChair } from './workspace.ts';
@@ -415,6 +416,7 @@ export function buildZones(kit: Kit): void {
   buildVrCorner(kit);
   buildMeditateCorner(kit);
   credenza(kit);
+  buildPizzaAndTrophy(kit);
   coatRack(kit);
   pingPong(kit);
   cafe(kit);

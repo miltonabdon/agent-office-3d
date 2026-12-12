@@ -228,6 +228,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
       eyeR: createRef<THREE.Group>(),
       mug: createRef<THREE.Group>(),
       cup: createRef<THREE.Group>(),
+      slice: createRef<THREE.Group>(),
       paddle: createRef<THREE.Group>(),
       book: createRef<THREE.Group>(),
       laptop: createRef<THREE.Group>(),
@@ -338,6 +339,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     const breath = animate ? Math.sin(t * 2.1) * 0.012 : 0;
     let showMug = false;
     let showCup = false;
+    let showSlice = false;
     let showBook = false;
     let showPaddle = false;
     let showLaptop = false;
@@ -405,6 +407,18 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         Q.headRx = -0.12;
         Q.eyes = 0.75;
         break;
+      case 'eat': {
+        // Bite cycle: slice up to the mouth, a pause, back down.
+        const p = at % 5;
+        const bite = animate && p < 1.4 ? Math.sin((Math.PI * p) / 1.4) : 0;
+        showSlice = true;
+        Q.armRx = -1.1 - bite * 0.9;
+        Q.armRz = 0.25;
+        Q.headRx = -0.12 * bite;
+        Q.armLx = 0.05;
+        Q.headRy = Math.sin(t * 0.4) * 0.12;
+        break;
+      }
       case 'mug':
       case 'drink': {
         const period = s.activity === 'mug' ? 4.5 : 3.5;
@@ -552,6 +566,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     const settledEnough = st.w > 0.5;
     if (rig.mug.current) rig.mug.current.visible = showMug && settledEnough;
     if (rig.cup.current) rig.cup.current.visible = showCup && settledEnough;
+    if (rig.slice.current) rig.slice.current.visible = showSlice && settledEnough;
     if (rig.book.current) rig.book.current.visible = showBook && settledEnough;
     if (rig.paddle.current) rig.paddle.current.visible = showPaddle && settledEnough;
     if (rig.laptop.current) rig.laptop.current.visible = showLaptop && sit > 0.6;
@@ -728,6 +743,10 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             </group>
             <group ref={rig.cup} position={[0, -ARM_LEN - 0.02, 0.05]} rotation={[1.25, 0, 0]} visible={false}>
               <mesh geometry={g.mug} material={mats.paper} scale={[0.8, 0.9, 0.8]} />
+            </group>
+            <group ref={rig.slice} position={[0, -ARM_LEN - 0.02, 0.06]} rotation={[1.25, 0, 0]} visible={false}>
+              <mesh geometry={g.box} material={mats.vest} scale={[0.07, 0.015, 0.09]} />
+              <mesh geometry={g.sphere} material={mats.prop} position={[0, 0.011, 0.01]} scale={0.014} />
             </group>
             <group ref={rig.paddle} position={[0, -ARM_LEN - 0.08, 0.02]} visible={false}>
               <mesh geometry={g.paddle} material={mats.paddle} rotation={[0, 0, Math.PI / 2]} position={[0, -0.06, 0]} />

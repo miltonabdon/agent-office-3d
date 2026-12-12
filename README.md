@@ -52,6 +52,8 @@ isometric office, so you can tell at a glance.
 
 - **Real-time from real hooks** — sessions, prompts, tool calls, permission prompts, notifications,
   subagents and failures, streamed over a local WebSocket.
+- **Opt-in waiting notifications** — a browser notification (name and project folder only) when an
+  agent starts waiting for you and the tab is in the background; off by default.
 - **A character per agent and subagent** — each session gets a desk and a color; subagents join
   linked to their parent, with their task title, and leave when they finish.
 - **Honest states** — `available`, `working`, `waiting`, `done`, `error`, `disconnected`,
@@ -255,7 +257,7 @@ Deep dive: [docs/architecture.md](docs/architecture.md) · adapters: [docs/adapt
 - [ ] Custom office layouts and further character customization
 - [ ] Persist role profiles across sessions (by role or project)
 - [ ] Session replay / timeline
-- [ ] Optional desktop notifications when an agent waits for you
+- [x] Optional desktop notifications when an agent waits for you (unreleased)
 
 Ideas welcome in [issues](https://github.com/vitormenoli/agent-office-3d/issues).
 

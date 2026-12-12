@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { useT } from '../i18n/index.ts';
 import { useOfficeStore } from '../state/store.ts';
+import { pickPhrase } from './phrases.ts';
 import { activityText, formatAgo, formatClock, formatElapsed, labelFor, reasonLabel, shortSession } from './format.ts';
 import { useNow, useRestoreFocus, useStaleLive } from './hooks.ts';
 import { lookupMessage } from './messages.ts';
@@ -18,6 +19,8 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
   const follow = useOfficeStore((s) => s.follow);
   const select = useOfficeStore((s) => s.select);
   const focusCamera = useOfficeStore((s) => s.focus);
+  const phrasesOn = useOfficeStore((s) => s.settings.phrases);
+  const locale = useOfficeStore((s) => s.settings.locale);
   const stale = useStaleLive();
   const now = useNow(1000);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -281,6 +284,9 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
           )}
         </section>
       </div>
+      {phrasesOn && (
+        <footer className="border-t border-ink-700 px-4 py-2 text-[11px] text-ink-400 italic">{pickPhrase(locale, agent.state, agent.key)}</footer>
+      )}
     </aside>
   );
 }

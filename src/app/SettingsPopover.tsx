@@ -1,8 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/index.ts';
 import { DEFAULT_SETTINGS, useOfficeStore, type Locale, type Quality } from '../state/store.ts';
 import { useRestoreFocus } from './hooks.ts';
 import { IconClose } from './icons.tsx';
+import { ACHIEVEMENTS, metricValue } from '../state/achievements.ts';
+import { useAchievementStore } from '../state/achievementStore.ts';
+import { notificationPermission, requestNotificationPermission, type NotifyPermission } from './notifyWaiting.ts';
 import { Kbd, Segmented, Switch } from './ui.tsx';
 
 const SHORTCUTS: [string, string][] = [
@@ -114,6 +117,22 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className={row}>
+          <label htmlFor="set-phrases" className={label}>
+            {t('app.settings.phrases')}
+          </label>
+          <Switch id="set-phrases" label={t('app.settings.phrases')} checked={settings.phrases} onChange={(phrases) => update({ phrases })} />
+        </div>
+
+        <div className={row}>
+          <label htmlFor="set-toasts" className={label}>
+            {t('app.settings.toasts')}
+          </label>
+          <Switch id="set-toasts" label={t('app.settings.toasts')} checked={settings.achievementToasts} onChange={(achievementToasts) => update({ achievementToasts })} />
+        </div>
+
+        <NotifyRow />
+
+        <div className={row}>
           <span className={label}>{t('app.language')}</span>
           <Segmented<Locale>
             size="sm"
@@ -126,6 +145,8 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
             ]}
           />
         </div>
+
+        <Achievements />
 
         <div className="py-2">
           <p className="mb-2 font-mono text-[10px] tracking-wide text-ink-400 uppercase">{t('app.shortcuts.title')}</p>
@@ -157,6 +178,61 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Achievements() {
+  const t = useT();
+  const data = useAchievementStore((s) => s.data);
+  return (
+    <div className="py-2">
+      <p className="mb-2 font-mono text-[10px] tracking-wide text-ink-400 uppercase">{t('app.ach.title')}</p>
+      <ul className="grid gap-1.5">
+        {ACHIEVEMENTS.map((a) => {
+          const value = metricValue(data, a.metric);
+          const done = value >= a.threshold;
+          return (
+            <li key={a.id} className={done ? 'text-xs text-ink-100' : 'text-xs text-ink-400'}>
+              <div className="flex items-center justify-between gap-2">
+                <span>
+                  <span aria-hidden="true">{done ? '★ ' : '☆ '}</span>
+                  {t(`app.ach.${a.id}`)}
+                </span>
+                <span className="font-mono text-[11px]">{done ? '✓' : t('app.ach.progress', { value: Math.min(value, a.threshold), goal: a.threshold })}</span>
+              </div>
+              <div className="text-[11px] text-ink-400">{t(`app.ach.${a.id}.desc`)}</div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Opt-in notifications: permission is requested only from this click. */
+function NotifyRow() {
+  const t = useT();
+  const enabled = useOfficeStore((s) => s.settings.notifyWaiting);
+  const update = useOfficeStore((s) => s.updateSettings);
+  const [perm, setPerm] = useState<NotifyPermission>(notificationPermission);
+  const onChange = async (on: boolean) => {
+    if (!on) return update({ notifyWaiting: false });
+    let p = notificationPermission();
+    if (p === 'default') p = await requestNotificationPermission();
+    setPerm(p);
+    update({ notifyWaiting: p === 'granted' });
+  };
+  const hint = perm === 'unsupported' ? t('app.settings.notify.unsupported') : perm === 'denied' ? t('app.settings.notify.denied') : null;
+  return (
+    <div className="py-2">
+      <div className="flex items-center justify-between gap-3">
+        <label htmlFor="set-notify" className="text-sm text-ink-200">
+          {t('app.settings.notify')}
+        </label>
+        <Switch id="set-notify" label={t('app.settings.notify')} checked={enabled && perm === 'granted'} onChange={(v) => void onChange(v)} />
+      </div>
+      {hint && <p className="mt-1 text-[11px] text-ink-400">{hint}</p>}
     </div>
   );
 }

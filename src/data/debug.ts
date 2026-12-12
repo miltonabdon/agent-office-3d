@@ -1,11 +1,11 @@
 /**
- * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=roles`.
+ * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles`.
  * Inert unless the param is present AND the office is in demo mode (never in live mode).
  */
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { ROLE_IDS, type RoleId } from '../state/roles.ts';
 
-export type DebugScene = 'vr' | 'meditate' | 'roles';
+export type DebugScene = 'vr' | 'meditate' | 'eat' | 'roles';
 
 /** Role text that `roleFromText` resolves to each role (kept specific so it wins over derivation). */
 const ROLE_TEXT: Record<RoleId, string> = {
@@ -30,7 +30,7 @@ export function hashIsDemo(hash: string): boolean {
 export function parseDebugScene(hash: string, mode: 'demo' | 'live'): DebugScene | null {
   if (mode !== 'demo') return null;
   const value = new URLSearchParams(hash.split('?')[1] ?? '').get('debug');
-  return value === 'vr' || value === 'meditate' || value === 'roles' ? value : null;
+  return value === 'vr' || value === 'meditate' || value === 'eat' || value === 'roles' ? value : null;
 }
 
 /** Synthetic, clearly simulated agents for a debug scene. */
@@ -56,5 +56,6 @@ export function debugAgents(scene: DebugScene, now: number): AgentSnapshot[] {
   });
   if (scene === 'vr') return [0, 1, 2].map((i) => make(i, `VR Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'meditate') return [0, 1, 2].map((i) => make(i, `Zen Tester ${i + 1}`, 'Developer', 'available'));
+  if (scene === 'eat') return [0, 1, 2].map((i) => make(i, `Pizza Tester ${i + 1}`, 'Developer', 'available'));
   return ROLE_IDS.map((id, i) => make(i, `Role: ${id}`, ROLE_TEXT[id], 'available'));
 }

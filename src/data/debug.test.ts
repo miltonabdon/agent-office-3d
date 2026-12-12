@@ -7,6 +7,7 @@ describe('debug scenes', () => {
     expect(parseDebugScene('#/office?demo=1&debug=vr', 'demo')).toBe('vr');
     expect(parseDebugScene('#/office?demo=1&debug=roles', 'demo')).toBe('roles');
     expect(parseDebugScene('#/office?demo=1&debug=meditate', 'demo')).toBe('meditate');
+    expect(parseDebugScene('#/office?demo=1&debug=eat', 'demo')).toBe('eat');
     expect(parseDebugScene('#/office?demo=1&debug=nope', 'demo')).toBeNull();
     expect(parseDebugScene('#/office?demo=1', 'demo')).toBeNull();
     expect(parseDebugScene('#/office?debug=vr', 'live')).toBeNull();
@@ -34,6 +35,14 @@ describe('debug scenes', () => {
 describe('meditate scene', () => {
   it('yields simulated idle agents', () => {
     const agents = debugAgents('meditate', 0);
+    expect(agents.length).toBeGreaterThan(0);
+    expect(agents.every((a) => a.simulated && a.state === 'available')).toBe(true);
+  });
+});
+
+describe('eat scene', () => {
+  it('yields simulated idle agents', () => {
+    const agents = debugAgents('eat', 0);
     expect(agents.length).toBeGreaterThan(0);
     expect(agents.every((a) => a.simulated && a.state === 'available')).toBe(true);
   });

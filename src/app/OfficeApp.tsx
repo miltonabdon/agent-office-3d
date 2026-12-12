@@ -8,6 +8,7 @@ import { goToLanding, IS_PAGES_BUILD } from '../Router.tsx';
 import { useDataSource } from '../data/useDataSource.ts';
 import { useT } from '../i18n/index.ts';
 import OfficeCanvas from '../office/OfficeCanvas.tsx';
+import { useAchievementStore } from '../state/achievementStore.ts';
 import { useOfficeStore, type DataMode } from '../state/store.ts';
 import { CameraControls } from './CameraControls.tsx';
 import { DetailPanel } from './DetailPanel.tsx';
@@ -18,6 +19,7 @@ import { Sidebar } from './Sidebar.tsx';
 import { TopBar, type OpenMenu } from './TopBar.tsx';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts.ts';
 import { cx } from './ui.tsx';
+import { cleanLabel, createWaitingNotifier, notificationPermission } from './notifyWaiting.ts';
 
 export default function OfficeApp({ mode }: { mode: DataMode }) {
   useDataSource(mode);
@@ -30,6 +32,60 @@ export default function OfficeApp({ mode }: { mode: DataMode }) {
   const status = useOfficeStore((s) => s.connection.status);
   const agentCount = useOfficeStore((s) => Object.keys(s.agents).length);
   const stale = useStaleLive();
+  const toastsOn = useOfficeStore((s) => s.settings.achievementToasts);
+  const toast = useAchievementStore((s) => s.toast);
+
+  // Fold agent state into the local achievement counters (no sensitive data is read).
+  useEffect(() => {
+    const feed = () => useAchievementStore.getState().observe(Object.values(useOfficeStore.getState().baseAgents));
+    feed();
+    return useOfficeStore.subscribe((s, prev) => {
+      if (s.baseAgents !== prev.baseAgents) feed();
+    });
+  }, []);
+
+  // Opt-in browser notification when an agent starts waiting (live mode only, never for demo).
+  const notifyOn = useOfficeStore((s) => s.settings.notifyWaiting);
+  useEffect(() => {
+    if (mode !== 'live' || !notifyOn || notificationPermission() !== 'granted') return;
+    const body = t('app.notify.body');
+    const notifier = createWaitingNotifier({
+      now: Date.now,
+      isFocused: () => document.visibilityState === 'visible' && document.hasFocus(),
+      show: ({ key, title, project }) => {
+        try {
+          const n = new Notification(title, { body: project ? `${project} · ${body}` : body, tag: `ao3d-wait-${key}`, silent: true });
+          n.onclick = () => {
+            window.focus();
+            const s = useOfficeStore.getState();
+            if (s.agents[key]) {
+              s.select(key);
+              s.focus(key);
+            }
+            n.close();
+          };
+        } catch {
+          // Notification constructor can throw on some platforms; ignore.
+        }
+      },
+    });
+    const feed = () => {
+      const s = useOfficeStore.getState();
+      if (s.connection.status !== 'open') return notifier.reset();
+      notifier.observe(Object.values(s.agents).map((a) => ({ key: a.key, state: a.state, stateSince: a.stateSince, name: cleanLabel(a.name), projectName: a.projectName })));
+    };
+    feed();
+    return useOfficeStore.subscribe((s, prev) => {
+      if (s.agents !== prev.agents || s.connection.status !== prev.connection.status) feed();
+    });
+  }, [mode, notifyOn, t]);
+
+  // The toast is silent and clears itself.
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => useAchievementStore.getState().dismissToast(), 5000);
+    return () => clearTimeout(id);
+  }, [toast]);
 
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -113,6 +169,15 @@ export default function OfficeApp({ mode }: { mode: DataMode }) {
               {t('app.stale.chip')}
               <span className="sr-only">: {t('app.stale.title')}</span>
             </span>
+          )}
+
+          {toastsOn && toast && (
+            <p
+              role="status"
+              className="pointer-events-none absolute bottom-3 left-3 z-10 rounded border border-brand/50 bg-ink-950/85 px-2 py-1 text-xs text-ink-100"
+            >
+              ★ {t('app.ach.unlocked', { name: t(`app.ach.${toast}`) })}
+            </p>
           )}
 
           {showOffline && <OfflineOverlay onDismiss={() => setOfflineDismissed(true)} />}

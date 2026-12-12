@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Waiting notifications (opt-in)**: Settings toggle that shows a browser notification when an agent
+  transitions into `waiting` in live mode, only while the tab is unfocused, with a 20 s per-agent
+  cooldown. Content is limited to agent name, project folder and a generic line; clicking focuses
+  the agent. Permission is requested only from the toggle click.
 - **Editable agents**: rename an agent and set its role and optional job title from the detail
   panel (`AgentEditor`); names are sanitized and edits are persisted in `localStorage` per agent.
 - **Roles**: eight roles (dev, QA, architect, designer, devops, PM, security, analyst), each with
@@ -27,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Role `gavin` ("Visionary")** with earpiece and quarter-zip, picked in the editor or via role text.
 - **Meditation corner** (mat, cushion, candle) and a `meditate` leisure activity.
 - **Debug scenes** for visual checks: `#/office?demo=1&debug=vr|roles|meditate` (demo mode only).
+- **More Silicon Valley props and activities**: pizza box on the kitchen island with an `eat`
+  activity, a gold trophy on the credenza, seven local-only parody achievements (settings panel,
+  optional toast, off by default) and rotating footer phrases in the agent panel (toggle in settings).
 - Tests for roles, profiles, the VR flow and data center layout (21 new).
 
 ### Changed

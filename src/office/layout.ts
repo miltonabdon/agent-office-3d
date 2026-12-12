@@ -267,6 +267,10 @@ export const PLACES = {
   sinkX: 10.4,
   fridge: { x: 12.45, z: -8.6, w: 0.8, d: 0.75, h: 1.95 },
   island: { x: 10.0, z: -5.9, w: 2.2, d: 0.8, h: 1.0 },
+  /** Pizza box + slices on the island top (props only; the eater stands at `approach`). */
+  pizza: { x: 10.0, z: -5.95, approach: { x: 10.0, z: -5.1 } },
+  /** "Disrupt" trophy on the credenza (props only). */
+  trophy: { x: 0.85, z: -8.75 },
   stools: [
     { x: 9.4, z: -4.95 },
     { x: 10.6, z: -4.95 },
@@ -492,7 +496,7 @@ export const OBSTACLES: Rect[] = buildObstacles();
 
 /* ---------------------------- Points of interest --------------------------- */
 
-export type PoiActivity = 'relax' | 'mug' | 'drink' | 'look' | 'read' | 'play' | 'idle' | 'work' | 'arcade' | 'vr' | 'meditate';
+export type PoiActivity = 'relax' | 'mug' | 'drink' | 'look' | 'read' | 'play' | 'idle' | 'work' | 'arcade' | 'vr' | 'meditate' | 'eat';
 
 export interface Poi {
   id: string;
@@ -532,6 +536,7 @@ function buildPois(): Poi[] {
     sitPoi('beanbag', { x: p.beanbag.x, z: p.beanbag.z }, 0.3, yawTowards(p.beanbag, p.loungeRug), { x: -7.05, z: 6.4 }, 'relax', [8, 14]),
     standPoi('window-lounge', { x: -12.3, z: 5.7 }, -PI / 2, 'look', [5, 9]),
     // Kitchen
+    standPoi('pizza-1', p.pizza.approach, PI, 'eat', [8, 14]),
     standPoi('coffee', { x: p.coffeeMachineX, z: -7.75 }, PI, 'mug', [5, 9]),
     standPoi('water', { x: p.waterCooler.x, z: -7.85 }, PI, 'drink', [4, 7]),
     ...p.stools.map((s, i) => sitPoi(`stool-${i + 1}`, s, 0.66, PI, null, 'mug', [7, 12])),
