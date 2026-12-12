@@ -1,4 +1,4 @@
-# Handoff — 2026-12-12
+# Handoff — 2026-12-12 (atualizado)
 
 ## 1. Contexto
 
@@ -8,7 +8,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/pied-piper-hooli` (HEAD `68c4a50`, enviada ao fork e com tracking em `fork/feat/pied-piper-hooli`). Lint, typecheck e testes passam (411 passed, 2 skipped).
+Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6fa9eda`, enviada ao fork e com tracking em `fork/feat/pied-piper-hooli`). Lint, typecheck e testes passam (412 passed, 2 skipped).
 
 ### Done
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
@@ -16,27 +16,33 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `68c4a50`, enviada ao fork e c
 - Letreiro "Pied Piper", banner "Hooli" e whiteboard "middle-out" + curva Weissman. (`9328807`)
 - Perfis por projeto ("aplicar a futuros sessões do projeto"), papel `gavin`, canto de meditação (`meditate`), debug scenes `#/office?demo=1&debug=vr|roles|meditate`. (`1ffc671`)
 - Pizza na ilha da cozinha (`eat`), troféu no credenza, 7 conquistas paródia (off por padrão), frases rotativas no rodapé e notificações opt-in de `waiting`. (`68c4a50`)
-- README e CHANGELOG ([Unreleased]) já cobrem as funcionalidades acima.
+- README e CHANGELOG ([Unreleased]) cobrem as funcionalidades acima.
+- Disclaimer de paródia (EN/PT-BR) em `ATTRIBUTIONS.md` e nos READMEs; slogan do banner Hooli reescrito. (`8ff49b4`)
+- Teste de timing do hook relaxado (2,5 s → 5 s) e majors do TypeScript ignoradas no `dependabot.yml`. (`fd5dc48`)
+- Letreiro Pied Piper e banner Hooli elevados (não colidem mais com bandejas/TV); aura de meditação menor. (`5c36198`)
+- Cena `#/office?demo=1&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner`: sem agentes, câmera enquadra um prop. (`6fa9eda`)
+- Validação visual feita (debug scenes vr/roles/meditate, datacenter, pizza, troféu, letreiro, banner, quadro): sem bugs graves. Screenshots em `/private/tmp/claude-501/s/839569442148/scratchpad/visual/` (podem sumir).
+- Release checklist local: lint, typecheck, build, `build:pages`, `npm audit` (0 vulnerabilidades) OK.
 
 ### In progress
 - Nada em andamento.
 
 ### Blocked
-- Validação visual: só há testes de lógica para pose de VR, interior do datacenter, acessórios dos papéis/Gavin, meditação, pizza e troféu. O demo quase nunca deixa agente ocioso.
+- Nada bloqueado. Itens do release checklist que dependem de você: CI remoto, teste real com Claude Code (`npm run setup`, hooks, `uninstall`), responsivo (390/768/1280/1920), teclado/foco, screenshots em `docs/screenshots`.
 
 ## 3. Próximos passos
 
-1. Subir o app e conferir as debug scenes (`vr`, `roles`, `meditate`) com screenshots; considerar debug scenes para pizza e troféu — ~30 min
-2. Revisar `ATTRIBUTIONS.md`/README quanto a "Pied Piper" e "Hooli" (disclaimer de paródia) — ~10 min
-3. Rodar `docs/release-checklist.md` — ~20 min
-4. Decidir o PR para o upstream (ver decisões) — ~10 min
-5. Ideias opcionais: Son of Anton no estado `error`, Weissman score ligado ao throughput real, Seefood do Jian-Yang — ~1–2 h cada
+1. Dependabot no GitHub: aceitar `@types/node` 26 (ou fixar `^22`) e as 5 Actions (`@dependabot rebase` antes; `upload-pages-artifact` + `deploy-pages` juntas, com CI verde); **não** aceitar TypeScript 7 (typescript-eslint ainda não suporta) — ~15 min
+2. Passos manuais do release checklist (ver Blocked) — ~1 h
+3. Decidir o PR para o upstream (ver decisões) — ~10 min
+4. Opcional: checar os presets `trophy`, `datacenter`, `whiteboard` e `banner` da cena `props` (só `sign` e `pizza` foram vistos); afastar o quadro rolante ~0,3 m se incomodar — ~15 min
+5. Opcional: Son of Anton no estado `error`, Weissman score ligado ao throughput real, Seefood — ~1–2 h cada
 
 ## 4. Decisões pendentes
 
 - **PR para o upstream**: se abrir, separar uma branch só com roles + VR + datacenter (`feat/roles-vr-datacenter`) e manter os easter eggs de Silicon Valley apenas no fork.
 - **Remote `origin`**: ainda aponta para vitormenoli; o fork é o remote `fork`. Trocar `origin` (push direto) vs. manter (facilita pull do upstream).
-- **Dependabot**: o fork tem branches `dependabot/*` abertas (ex.: typescript 7.0.2, @types/node 26) — avaliar antes de aceitar; TypeScript 7 pode quebrar o typecheck.
+- **Dependabot**: análise feita (ver passo 1). TypeScript 7: `npm ci` falha por peer dep do typescript-eslint e o lint quebra. `@types/node` 26 passa, mas cobre APIs do Node 26 enquanto `engines` é `>=20.19`.
 
 ## 5. Armadilhas conhecidas
 
@@ -46,6 +52,8 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `68c4a50`, enviada ao fork e c
 - Edição de `store.ts` por busca de texto: `"  pushActivity:"` casa primeiro com a interface; localizar após `export const useOfficeStore`.
 - macOS: `sed -i` exige `sed -i ''`.
 - Em `roles.ts`, a sanitização de nomes colapsa espaços antes de remover controles — manter essa ordem.
+- O teste `tests/hook-script.test.ts` ("exits 0 silently and quickly") é sensível a carga da máquina; rodar agentes em paralelo pode estourar o limite mesmo com 5 s.
+- Bugs visuais reportados como "quadro corta poltrona" e "estante invade rack" eram perspectiva (distâncias reais sem interseção); não "corrigir" sem medir em `layout.ts`.
 - No demo, agentes quase não ficam `available`; o peso de wander do VR é 2,6 em `crowd.ts`.
 - Dois serviços podem coexistir: o antigo em `~/agent-office-3d` e este. Hooks e config (`~/.agent-office-3d/config.json`, porta 4317, token) são compartilhados; sessões só aparecem após o primeiro evento.
 
@@ -59,7 +67,7 @@ npm run build && npm start -- --no-open   # http://127.0.0.1:4317/#/office
 npm run dev                               # desenvolvimento (Vite 5173 + serviço)
 ```
 
-Leitura recomendada: `src/office/layout.ts`, `src/state/roles.ts`, `src/state/store.ts`, `src/office/characters/Character.tsx`.
+Leitura recomendada: `src/data/debug.ts` (cenas e presets de props), `src/office/layout.ts`, `src/state/roles.ts`, `src/state/store.ts`, `src/office/characters/Character.tsx`.
 
 ## Referências
 
