@@ -22,6 +22,7 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6fa9eda`, enviada ao fork e c
 - Letreiro Pied Piper e banner Hooli elevados (não colidem mais com bandejas/TV); aura de meditação menor. (`5c36198`)
 - Cena `#/office?demo=1&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner`: sem agentes, câmera enquadra um prop. (`6fa9eda`)
 - Validação visual feita (debug scenes vr/roles/meditate, datacenter, pizza, troféu, letreiro, banner, quadro): sem bugs graves. Screenshots em `/private/tmp/claude-501/s/839569442148/scratchpad/visual/` (podem sumir).
+- Cena `props` corrigida: o simulador demo não é mais iniciado nela (antes ainda apareciam 3 agentes). Todos os 6 presets enquadram o prop. (`useDataSource.ts`)
 - Release checklist local: lint, typecheck, build, `build:pages`, `npm audit` (0 vulnerabilidades) OK.
 
 ### In progress
@@ -35,7 +36,7 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6fa9eda`, enviada ao fork e c
 1. Dependabot no GitHub: aceitar `@types/node` 26 (ou fixar `^22`) e as 5 Actions (`@dependabot rebase` antes; `upload-pages-artifact` + `deploy-pages` juntas, com CI verde); **não** aceitar TypeScript 7 (typescript-eslint ainda não suporta) — ~15 min
 2. Passos manuais do release checklist (ver Blocked) — ~1 h
 3. Decidir o PR para o upstream (ver decisões) — ~10 min
-4. Opcional: checar os presets `trophy`, `datacenter`, `whiteboard` e `banner` da cena `props` (só `sign` e `pizza` foram vistos); afastar o quadro rolante ~0,3 m se incomodar — ~15 min
+4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
 5. Opcional: Son of Anton no estado `error`, Weissman score ligado ao throughput real, Seefood — ~1–2 h cada
 
 ## 4. Decisões pendentes

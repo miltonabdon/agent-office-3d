@@ -29,8 +29,9 @@ export function useDataSource(mode: DataMode): void {
     if (mode === 'demo') {
       const sim = new DemoSimulator({ sink: store });
       store.setConnection({ status: 'open', providers: ['demo'], lastMessageAt: Date.now() });
-      sim.start();
       const scene = parseDebugScene(window.location.hash, mode);
+      // The `props` debug scene is deliberately agent-free: no simulator, so nothing wanders into frame.
+      if (scene !== 'props') sim.start();
       if (scene) for (const a of debugAgents(scene, Date.now())) store.upsertAgent(a);
       return () => {
         sim.dispose();
