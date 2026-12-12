@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Silicon Valley homages** (original parody art, no official assets): a neon "Pied Piper" sign
   above the data center, a "Hooli" banner above the meeting room TV, and the rolling whiteboard
   now shows the "middle-out" diagram and a Weissman-score curve (replacing the kanban sticky notes).
+- **Project-level profiles**: an optional "apply to future sessions of this project" checkbox in the
+  editor saves name/role/title per project; new main agents inherit it (own profile wins, subagents
+  never inherit, capped at 200 entries).
+- **Role `gavin` ("Visionary")** with earpiece and quarter-zip, picked in the editor or via role text.
+- **Meditation corner** (mat, cushion, candle) and a `meditate` leisure activity.
+- **Debug scenes** for visual checks: `#/office?demo=1&debug=vr|roles|meditate` (demo mode only).
 - Tests for roles, profiles, the VR flow and data center layout (21 new).
 
 ### Changed

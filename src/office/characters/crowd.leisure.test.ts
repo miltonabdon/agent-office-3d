@@ -44,6 +44,47 @@ describe('VR corner (PS5 + headset)', () => {
   });
 });
 
+describe('Meditation spot', () => {
+  it('is a wander seat with the meditate activity, facing the candle', () => {
+    const poi = POI_BY_ID['meditate-1'];
+    expect(poi.activity).toBe('meditate');
+    expect(poi.wander).toBe(true);
+    expect(poi.seat).toBeDefined();
+    expect(grid.isWalkable(poi.approach.x, poi.approach.z)).toBe(true);
+    // faces -z (towards the candle, on the far side of the cushion)
+    expect(Math.cos(poi.yaw)).toBeLessThan(-0.9);
+    expect(OBSTACLES.some((o) => o.tag === 'meditate-cushion')).toBe(true);
+    expect(OBSTACLES.some((o) => o.tag === 'meditate-candle')).toBe(true);
+  });
+
+  it('idle agents eventually sit down to meditate (only one at a time)', () => {
+    const crowd = new Crowd(grid);
+    run(crowd, 2);
+    crowd.sync(Array.from({ length: 6 }, (_, i) => agent(`med${i}`, 'available', i)));
+    const seen = new Set<string>();
+    let max = 0;
+    run(crowd, 900, () => {
+      const m = crowd.list().filter((s) => s.activity === 'meditate' && s.phase === 'idle');
+      max = Math.max(max, m.length);
+      for (const s of m) seen.add(s.key);
+    });
+    expect(seen.size).toBeGreaterThan(0);
+    expect(max).toBe(1);
+  });
+
+  it('debug prefix restricts wandering to the meditation spot', () => {
+    const crowd = new Crowd(grid);
+    crowd.forcePoiPrefix = 'meditate';
+    run(crowd, 2);
+    crowd.sync([agent('only', 'available', 0)]);
+    let met = false;
+    run(crowd, 300, () => {
+      if (crowd.list().some((s) => s.activity === 'meditate' && s.phase === 'idle')) met = true;
+    });
+    expect(met).toBe(true);
+  });
+});
+
 describe('Data center', () => {
   it('has two rows of racks with a walkable aisle and a reachable doorway', () => {
     expect(DC_RACKS.filter((r) => r.kind === 'compute' || r.kind === 'storage' || r.kind === 'network').length).toBeGreaterThanOrEqual(6);

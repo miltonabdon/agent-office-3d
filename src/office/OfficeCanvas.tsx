@@ -10,6 +10,7 @@ import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { useLocale } from '../i18n/index.ts';
 import { useOfficeStore } from '../state/store.ts';
 import { Crowd } from './characters/crowd.ts';
+import { hashIsDemo, parseDebugScene } from '../data/debug.ts';
 import { BACKGROUND } from './materials.ts';
 import { getNavGrid } from './nav/index.ts';
 import { qualityConfig, SceneContext, type SceneCtx, type Variant } from './runtime.ts';
@@ -82,7 +83,12 @@ export default function OfficeCanvas({ variant, className }: OfficeCanvasProps) 
   const locale = useLocale();
   const config = useMemo(() => qualityConfig(quality), [quality]);
   // One crowd per OfficeCanvas: survives quality changes (canvas remount) and store updates.
-  const [crowd] = useState(() => new Crowd<AgentSnapshot>(getNavGrid()));
+  const [crowd] = useState(() => {
+    const c = new Crowd<AgentSnapshot>(getNavGrid());
+    const scene = parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
+    c.forcePoiPrefix = scene === 'vr' ? 'vr-' : scene === 'meditate' ? 'meditate' : null;
+    return c;
+  });
   const [webgl] = useState(() => (typeof document === 'undefined' ? false : detectWebGL()));
   const [generation, setGeneration] = useState(0);
   const [contextLost, setContextLost] = useState(false);

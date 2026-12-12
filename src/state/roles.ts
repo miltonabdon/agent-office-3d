@@ -12,11 +12,11 @@
  */
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 
-export const ROLE_IDS = ['dev', 'qa', 'architect', 'designer', 'devops', 'pm', 'security', 'analyst'] as const;
+export const ROLE_IDS = ['dev', 'qa', 'architect', 'designer', 'devops', 'pm', 'security', 'analyst', 'gavin'] as const;
 export type RoleId = (typeof ROLE_IDS)[number];
 
 /** Wearables the 3D character knows how to draw. */
-export type Gear = 'hood' | 'headset' | 'glasses' | 'sunglasses' | 'lanyard' | 'tie' | 'tube' | 'beret' | 'scarf' | 'hardhat' | 'vest' | 'blazer' | 'cap' | 'shield' | 'labcoat';
+export type Gear = 'hood' | 'headset' | 'glasses' | 'sunglasses' | 'lanyard' | 'tie' | 'tube' | 'beret' | 'scarf' | 'hardhat' | 'vest' | 'blazer' | 'cap' | 'shield' | 'labcoat' | 'earpiece' | 'quarterzip';
 
 export interface RoleDef {
   id: RoleId;
@@ -34,6 +34,8 @@ export const ROLES: Record<RoleId, RoleDef> = {
   pm: { id: 'pm', color: '#FFE07A', gear: ['blazer', 'tie'] },
   security: { id: 'security', color: '#FF8A8A', gear: ['cap', 'sunglasses', 'shield'] },
   analyst: { id: 'analyst', color: '#B39DFF', gear: ['labcoat', 'glasses'] },
+  /** "Visionary" executive (Silicon Valley parody): wireless earpiece + mic, quarter-zip. Never derived from tools. */
+  gavin: { id: 'gavin', color: '#FF7AC6', gear: ['earpiece', 'quarterzip'] },
 };
 
 export const DEFAULT_ROLE: RoleId = 'dev';
@@ -45,6 +47,7 @@ export function isRoleId(v: unknown): v is RoleId {
 /* ------------------------------ role detection ----------------------------- */
 
 const TEXT_RULES: [RegExp, RoleId][] = [
+  [/\b(visionary|executive|exec|ceo|cto|founder)\b/i, 'gavin'],
   [/\b(qa|quality|test(er|ing)?|e2e|verif|review(er)?)\b/i, 'qa'],
   [/\b(architect|architecture|plan(ner)?|design[- ]?doc)\b/i, 'architect'],
   [/\b(design(er)?|ui|ux|frontend[- ]?design)\b/i, 'designer'],
@@ -121,6 +124,7 @@ export interface AgentProfile {
 export const MAX_NAME = 24;
 export const MAX_TITLE = 28;
 export const MAX_PROFILES = 300;
+export const MAX_PROJECT_PROFILES = 200;
 
 function cleanText(v: unknown, max: number): string | undefined {
   if (typeof v !== 'string') return undefined;
@@ -145,12 +149,13 @@ export function sanitizeProfile(raw: unknown): AgentProfile | null {
   return out;
 }
 
-export function sanitizeProfiles(raw: unknown): Record<string, AgentProfile> {
+export function sanitizeProfiles(raw: unknown, max: number = MAX_PROFILES): Record<string, AgentProfile> {
   const out: Record<string, AgentProfile> = {};
   if (!raw || typeof raw !== 'object') return out;
   let n = 0;
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (n >= MAX_PROFILES) break;
+    if (n >= max) break;
+    if (key === '__proto__') continue;
     const p = sanitizeProfile(value);
     if (p) {
       out[key] = p;
@@ -164,4 +169,19 @@ export function sanitizeProfiles(raw: unknown): Record<string, AgentProfile> {
 export function resolveRole(profile: AgentProfile | undefined, derived: DerivedRole | undefined): RoleId {
   if (profile?.role && profile.role !== 'auto') return profile.role;
   return derived?.id ?? DEFAULT_ROLE;
+}
+
+/** Profile that applies to an agent: its own > (main agents only) the project default. */
+export function effectiveProfile(
+  own: AgentProfile | undefined,
+  projectDefault: AgentProfile | undefined,
+  kind: AgentSnapshot['kind'] | undefined,
+): AgentProfile | undefined {
+  if (own) return own;
+  return kind === 'main' ? projectDefault : undefined;
+}
+
+/** Normalized project key (display name of the project folder), or null when unusable. */
+export function projectKeyOf(projectName: string | undefined): string | null {
+  return cleanText(projectName, 120) ?? null;
 }

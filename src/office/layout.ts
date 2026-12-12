@@ -335,6 +335,16 @@ export const PLACES = {
       { x: 9.75, z: 7.55, color: 'terracotta' },
     ],
   },
+  /**
+   * Meditation spot (right wall, between the arcades and the front corner): a mat, a zafu cushion
+   * where one person sits cross-legged facing a candle on a low tray, and a small singing bowl.
+   */
+  meditate: {
+    mat: { x: 11.7, z: 1.5, w: 1.6, d: 1.9 },
+    cushion: { x: 11.7, z: 1.85, r: 0.3, h: 0.12 },
+    candle: { x: 11.7, z: 0.85, r: 0.2 },
+    approach: { x: 11.7, z: 2.75 },
+  },
   /** Meeting room carpet (visual only). */
   meetingFloor: { minX: -13, maxX: -6, minZ: -9, maxZ: -3.4 },
   plants: [
@@ -469,6 +479,8 @@ function buildObstacles(): Rect[] {
     rectAt(p.vr.console.x, p.vr.console.z, p.vr.console.w, p.vr.console.d, 'vr-console'),
     rectAt(p.vr.table.x, p.vr.table.z, p.vr.table.r * 2, p.vr.table.r * 2, 'vr-table'),
     ...p.vr.beanbags.map((b, i) => rectAt(b.x, b.z, p.beanbag.r * 2, p.beanbag.r * 2, `vr-beanbag-${i}`)),
+    rectAt(p.meditate.cushion.x, p.meditate.cushion.z, p.meditate.cushion.r * 2, p.meditate.cushion.r * 2, 'meditate-cushion'),
+    rectAt(p.meditate.candle.x, p.meditate.candle.z, p.meditate.candle.r * 2, p.meditate.candle.r * 2, 'meditate-candle'),
     ...p.spectatorBeanbags.map((b, i) => rectAt(b.x, b.z, p.beanbag.r * 2, p.beanbag.r * 2, `spectator-beanbag-${i}`)),
     ...p.plants.map((pl, i) => rectAt(pl.x, pl.z, PLANT_FOOTPRINT[pl.size], PLANT_FOOTPRINT[pl.size], `plant-${i}`)),
     ...GLASS_WALLS,
@@ -480,7 +492,7 @@ export const OBSTACLES: Rect[] = buildObstacles();
 
 /* ---------------------------- Points of interest --------------------------- */
 
-export type PoiActivity = 'relax' | 'mug' | 'drink' | 'look' | 'read' | 'play' | 'idle' | 'work' | 'arcade' | 'vr';
+export type PoiActivity = 'relax' | 'mug' | 'drink' | 'look' | 'read' | 'play' | 'idle' | 'work' | 'arcade' | 'vr' | 'meditate';
 
 export interface Poi {
   id: string;
@@ -542,6 +554,8 @@ function buildPois(): Poi[] {
     ...p.vr.beanbags.map((b, i) =>
       sitPoi(`vr-watch-${i + 1}`, b, 0.3, yawTowards(b, p.vr.console), { x: b.x - 0.9, z: b.z }, 'relax', [10, 18]),
     ),
+    // Meditation spot: sit cross-legged on the cushion, facing the candle
+    sitPoi('meditate-1', p.meditate.cushion, p.meditate.cushion.h, yawTowards(p.meditate.cushion, p.meditate.candle), p.meditate.approach, 'meditate', [14, 24]),
     // Data center: two engineers inspecting the racks from the aisle
     standPoi('dc-aisle-1', { x: -5.0, z: DATACENTER.aisleZ }, PI, 'look', [8, 14]),
     standPoi('dc-aisle-2', { x: -4.3, z: DATACENTER.aisleZ }, 0, 'look', [8, 14]),

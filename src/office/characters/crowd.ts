@@ -35,6 +35,7 @@ export type Activity =
   | 'read'
   | 'play'
   | 'vr'
+  | 'meditate'
   | 'puzzled';
 
 export type Phase = 'entering' | 'rising' | 'walking' | 'settling' | 'idle' | 'exiting' | 'gone';
@@ -169,6 +170,8 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
   /** Bumped when the set of sims changes (added / gone) so React can re-render the list. */
   version = 0;
   onListChange: (() => void) | null = null;
+  /** Debug only: idle agents wander exclusively to POIs whose id starts with this prefix. */
+  forcePoiPrefix: string | null = null;
 
   constructor(private readonly grid: NavGrid) {}
 
@@ -428,7 +431,9 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
   }
 
   private wanderSpot(s: AgentSim<T>): Spot {
-    const candidates = POIS.filter((p) => p.wander && p.id !== s.lastPoi && !this.isReserved(`poi:${p.id}`));
+    const candidates = POIS.filter(
+      (p) => p.wander && (p.id !== s.lastPoi || !!this.forcePoiPrefix) && !this.isReserved(`poi:${p.id}`) && (!this.forcePoiPrefix || p.id.startsWith(this.forcePoiPrefix)),
+    );
     const partnerWaiting = (id: string) => {
       const other = id === PING_PONG_POIS[0] ? PING_PONG_POIS[1] : PING_PONG_POIS[0];
       return this.isReserved(`poi:${other}`);
@@ -438,6 +443,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
       if (p.activity === 'play') return partnerWaiting(p.id) ? 6 : 0.8;
       if (p.activity === 'relax') return 2.2;
       if (p.activity === 'vr') return 2.6;
+      if (p.activity === 'meditate') return 1.8;
       return 1.6;
     });
     if (!poi) {

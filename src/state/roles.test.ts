@@ -92,3 +92,14 @@ describe('profiles', () => {
     expect(resolveRole(undefined, undefined)).toBe('dev');
   });
 });
+
+describe('gavin (Visionary) role', () => {
+  it('is resolved from executive-style role text but never from tools', async () => {
+    const m = await import('./roles.ts');
+    expect(m.roleFromText('Visionary')).toBe('gavin');
+    expect(m.roleFromText('CEO')).toBe('gavin');
+    expect(m.roleFromText('Founder')).toBe('gavin');
+    for (const tool of ['Read', 'Edit', 'Task', 'Bash', 'WebSearch', 'mcp__figma__x']) expect(m.roleFromTool(tool)).not.toBe('gavin');
+    expect(m.ROLES.gavin.gear).toContain('earpiece');
+  });
+});

@@ -6,6 +6,7 @@
  */
 import { useEffect } from 'react';
 import { useOfficeStore, type DataMode } from '../state/store.ts';
+import { debugAgents, parseDebugScene } from './debug.ts';
 import { DemoSimulator } from './demo.ts';
 import { LiveConnection, liveSocketUrl, setActiveConnection } from './live.ts';
 
@@ -29,6 +30,8 @@ export function useDataSource(mode: DataMode): void {
       const sim = new DemoSimulator({ sink: store });
       store.setConnection({ status: 'open', providers: ['demo'], lastMessageAt: Date.now() });
       sim.start();
+      const scene = parseDebugScene(window.location.hash, mode);
+      if (scene) for (const a of debugAgents(scene, Date.now())) store.upsertAgent(a);
       return () => {
         sim.dispose();
         useOfficeStore.getState().clearAll();

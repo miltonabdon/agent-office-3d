@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { useT } from '../i18n/index.ts';
-import { MAX_NAME, MAX_TITLE, ROLE_IDS, ROLES, isRoleId, type RoleId } from '../state/roles.ts';
-import { useOfficeStore } from '../state/store.ts';
+import { MAX_NAME, MAX_TITLE, ROLE_IDS, ROLES, isRoleId, projectKeyOf, type RoleId } from '../state/roles.ts';
+import { profileFor, useOfficeStore } from '../state/store.ts';
 import { useIdentity } from './identity.ts';
 
 /** Inline form to rename an agent and choose its role (or let the role follow what it does). */
@@ -11,19 +11,31 @@ export function AgentEditor({ agent, onDone }: { agent: AgentSnapshot; onDone: (
   const uid = useId();
   const setProfile = useOfficeStore((s) => s.setProfile);
   const profile = useOfficeStore((s) => s.profiles[agent.key]);
+  const setProjectProfile = useOfficeStore((s) => s.setProjectProfile);
+  const project = projectKeyOf(agent.projectName);
+  const canProject = agent.kind === 'main' && !!project;
+  const projectDefault = useOfficeStore((s) => (project ? s.projectProfiles[project] : undefined));
+  const shown = useOfficeStore((s) => profileFor(s, s.baseAgents[agent.key] ?? agent, agent.key)) ?? profile;
+  const [forProject, setForProject] = useState(false);
   const baseName = useOfficeStore((s) => s.baseAgents[agent.key]?.name ?? agent.name);
   const live = useIdentity(agent);
-  const [name, setName] = useState(profile?.name ?? '');
+  const [name, setName] = useState(shown?.name ?? '');
   const [role, setRole] = useState<'auto' | RoleId>(profile?.role ?? 'auto');
-  const [title, setTitle] = useState(profile?.title ?? '');
+  const [title, setTitle] = useState(shown?.title ?? '');
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    setProfile(agent.key, { name, role: role === 'auto' ? undefined : role, title });
+    const next = { name, role: role === 'auto' ? undefined : role, title };
+    setProfile(agent.key, next);
+    if (canProject && forProject) setProjectProfile(project ?? undefined, next);
     onDone();
   };
   const reset = () => {
     setProfile(agent.key, null);
+    onDone();
+  };
+  const clearProject = () => {
+    setProjectProfile(project ?? undefined, null);
     onDone();
   };
   const onKey = (e: KeyboardEvent) => {
@@ -73,6 +85,19 @@ export function AgentEditor({ agent, onDone }: { agent: AgentSnapshot; onDone: (
         </label>
         <input id={`${uid}-title`} value={title} maxLength={MAX_TITLE} onChange={(e) => setTitle(e.target.value)} placeholder={t('app.edit.customTitlePlaceholder')} className={field} />
       </div>
+      {canProject && (
+        <div className="space-y-1">
+          <label className="flex items-center gap-2 text-[12px] text-ink-200">
+            <input type="checkbox" checked={forProject} onChange={(e) => setForProject(e.target.checked)} />
+            {t('app.edit.forProject', { project: project ?? '' })}
+          </label>
+          {projectDefault && (
+            <button type="button" onClick={clearProject} className="text-[11px] text-ink-300 underline hover:text-state-error">
+              {t('app.edit.clearProject', { project: project ?? '' })}
+            </button>
+          )}
+        </div>
+      )}
       <p className="text-[11px] text-ink-500">{t('app.edit.hint')}</p>
       <div className="flex gap-2">
         <button type="submit" className="flex-1 rounded-md border border-brand bg-brand px-2.5 py-1.5 text-sm font-medium text-ink-950 hover:brightness-110">

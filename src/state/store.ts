@@ -6,7 +6,7 @@
  */
 import { create } from 'zustand';
 import type { ActivityEntry, AgentSnapshot, OfficeSnapshot, ProviderId } from '../../shared/protocol.ts';
-import { deriveRole, resolveRole, sanitizeProfile, sanitizeProfiles, type AgentProfile, type DerivedRole, type RoleId } from './roles.ts';
+import { MAX_PROJECT_PROFILES, deriveRole, effectiveProfile, projectKeyOf, resolveRole, sanitizeProfile, sanitizeProfiles, type AgentProfile, type DerivedRole, type RoleId } from './roles.ts';
 
 export type DataMode = 'live' | 'demo';
 export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'offline';
@@ -70,6 +70,8 @@ export interface OfficeStore {
   baseAgents: Record<string, AgentSnapshot>;
   /** User edits (name / role / title) per agent key; persisted. */
   profiles: Record<string, AgentProfile>;
+  /** Defaults per project name for new main agents with no own profile; persisted. */
+  projectProfiles: Record<string, AgentProfile>;
   /** Live-derived role per agent key (not persisted). */
   derived: Record<string, DerivedRole>;
   activity: ActivityEntry[];
@@ -90,6 +92,8 @@ export interface OfficeStore {
 
   /** Edit an agent: an empty or null profile resets it. */
   setProfile: (key: string, profile: AgentProfile | null) => void;
+  /** Set (or clear with null) the default profile inherited by main agents of a project. */
+  setProjectProfile: (project: string | undefined, profile: AgentProfile | null) => void;
 
   // UI actions
   select: (key: string | null) => void;
@@ -191,14 +195,42 @@ function saveProfiles(p: Record<string, AgentProfile>): void {
   }
 }
 
+const PROJECT_PROFILES_KEY = 'agent-office-3d:project-profiles:v1';
+
+function loadProjectProfiles(): Record<string, AgentProfile> {
+  try {
+    const raw = localStorage.getItem(PROJECT_PROFILES_KEY);
+    return raw ? sanitizeProfiles(JSON.parse(raw), MAX_PROJECT_PROFILES) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveProjectProfiles(p: Record<string, AgentProfile>): void {
+  try {
+    localStorage.setItem(PROJECT_PROFILES_KEY, JSON.stringify(p));
+  } catch {
+    // storage unavailable — ignore
+  }
+}
+
+type ProfileState = Pick<OfficeStore, 'profiles' | 'projectProfiles'>;
+
+/** Profile in effect for an agent (own > project default for main agents). */
+export function profileFor(state: ProfileState, agent: Pick<AgentSnapshot, 'key' | 'kind' | 'projectName'> | undefined, key: string): AgentProfile | undefined {
+  const pk = projectKeyOf(agent?.projectName);
+  return effectiveProfile(state.profiles[key], pk ? state.projectProfiles[pk] : undefined, agent?.kind);
+}
+
 /** The agent as displayed: server snapshot + the user's name override. */
 function displayAgent(base: AgentSnapshot, profile: AgentProfile | undefined): AgentSnapshot {
   return profile?.name && profile.name !== base.name ? { ...base, name: profile.name } : base;
 }
 
 /** Resolved role id of an agent key (profile > live derivation > default). */
-export function roleIdOf(state: Pick<OfficeStore, 'profiles' | 'derived'>, key: string): RoleId {
-  return resolveRole(state.profiles[key], state.derived[key]);
+export function roleIdOf(state: Pick<OfficeStore, 'profiles' | 'derived'> & Partial<Pick<OfficeStore, 'projectProfiles' | 'baseAgents'>>, key: string): RoleId {
+  const profile = profileFor({ profiles: state.profiles, projectProfiles: state.projectProfiles ?? {} }, state.baseAgents?.[key], key);
+  return resolveRole(profile, state.derived[key]);
 }
 
 export const useOfficeStore = create<OfficeStore>()((set, get) => ({
@@ -206,6 +238,7 @@ export const useOfficeStore = create<OfficeStore>()((set, get) => ({
   agents: {},
   baseAgents: {},
   profiles: typeof window === 'undefined' ? {} : loadProfiles(),
+  projectProfiles: typeof window === 'undefined' ? {} : loadProjectProfiles(),
   derived: {},
   activity: [],
   selectedKey: null,
@@ -225,7 +258,7 @@ export const useOfficeStore = create<OfficeStore>()((set, get) => ({
       const derived: Record<string, DerivedRole> = {};
       for (const a of snapshot.agents) {
         baseAgents[a.key] = a;
-        agents[a.key] = displayAgent(a, st.profiles[a.key]);
+        agents[a.key] = displayAgent(a, profileFor(st, a, a.key));
         derived[a.key] = deriveRole(a, st.derived[a.key], now);
       }
       const { selectedKey, followKey } = get();
@@ -242,7 +275,7 @@ export const useOfficeStore = create<OfficeStore>()((set, get) => ({
   upsertAgent: (agent) =>
     set((s) => ({
       baseAgents: { ...s.baseAgents, [agent.key]: agent },
-      agents: { ...s.agents, [agent.key]: displayAgent(agent, s.profiles[agent.key]) },
+      agents: { ...s.agents, [agent.key]: displayAgent(agent, profileFor(s, agent, agent.key)) },
       derived: { ...s.derived, [agent.key]: deriveRole(agent, s.derived[agent.key], Date.now()) },
     })),
 
@@ -294,7 +327,25 @@ export const useOfficeStore = create<OfficeStore>()((set, get) => ({
       else delete profiles[key];
       saveProfiles(profiles);
       const base = s.baseAgents[key];
-      return base ? { profiles, agents: { ...s.agents, [key]: displayAgent(base, clean ?? undefined) } } : { profiles };
+      return base ? { profiles, agents: { ...s.agents, [key]: displayAgent(base, profileFor({ profiles, projectProfiles: s.projectProfiles }, base, key)) } } : { profiles };
+    }),
+
+  setProjectProfile: (project, profile) =>
+    set((s) => {
+      const pk = projectKeyOf(project);
+      if (!pk || pk === '__proto__') return {};
+      const clean = sanitizeProfile(profile);
+      const projectProfiles = { ...s.projectProfiles };
+      delete projectProfiles[pk]; // re-insert at the end so the oldest entries are evicted first
+      if (clean) projectProfiles[pk] = clean;
+      const keys = Object.keys(projectProfiles);
+      for (const k of keys.slice(0, Math.max(0, keys.length - MAX_PROJECT_PROFILES))) delete projectProfiles[k];
+      saveProjectProfiles(projectProfiles);
+      const agents = { ...s.agents };
+      for (const [k, base] of Object.entries(s.baseAgents)) {
+        if (projectKeyOf(base.projectName) === pk) agents[k] = displayAgent(base, profileFor({ profiles: s.profiles, projectProfiles }, base, k));
+      }
+      return { projectProfiles, agents };
     }),
 
   select: (key) => set({ selectedKey: key }),

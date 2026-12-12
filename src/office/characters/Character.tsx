@@ -51,6 +51,8 @@ interface CharMats {
   blazer: THREE.MeshStandardMaterial;
   coat: THREE.MeshStandardMaterial;
   tube: THREE.MeshStandardMaterial;
+  /** Soft warm aura shown around someone meditating. */
+  aura: THREE.MeshBasicMaterial;
   vrWhite: THREE.MeshStandardMaterial;
   vrDark: THREE.MeshStandardMaterial;
   vrGlow: THREE.MeshBasicMaterial;
@@ -121,6 +123,7 @@ function createMats(color: string, look: Look, roleColor: string): CharMats {
     tube,
     vrWhite,
     vrDark,
+    aura: new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
     vrGlow: new THREE.MeshBasicMaterial({ color: '#6ee7d8', toneMapped: false, transparent: true, depthWrite: false }),
     shadow: new THREE.MeshBasicMaterial({ color: '#000000', map: blobShadowTexture(), transparent: true, opacity: 0.3, depthWrite: false }),
     ringSel: flat(BRAND, ringTexture(), 0.95),
@@ -134,7 +137,7 @@ function createMats(color: string, look: Look, roleColor: string): CharMats {
 
 function disposeMats(m: CharMats) {
   m.list.forEach((x) => x.dispose());
-  [m.laptopScreen, m.vrGlow, m.shadow, m.ringSel, m.ringHover, m.ringErr, m.badge, m.toolBadge, ...m.glyphs].forEach((x) => x.dispose());
+  [m.laptopScreen, m.vrGlow, m.aura, m.shadow, m.ringSel, m.ringHover, m.ringErr, m.badge, m.toolBadge, ...m.glyphs].forEach((x) => x.dispose());
 }
 
 /** Reusable pose record (allocation-free blending). */
@@ -231,6 +234,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
       vrHeadset: createRef<THREE.Group>(),
       vrPadL: createRef<THREE.Group>(),
       vrPadR: createRef<THREE.Group>(),
+      aura: createRef<THREE.Group>(),
       badge: createRef<THREE.Sprite>(),
       toolBadge: createRef<THREE.Sprite>(),
       glyphs: GLYPHS.map(() => createRef<THREE.Sprite>()),
@@ -251,6 +255,8 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     grey: -1,
     transparent: false,
     badge: null as BadgeKind | null,
+    cross: 0,
+    aurak: 0,
     p: neutral({} as Pose),
     q: neutral({} as Pose),
   });
@@ -336,6 +342,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     let showPaddle = false;
     let showLaptop = false;
     let showVr = false;
+    let meditate = 0;
     let typing = false;
     switch (s.activity) {
       case 'type':
@@ -467,6 +474,20 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         Q.bodyRx = 0.05 + dodge * 0.22;
         break;
       }
+      case 'meditate': {
+        // Cross-legged, eyes closed, hands resting on the knees, slow breathing.
+        meditate = 1;
+        const br = animate ? Math.sin(t * 0.9) : 0;
+        Q.eyes = 0.04;
+        Q.armLx = -0.55;
+        Q.armRx = -0.55;
+        Q.armLz = -0.12;
+        Q.armRz = 0.12;
+        Q.headRx = 0.1 + br * 0.015;
+        Q.bodyRx = -0.02 + br * 0.015;
+        Q.bodyY = br * 0.008;
+        break;
+      }
       default:
         Q.armLx = Math.sin(t * 0.9) * 0.04;
         Q.armRx = -Q.armLx;
@@ -500,8 +521,11 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     body.position.y = P.bodyY;
     body.rotation.set(P.bodyRx, P.bodyRy, P.bodyRz);
     rig.torso.current?.scale.set(1, 1 + breath, 1);
-    rig.legL.current?.rotation.set(P.legL, 0, 0);
-    rig.legR.current?.rotation.set(P.legR, 0, 0);
+    // Cross-legged: tilt the (already forward-folded) legs inward so the ankles cross.
+    st.cross = approach(st.cross, meditate && sit > 0.5 ? 1 : 0, animate ? delta * 3 : 1);
+    const cross = smooth(clamp(st.cross, 0, 1)) * 0.75;
+    rig.legL.current?.rotation.set(P.legL, 0, -cross);
+    rig.legR.current?.rotation.set(P.legR, 0, cross);
     rig.armL.current?.rotation.set(P.armLx, 0, P.armLz);
     rig.armR.current?.rotation.set(P.armRx, 0, P.armRz);
     rig.head.current?.rotation.set(P.headRx, P.headRy, P.headRz);
@@ -523,6 +547,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     rig.eyeL.current?.scale.set(1, eyes, 1);
     rig.eyeR.current?.scale.set(1, eyes, 1);
 
+    const fadeNow = clamp(s.fade, 0, 1);
     // props
     const settledEnough = st.w > 0.5;
     if (rig.mug.current) rig.mug.current.visible = showMug && settledEnough;
@@ -530,6 +555,14 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     if (rig.book.current) rig.book.current.visible = showBook && settledEnough;
     if (rig.paddle.current) rig.paddle.current.visible = showPaddle && settledEnough;
     if (rig.laptop.current) rig.laptop.current.visible = showLaptop && sit > 0.6;
+    // soft aura while meditating (fades in/out, gently pulsing)
+    st.aurak = approach(st.aurak, meditate && settledEnough ? 1 : 0, animate ? delta * 1.2 : 1);
+    if (rig.aura.current) {
+      rig.aura.current.visible = st.aurak > 0.01;
+      const k = 1 + (animate ? Math.sin(t * 0.9) * 0.05 : 0);
+      rig.aura.current.scale.set(k, k, k);
+      mats.aura.opacity = st.aurak * 0.16 * fadeNow;
+    }
     const vrOn = showVr && settledEnough;
     if (rig.vrHeadset.current) rig.vrHeadset.current.visible = vrOn;
     if (rig.vrPadL.current) rig.vrPadL.current.visible = vrOn;
@@ -666,6 +699,11 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             <mesh geometry={g.leg} material={mats.pants} castShadow={shadows} />
             <mesh geometry={g.sphere} material={mats.shoes} position={[0, -0.33, 0.035]} scale={[0.075, 0.05, 0.11]} castShadow={shadows} />
           </group>
+          {/* meditation aura (hidden unless meditating) */}
+          <group ref={rig.aura} position={[0, 0.5, 0]} visible={false}>
+            <mesh geometry={g.sphere} material={mats.aura} scale={[0.62, 0.78, 0.62]} />
+            <mesh geometry={g.sphere} material={mats.aura} scale={[0.46, 0.6, 0.46]} />
+          </group>
           {/* torso */}
           <group ref={rig.torso} position={[0, 0.37, 0]}>
             <mesh geometry={g.torso} material={mats.shirt} position={[0, 0.29, 0]} scale={[1, 1, 0.86]} castShadow={shadows} />
@@ -725,6 +763,15 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             <mesh geometry={g.sphere} material={mats.cheek} position={[-0.15, headY - 0.04, HEAD_R * 0.84]} scale={[0.04, 0.024, 0.012]} />
             <mesh geometry={g.smile} material={mats.dark} position={[0, headY - 0.06, HEAD_R * 0.95]} rotation={[0, 0, Math.PI]} />
             <Hair look={hairLook} mats={mats} headY={headY} capRot={hairCapRot} />
+            {gear.has('earpiece') && (
+              <group position={[0, headY, 0]}>
+                {/* wireless earpiece on the right ear + a thin boom mic toward the mouth */}
+                <mesh geometry={g.sphere} material={mats.dark} position={[-HEAD_R - 0.015, -0.01, 0.0]} scale={[0.03, 0.05, 0.035]} />
+                <mesh geometry={g.sphere} material={mats.roleAccent} position={[-HEAD_R - 0.04, -0.01, 0.0]} scale={0.014} />
+                <mesh geometry={g.box} material={mats.dark} position={[-HEAD_R + 0.0, -0.08, 0.1]} rotation={[0.2, 0.9, 0]} scale={[0.01, 0.01, 0.2]} />
+                <mesh geometry={g.sphere} material={mats.dark} position={[-0.05, -0.115, HEAD_R * 0.97]} scale={0.016} />
+              </group>
+            )}
             {accessory === 'headset' && (
               <group position={[0, headY, 0]}>
                 <mesh geometry={g.band} material={mats.accent} />
@@ -814,6 +861,15 @@ function TorsoGear({ gear, mats }: { gear: ReadonlySet<Gear>; mats: CharMats }) 
           <mesh geometry={g.box} material={mats.reflect} position={[0, 0.24, F + 0.003]} scale={[0.345, 0.035, 0.006]} />
           <mesh geometry={g.box} material={mats.reflect} position={[0, 0.35, F + 0.003]} scale={[0.345, 0.035, 0.006]} />
           <mesh geometry={g.box} material={mats.reflect} position={[0, 0.3, -F - 0.003]} scale={[0.345, 0.035, 0.006]} />
+        </>
+      )}
+      {gear.has('quarterzip') && (
+        <>
+          {/* quarter-zip: accent-colored yoke + collar, zip line and a small chest logo patch (original) */}
+          <mesh geometry={g.box} material={mats.roleAccent} position={[0, 0.5, F - 0.002]} scale={[0.34, 0.1, 0.012]} />
+          <mesh geometry={g.collar} material={mats.roleAccent} position={[0, 0.58, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.9, 1]} />
+          <mesh geometry={g.box} material={mats.dark} position={[0, 0.43, F + 0.004]} scale={[0.012, 0.22, 0.008]} />
+          <mesh geometry={g.sphere} material={mats.white} position={[0.1, 0.38, F + 0.006]} scale={[0.03, 0.03, 0.01]} />
         </>
       )}
       {gear.has('tie') && (
