@@ -715,9 +715,9 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             <mesh geometry={g.sphere} material={mats.shoes} position={[0, -0.33, 0.035]} scale={[0.075, 0.05, 0.11]} castShadow={shadows} />
           </group>
           {/* meditation aura (hidden unless meditating) */}
-          <group ref={rig.aura} position={[0, 0.5, 0]} visible={false}>
-            <mesh geometry={g.sphere} material={mats.aura} scale={[0.62, 0.78, 0.62]} />
-            <mesh geometry={g.sphere} material={mats.aura} scale={[0.46, 0.6, 0.46]} />
+          <group ref={rig.aura} position={[0, 0.55, 0]} visible={false}>
+            <mesh geometry={g.sphere} material={mats.aura} scale={[0.5, 0.6, 0.5]} />
+            <mesh geometry={g.sphere} material={mats.aura} scale={[0.38, 0.48, 0.38]} />
           </group>
           {/* torso */}
           <group ref={rig.torso} position={[0, 0.37, 0]}>

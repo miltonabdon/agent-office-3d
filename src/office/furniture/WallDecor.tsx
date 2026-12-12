@@ -70,11 +70,11 @@ export function WallDecor({ glow }: { glow: number }) {
         <planeGeometry args={[lg.w, lg.w * (392 / 1280)]} />
       </mesh>
       {/* Pied Piper neon (back wall, between the meeting room and the bookshelf) */}
-      <mesh position={[-5.4, 2.1, -9 + 0.055]} material={mats.piper}>
+      <mesh position={[-5.4, 2.55, -9 + 0.055]} material={mats.piper}>
         <planeGeometry args={[2.1, 2.1 * (384 / 1024)]} />
       </mesh>
       {/* Hooli banner above the meeting room TV */}
-      <mesh position={[wallX + 0.056, 2.6, PLACES.tv.z]} rotation={[0, Math.PI / 2, 0]} material={mats.hooli}>
+      <mesh position={[wallX + 0.056, 2.66, PLACES.tv.z]} rotation={[0, Math.PI / 2, 0]} material={mats.hooli}>
         <planeGeometry args={[1.3, 1.3 * (288 / 768)]} />
       </mesh>
       {/* Whiteboard on wheels: writing face at local +z, same frame as the kit furniture */}
