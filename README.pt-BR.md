@@ -74,7 +74,8 @@ personagem num escritório isométrico, para você entender tudo num relance.
   (compute, rede, storage, refrigeração, UPS), LEDs piscando, bandejas de cabos, piso elevado e
   corredores.
 - **Easter eggs** — letreiro neon do *Pied Piper* sobre o datacenter, banner *Hooli* na sala de
-  reunião e um quadro "middle-out". Arte paródica original; sem vínculo com a série.
+  reunião e um quadro "middle-out". Arte paródica original; sem vínculo com a série
+  (veja o [Aviso de paródia](#aviso-de-paródia)).
 - **Várias sessões e projetos** — filtre por projeto ou sessão e veja quem precisa de atenção.
 - **Controles de câmera** — girar, aproximar, mover, focar um personagem e segui-lo.
 - **Modo demonstração** — um simulador que roda só no navegador, sempre identificado como
@@ -284,6 +285,15 @@ Inspirado conceitualmente no Claw3D e em jogos de simulação de escritório —
 nenhum código ou asset de terceiros foi copiado. Feito com React, three.js, React Three Fiber, drei,
 zustand, Tailwind CSS, Vite e ws. Fontes: Space Grotesk e JetBrains Mono (SIL OFL 1.1). Veja
 [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
+
+## Aviso de paródia
+
+O letreiro do *Pied Piper*, o banner *Hooli*, o quadro "middle-out" / "Weissman score", o papel
+"Visionário", as conquistas paródicas e as frases do rodapé são **paródias e homenagens originais**
+à série *Silicon Valley*. Não usam logos, artes, roteiros ou outros assets oficiais, e nenhum
+diálogo da série é reproduzido. O Agent Office 3D **não é afiliado, endossado nem patrocinado** pela
+HBO, Warner Bros. Discovery, Mike Judge, Alec Berg ou qualquer pessoa envolvida na série; todos os
+nomes e marcas relacionados pertencem aos seus titulares. Detalhes em [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 
 ## Autor e comunidade
 

@@ -771,7 +771,7 @@ export function hooliTexture(): THREE.CanvasTexture {
       }
       ctx.font = `500 30px ${SANS}`;
       ctx.fillStyle = '#5b6578';
-      ctx.fillText('Making the world a better place™', 74, h / 2 + 82);
+      ctx.fillText('Making the office a slightly better place™', 74, h / 2 + 82);
     },
     { text: true },
   );

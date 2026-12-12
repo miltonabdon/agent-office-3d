@@ -70,7 +70,8 @@ isometric office, so you can tell at a glance.
   racks (compute, network, storage, cooling, UPS), blinking LEDs, cable trays, a raised floor and
   walkable aisles.
 - **Easter eggs** — a neon *Pied Piper* sign over the data center, a *Hooli* banner in the meeting
-  room and a "middle-out" whiteboard. Original parody art; not affiliated with the show.
+  room and a "middle-out" whiteboard. Original parody art; not affiliated with the show
+  (see [Parody disclaimer](#parody-disclaimer)).
 - **Many sessions and projects** — filter by project or session, see who needs attention first.
 - **Camera controls** — orbit, zoom, pan, focus a character, follow it around.
 - **Demo mode** — a fully client-side simulator, always labeled
@@ -273,6 +274,15 @@ Conceptually inspired by Claw3D and office-simulation games — with its own
 identity; no third-party code or assets were copied. Built with React, three.js, React Three Fiber,
 drei, zustand, Tailwind CSS, Vite and ws. Fonts: Space Grotesk and JetBrains Mono (SIL OFL 1.1).
 See [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
+
+## Parody disclaimer
+
+The *Pied Piper* sign, *Hooli* banner, "middle-out" / "Weissman score" whiteboard, the "Visionary"
+role, the parody achievements and the footer phrases are **original parodies and homages** to the
+TV series *Silicon Valley*. They use no official logos, artwork, scripts or other assets, and no
+dialogue from the show is reproduced. Agent Office 3D is an independent project and is **not affiliated with, endorsed by or
+sponsored by** HBO, Warner Bros. Discovery, Mike Judge, Alec Berg or anyone involved in the series;
+all related names and marks belong to their owners. Details in [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 
 ## Author & community
 

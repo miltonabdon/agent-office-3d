@@ -63,6 +63,25 @@ Used to build, lint and test; not shipped to users.
 - "Codex", "OpenCode", "Gemini CLI", "OpenClaw", "GitHub", "Node.js", "Windows", "macOS" and other
   names are trademarks of their respective owners and are used only descriptively.
 
+## Parody and homage disclaimer
+
+Some easter eggs are playful nods to the TV series *Silicon Valley* (HBO): the "Pied Piper" neon
+sign, the "Hooli" banner, the "middle-out" whiteboard and "Weissman score" curve, the `gavin`
+("Visionary") role, the parody achievements (settings panel) and the rotating footer phrases.
+
+- They are **original parody and homage**. All drawings are procedural canvas art written for this
+  project; **no official logos, artwork, screenshots, scripts, audio or other assets** from the show
+  or its creators were used. The names and the wordmark styling are used only as a wink to the show.
+- **No dialogue from the series is reproduced.** Footer phrases and achievement names are original,
+  short and generic corporate-startup humor.
+- "Silicon Valley", "Pied Piper", "Hooli" and related names, characters and marks belong to their
+  respective owners (including **HBO / Warner Bros. Discovery** and the show's creators, **Mike
+  Judge, John Altschuler and Dave Krinsky**; **Alec Berg** is a showrunner). Agent Office 3D is an
+  independent project and is **not affiliated with, endorsed by or sponsored by** HBO, Warner Bros. Discovery, Mike Judge,
+  Alec Berg or anyone involved in the series.
+- If a rights holder asks for any of these nods to be removed, open an issue and they will be
+  removed promptly.
+
 ## Inspirations
 
 Agent Office 3D was **conceptually** inspired by **Claw3D** and by office-simulation games — the
