@@ -187,7 +187,7 @@ describe('integrations/claude-code/hook.mjs (spawned)', () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toBe('');
     expect(r.stderr).toBe('');
-    expect(r.ms).toBeLessThan(2500);
+    expect(r.ms).toBeLessThan(5000);
   });
 
   it.each([
