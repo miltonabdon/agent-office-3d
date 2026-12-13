@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bubble (EN/pt-BR, original wording) with a red glitch above an agent's name tag when it enters
   `error`. DOM-only: no layout or navigation changes; static under `prefers-reduced-motion`.
   Debug scene `#/office?demo=1&debug=anton`.
+- **Live Weissman score (parody)**: the middle-out whiteboard now shows a score derived from the tool-event
+  pace across all agents (60 s sliding window, smoothed, 1.0–5.2, baseline with no agents); redrawn at most
+  once per second and only when the displayed value changes. Pure mapping in `src/state/weissman.ts`.
 - **Waiting notifications (opt-in)**: Settings toggle that shows a browser notification when an agent
   transitions into `waiting` in live mode, only while the tab is unfocused, with a 20 s per-agent
   cooldown. Content is limited to agent name, project folder and a generic line; clicking focuses

@@ -7,7 +7,9 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { LEFT_WALL, PLACES } from '../layout.ts';
 import { PALETTE } from '../materials.ts';
-import { clockFaceTexture, hooliTexture, logoTexture, middleOutBoardTexture, piedPiperTexture, posterTexture, tvTexture } from '../textures.ts';
+import { clockFaceTexture, hooliTexture, logoTexture, middleOutBoardTexture, piedPiperTexture, posterTexture, setMiddleOutBoardScore, tvTexture } from '../textures.ts';
+import { useOfficeStore } from '../../state/store.ts';
+import { WeissmanMeter, displayScore } from '../../state/weissman.ts';
 import { POSTERS } from './zones.ts';
 
 export function WallDecor({ glow }: { glow: number }) {
@@ -41,6 +43,25 @@ export function WallDecor({ glow }: { glow: number }) {
     },
     [mats],
   );
+
+  // Live (parody) Weissman score on the middle-out board: sampled at 1 Hz, redrawn only when the
+  // displayed one-decimal value changes.
+  useEffect(() => {
+    const meter = new WeissmanMeter();
+    let shown = -1;
+    const tick = () => {
+      const agents = Object.values(useOfficeStore.getState().agents);
+      const total = agents.reduce((n, a) => n + (a.toolCount || 0), 0);
+      const next = displayScore(meter.update(Date.now(), total, agents.length));
+      if (next !== shown) {
+        shown = next;
+        setMiddleOutBoardScore(next);
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const hourRef = useRef<THREE.Group>(null);
   const minRef = useRef<THREE.Group>(null);
