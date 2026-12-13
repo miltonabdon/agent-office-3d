@@ -130,6 +130,13 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
           <Switch id="set-toasts" label={t('app.settings.toasts')} checked={settings.achievementToasts} onChange={(achievementToasts) => update({ achievementToasts })} />
         </div>
 
+        <div className={row}>
+          <label htmlFor="set-quotes" className={label}>
+            {t('app.settings.quotes')}
+          </label>
+          <Switch id="set-quotes" label={t('app.settings.quotes')} checked={settings.roleQuotes} onChange={(roleQuotes) => update({ roleQuotes })} />
+        </div>
+
         <NotifyRow />
 
         <div className={row}>

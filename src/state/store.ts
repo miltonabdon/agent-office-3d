@@ -38,6 +38,8 @@ export interface Settings {
   phrases: boolean;
   /** Quiet, silent toast when a parody achievement unlocks (off by default). */
   achievementToasts: boolean;
+  /** Occasional role-based speech-bubble quotes above characters (off by default). */
+  roleQuotes: boolean;
   /** Opt-in browser notification when an agent starts waiting for the user (off by default). */
   notifyWaiting: boolean;
 }
@@ -143,6 +145,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarOpen: true,
   phrases: true,
   achievementToasts: false,
+  roleQuotes: false,
   notifyWaiting: false,
 };
 
@@ -176,6 +179,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     sidebarOpen: bool(r.sidebarOpen, base.sidebarOpen),
     phrases: bool(r.phrases, base.phrases),
     achievementToasts: bool(r.achievementToasts, base.achievementToasts),
+    roleQuotes: bool(r.roleQuotes, base.roleQuotes),
     notifyWaiting: bool(r.notifyWaiting, base.notifyWaiting),
   };
 }
