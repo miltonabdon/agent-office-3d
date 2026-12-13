@@ -38,7 +38,8 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6f31cc9`, enviada ao fork e c
 2. Passos manuais do release checklist (ver Blocked) — ~1 h
 3. Decidir o PR para o upstream (ver decisões) — ~10 min
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
-5. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
+5. **Roadmap visual (arquétipos, poses, cenário, skins)**: ver `docs/visual-roadmap.md` — começar por T1 + T3 (~2–3 h)
+6. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes
 
