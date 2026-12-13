@@ -15,6 +15,7 @@ import { animationsOn, animSpeed, useScene } from '../runtime.ts';
 import { badgeTexture, blobShadowTexture, glyphTexture, ringTexture, type BadgeKind } from '../textures.ts';
 import { approach, clamp } from '../util/random.ts';
 import { AgentLabel } from './AgentLabel.tsx';
+import { QuoteBubble } from './QuoteBubble.tsx';
 import { Confetti } from './Confetti.tsx';
 import type { AgentSim } from './crowd.ts';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
@@ -834,6 +835,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         </group>
       </group>
       <Confetti sim={sim} height={1.5 * baseScale} />
+      <QuoteBubble agentKey={agent.key} y={2.0 * baseScale + 0.04} />
       {showLabels && <AgentLabel agent={agent} sim={sim} selected={selected} hovered={hovered} y={2.0 * baseScale + 0.04} />}
     </group>
   );

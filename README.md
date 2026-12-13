@@ -278,7 +278,7 @@ See [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
 ## Parody disclaimer
 
 The *Pied Piper* sign, *Hooli* banner, "middle-out" / "Weissman score" whiteboard, the "Visionary"
-role, the parody achievements and the footer phrases are **original parodies and homages** to the
+role, the parody achievements, the footer phrases and the role quote bubbles are **original parodies and homages** to the
 TV series *Silicon Valley*. They use no official logos, artwork, scripts or other assets, and no
 dialogue from the show is reproduced. Agent Office 3D is an independent project and is **not affiliated with, endorsed by or
 sponsored by** HBO, Warner Bros. Discovery, Mike Judge, Alec Berg or anyone involved in the series;

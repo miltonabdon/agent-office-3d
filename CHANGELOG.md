@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Seefood** (parody hotdog detector): a small tablet on the kitchen island that flips between a green
   "Hotdog" and a red "Not hotdog" verdict every few seconds (original art, canvas texture, redrawn
   only on a flip). Debug preset: `#/office?demo=1&debug=props&focus=seefood`.
+- **Role quote bubbles (opt-in)**: Settings toggle (off by default) that makes characters occasionally show a short
+  original, parody-style one-liner for their role (EN/PT-BR), every 25-60 s per agent, ~4 s visible, at most
+  two at once, never for agents in `error`. Selection/scheduling is a pure, unit-tested module (`src/state/quotes.ts`).
 - **Waiting notifications (opt-in)**: Settings toggle that shows a browser notification when an agent
   transitions into `waiting` in live mode, only while the tab is unfocused, with a 20 s per-agent
   cooldown. Content is limited to agent name, project folder and a generic line; clicking focuses
