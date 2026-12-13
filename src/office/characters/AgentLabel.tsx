@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
@@ -7,6 +7,8 @@ import { useT } from '../../i18n/index.ts';
 import { useIdentity } from '../../app/identity.ts';
 import { useOfficeStore } from '../../state/store.ts';
 import type { AgentSim } from './crowd.ts';
+import { ANTON_DURATION_MS, pickAntonLine, shouldTriggerAnton } from './anton.ts';
+import { hashIsDemo, parseDebugScene } from '../../data/debug.ts';
 import { useLabelLayout, type LabelEntry } from './labelLayout.ts';
 
 const STATE_TEXT: Record<AgentState, string> = {
@@ -60,6 +62,22 @@ export function AgentLabel({ agent, sim, selected, hovered, y }: Props) {
   const entry = useRef<LabelEntry | null>(null);
   const dirty = useRef(true);
 
+  // Son of Anton gag: opt-in setting (or the demo debug scene); short, DOM-only, never affects layout.
+  const antonSetting = useOfficeStore((st) => st.settings.sonOfAnton);
+  const locale = useOfficeStore((st) => st.settings.locale);
+  const antonOn = antonSetting || parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live') === 'anton';
+  const prevState = useRef<AgentState | undefined>(undefined);
+  const [antonUntil, setAntonUntil] = useState(0);
+  useEffect(() => {
+    const trigger = shouldTriggerAnton(prevState.current, agent.state, antonOn);
+    prevState.current = agent.state;
+    if (!trigger) return;
+    setAntonUntil(Date.now() + ANTON_DURATION_MS);
+    const id = setTimeout(() => setAntonUntil(0), ANTON_DURATION_MS);
+    return () => clearTimeout(id);
+  }, [agent.state, antonOn]);
+  const antonShown = antonOn && antonUntil > 0 && agent.state === 'error';
+
   const expanded = selected || hovered;
   const showState = expanded || LOUD_STATES.has(agent.state);
   const showTool = expanded && agent.state === 'working' && !!agent.currentTool;
@@ -107,7 +125,15 @@ export function AgentLabel({ agent, sim, selected, hovered, y }: Props) {
       {/* Expanded (hovered/selected) tags render above the compact ones. */}
       <Html zIndexRange={expanded ? EXPANDED_Z : COMPACT_Z} pointerEvents="none">
         <div style={{ transform: 'translate(-50%, -100%)' }}>
-          <div ref={inner} style={{ transformOrigin: '50% 100%' }} className="flex flex-col items-center">
+          <div ref={inner} style={{ transformOrigin: '50% 100%' }} className="relative flex flex-col items-center">
+            {antonShown && (
+              <div
+                role="status"
+                className="anton-bubble pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-56 -translate-x-1/2 rounded-lg border border-state-error/70 bg-ink-900/95 px-2 py-1 text-center font-mono text-[10px] leading-tight text-state-error shadow-lg shadow-black/50"
+              >
+                {pickAntonLine(locale, agent.key)}
+              </div>
+            )}
             <button
               type="button"
               onClick={(e) => {

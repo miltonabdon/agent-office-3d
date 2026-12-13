@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Son of Anton error gag (opt-in)**: Settings toggle (off by default) that shows a brief parody speech
+  bubble (EN/pt-BR, original wording) with a red glitch above an agent's name tag when it enters
+  `error`. DOM-only: no layout or navigation changes; static under `prefers-reduced-motion`.
+  Debug scene `#/office?demo=1&debug=anton`.
 - **Waiting notifications (opt-in)**: Settings toggle that shows a browser notification when an agent
   transitions into `waiting` in live mode, only while the tab is unfocused, with a 20 s per-agent
   cooldown. Content is limited to agent name, project folder and a generic line; clicking focuses

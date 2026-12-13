@@ -1,11 +1,11 @@
 /**
- * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner`.
+ * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner`.
  * Inert unless the param is present AND the office is in demo mode (never in live mode).
  */
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { ROLE_IDS, type RoleId } from '../state/roles.ts';
 
-export type DebugScene = 'vr' | 'meditate' | 'eat' | 'roles' | 'props';
+export type DebugScene = 'vr' | 'meditate' | 'eat' | 'roles' | 'props' | 'anton';
 
 /**
  * Camera presets for `#/office?demo=1&debug=props&focus=<name>`: orbit target (x, y, z) and a zoom
@@ -51,7 +51,7 @@ export function hashIsDemo(hash: string): boolean {
 export function parseDebugScene(hash: string, mode: 'demo' | 'live'): DebugScene | null {
   if (mode !== 'demo') return null;
   const value = new URLSearchParams(hash.split('?')[1] ?? '').get('debug');
-  return value === 'vr' || value === 'meditate' || value === 'eat' || value === 'roles' || value === 'props' ? value : null;
+  return value === 'vr' || value === 'meditate' || value === 'eat' || value === 'roles' || value === 'props' || value === 'anton' ? value : null;
 }
 
 /** Synthetic, clearly simulated agents for a debug scene. */
@@ -76,6 +76,7 @@ export function debugAgents(scene: DebugScene, now: number): AgentSnapshot[] {
     simulated: true,
   });
   if (scene === 'props') return [];
+  if (scene === 'anton') return [0, 1, 2].map((i) => make(i, `Anton Tester ${i + 1}`, 'Developer', 'error'));
   if (scene === 'vr') return [0, 1, 2].map((i) => make(i, `VR Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'meditate') return [0, 1, 2].map((i) => make(i, `Zen Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'eat') return [0, 1, 2].map((i) => make(i, `Pizza Tester ${i + 1}`, 'Developer', 'available'));
