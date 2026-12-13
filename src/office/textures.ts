@@ -777,7 +777,23 @@ export function hooliTexture(): THREE.CanvasTexture {
   );
 }
 
-/** Whiteboard face: the "middle-out" diagram and a Weissman-score curve. */
+/** Score drawn on the board; updated live via setMiddleOutBoardScore (also used by the font-ready redraw). */
+let boardScore = 1.0;
+
+/** Redraws the middle-out board with a new (parody) Weissman score. Cheap no-op until the texture exists. */
+export function setMiddleOutBoardScore(score: number): void {
+  if (!Number.isFinite(score) || score === boardScore) return;
+  boardScore = score;
+  const tex = cache.get('middle-out-board');
+  const canvas = tex?.image as HTMLCanvasElement | undefined;
+  const ctx = canvas?.getContext('2d');
+  if (!tex || !canvas || !ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawMiddleOutBoard(ctx);
+  tex.needsUpdate = true;
+}
+
+/** Whiteboard face: the "middle-out" diagram and a live (parody) Weissman-score curve. */
 export function middleOutBoardTexture(): THREE.CanvasTexture {
   return canvasTexture(
     'middle-out-board',
@@ -785,56 +801,64 @@ export function middleOutBoardTexture(): THREE.CanvasTexture {
     430,
     (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
-      ctx.font = `700 34px ${MONO}`;
-      ctx.fillStyle = '#2459c7';
-      ctx.fillText('MIDDLE-OUT', 24, 46);
-      // data blocks, left/right of the middle, with arrows pointing outwards
-      const mid = 320;
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#d84b3b';
-      for (let i = 0; i < 6; i++) {
-        const dx = 30 + i * 34;
-        ctx.strokeRect(mid - dx - 24, 96, 24, 24);
-        ctx.strokeRect(mid + dx, 96, 24, 24);
-      }
-      ctx.strokeStyle = '#2459c7';
-      ctx.beginPath();
-      ctx.moveTo(mid - 14, 170);
-      ctx.lineTo(mid - 170, 170);
-      ctx.moveTo(mid + 14, 170);
-      ctx.lineTo(mid + 170, 170);
-      ctx.moveTo(mid - 170, 170);
-      ctx.lineTo(mid - 148, 154);
-      ctx.moveTo(mid - 170, 170);
-      ctx.lineTo(mid - 148, 186);
-      ctx.moveTo(mid + 170, 170);
-      ctx.lineTo(mid + 148, 154);
-      ctx.moveTo(mid + 170, 170);
-      ctx.lineTo(mid + 148, 186);
-      ctx.stroke();
-      // Weissman curve
-      ctx.strokeStyle = '#2f9e44';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(40, 395);
-      ctx.lineTo(40, 240);
-      ctx.moveTo(40, 395);
-      ctx.lineTo(300, 395);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(48, 380);
-      ctx.bezierCurveTo(110, 370, 170, 330, 285, 255);
-      ctx.stroke();
-      ctx.font = `600 22px ${MONO}`;
-      ctx.fillStyle = '#2f9e44';
-      ctx.fillText('weissman score', 56, 232);
-      ctx.fillStyle = '#d84b3b';
-      ctx.font = `700 52px ${MONO}`;
-      ctx.fillText('5.2', 400, 330);
-      ctx.font = `600 20px ${MONO}`;
-      ctx.fillStyle = '#5b6578';
-      ctx.fillText('(pls don’t tell Hooli)', 340, 375);
+      drawMiddleOutBoard(ctx);
     },
     { text: true },
   );
+}
+
+function drawMiddleOutBoard(ctx: CanvasRenderingContext2D) {
+  ctx.font = `700 34px ${MONO}`;
+  ctx.fillStyle = '#2459c7';
+  ctx.fillText('MIDDLE-OUT', 24, 46);
+  // data blocks, left/right of the middle, with arrows pointing outwards
+  const mid = 320;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#d84b3b';
+  for (let i = 0; i < 6; i++) {
+    const dx = 30 + i * 34;
+    ctx.strokeRect(mid - dx - 24, 96, 24, 24);
+    ctx.strokeRect(mid + dx, 96, 24, 24);
+  }
+  ctx.strokeStyle = '#2459c7';
+  ctx.beginPath();
+  ctx.moveTo(mid - 14, 170);
+  ctx.lineTo(mid - 170, 170);
+  ctx.moveTo(mid + 14, 170);
+  ctx.lineTo(mid + 170, 170);
+  ctx.moveTo(mid - 170, 170);
+  ctx.lineTo(mid - 148, 154);
+  ctx.moveTo(mid - 170, 170);
+  ctx.lineTo(mid - 148, 186);
+  ctx.moveTo(mid + 170, 170);
+  ctx.lineTo(mid + 148, 154);
+  ctx.moveTo(mid + 170, 170);
+  ctx.lineTo(mid + 148, 186);
+  ctx.stroke();
+  // Weissman curve
+  ctx.strokeStyle = '#2f9e44';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(40, 395);
+  ctx.lineTo(40, 240);
+  ctx.moveTo(40, 395);
+  ctx.lineTo(300, 395);
+  ctx.stroke();
+  ctx.beginPath();
+  const frac = Math.min(1, Math.max(0, (boardScore - 1) / 4.2));
+  const endY = 372 - frac * 117; // 372 at the baseline up to 255 at the maximum
+  ctx.moveTo(48, 380);
+  ctx.bezierCurveTo(110, 376 - frac * 6, 170, 366 - frac * 36, 285, endY);
+  ctx.stroke();
+  ctx.font = `600 22px ${MONO}`;
+  ctx.fillStyle = '#2f9e44';
+  ctx.fillText('weissman score', 56, 232);
+  ctx.fillStyle = '#d84b3b';
+  ctx.font = `700 52px ${MONO}`;
+  ctx.fillText(boardScore.toFixed(1), 400, 322);
+  ctx.font = `600 20px ${MONO}`;
+  ctx.fillStyle = '#5b6578';
+  ctx.fillText('(pls don’t tell Hooli)', 340, 360);
+  ctx.font = `600 16px ${MONO}`;
+  ctx.fillText('parody gauge · live tool pace', 340, 392);
 }
