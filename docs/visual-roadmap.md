@@ -1,6 +1,10 @@
 # Roadmap visual — "elenco" estilo Silicon Valley (paródia)
 
-Documento de tarefas para novas sessões. Regras gerais:
+Documento de tarefas para novas sessões. Para retomar, abra uma sessão em `~/IA-Arch/agent-office-3d`, branch
+`feat/pied-piper-hooli`, e diga: "siga docs/visual-roadmap.md, começando pela T1 (3 arquétipos) e T3". Marque os
+checkboxes ao concluir cada tarefa e atualize o `HANDOFF.md`.
+
+Regras gerais:
 
 - **Paródia original**: nada de logos, rostos, roteiros ou assets oficiais; nomes de personagens **não** aparecem na UI
   (usar "arquétipos": Fundador, Guru, Cético, Otimista, Executivo...). Manter o disclaimer em `ATTRIBUTIONS.md` e nos READMEs.
