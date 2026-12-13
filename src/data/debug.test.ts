@@ -40,6 +40,16 @@ describe('meditate scene', () => {
   });
 });
 
+describe('anton scene', () => {
+  it('parses in demo mode and yields simulated agents in error', () => {
+    expect(parseDebugScene('#/office?demo=1&debug=anton', 'demo')).toBe('anton');
+    expect(parseDebugScene('#/office?debug=anton', 'live')).toBeNull();
+    const agents = debugAgents('anton', 0);
+    expect(agents.length).toBeGreaterThan(0);
+    expect(agents.every((a) => a.simulated && a.state === 'error')).toBe(true);
+  });
+});
+
 describe('eat scene', () => {
   it('yields simulated idle agents', () => {
     const agents = debugAgents('eat', 0);

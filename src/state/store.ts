@@ -40,6 +40,8 @@ export interface Settings {
   achievementToasts: boolean;
   /** Opt-in browser notification when an agent starts waiting for the user (off by default). */
   notifyWaiting: boolean;
+  /** Opt-in parody speech bubble when an agent enters `error` (off by default). */
+  sonOfAnton: boolean;
 }
 
 export interface Filters {
@@ -144,6 +146,7 @@ export const DEFAULT_SETTINGS: Settings = {
   phrases: true,
   achievementToasts: false,
   notifyWaiting: false,
+  sonOfAnton: false,
 };
 
 function loadSettings(): Settings {
@@ -177,6 +180,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     phrases: bool(r.phrases, base.phrases),
     achievementToasts: bool(r.achievementToasts, base.achievementToasts),
     notifyWaiting: bool(r.notifyWaiting, base.notifyWaiting),
+    sonOfAnton: bool(r.sonOfAnton, base.sonOfAnton),
   };
 }
 
