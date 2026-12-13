@@ -289,7 +289,7 @@ zustand, Tailwind CSS, Vite e ws. Fontes: Space Grotesk e JetBrains Mono (SIL OF
 ## Aviso de paródia
 
 O letreiro do *Pied Piper*, o banner *Hooli*, o quadro "middle-out" / "Weissman score", o papel
-"Visionário", as conquistas paródicas e as frases do rodapé são **paródias e homenagens originais**
+"Visionário", as conquistas paródicas, as frases do rodapé, o detector "Seefood" e os balões de frases por papel são **paródias e homenagens originais**
 à série *Silicon Valley*. Não usam logos, artes, roteiros ou outros assets oficiais, e nenhum
 diálogo da série é reproduzido. O Agent Office 3D **não é afiliado, endossado nem patrocinado** pela
 HBO, Warner Bros. Discovery, Mike Judge, Alec Berg ou qualquer pessoa envolvida na série; todos os

@@ -1,4 +1,4 @@
-# Handoff — 2026-12-12 (atualizado)
+# Handoff — 2026-12-13 (atualizado)
 
 ## 1. Contexto
 
@@ -8,7 +8,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6fa9eda`, enviada ao fork e com tracking em `fork/feat/pied-piper-hooli`). Lint, typecheck e testes passam (412 passed, 2 skipped).
+Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6f31cc9`, enviada ao fork e com tracking em `fork/feat/pied-piper-hooli`). Lint, typecheck e testes passam (431 passed, 2 skipped).
 
 ### Done
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
@@ -23,6 +23,7 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6fa9eda`, enviada ao fork e c
 - Cena `#/office?demo=1&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner`: sem agentes, câmera enquadra um prop. (`6fa9eda`)
 - Validação visual feita (debug scenes vr/roles/meditate, datacenter, pizza, troféu, letreiro, banner, quadro): sem bugs graves. Screenshots em `/private/tmp/claude-501/s/839569442148/scratchpad/visual/` (podem sumir).
 - Cena `props` corrigida: o simulador demo não é mais iniciado nela (antes ainda apareciam 3 agentes). Todos os 6 presets enquadram o prop. (`useDataSource.ts`)
+- Son of Anton (efeito de `error`, opt-in), Weissman score ao vivo (derivado do throughput real, `src/state/weissman.ts`), tablet Seefood na cozinha (`focus=seefood`) e balões de frases por papel (opt-in, `src/state/quotes.ts`). Já no CHANGELOG/README.
 - Release checklist local: lint, typecheck, build, `build:pages`, `npm audit` (0 vulnerabilidades) OK.
 
 ### In progress
@@ -37,7 +38,7 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6fa9eda`, enviada ao fork e c
 2. Passos manuais do release checklist (ver Blocked) — ~1 h
 3. Decidir o PR para o upstream (ver decisões) — ~10 min
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
-5. Opcional: Son of Anton no estado `error`, Weissman score ligado ao throughput real, Seefood — ~1–2 h cada
+5. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes
 
