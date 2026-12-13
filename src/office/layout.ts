@@ -269,6 +269,8 @@ export const PLACES = {
   island: { x: 10.0, z: -5.9, w: 2.2, d: 0.8, h: 1.0 },
   /** Pizza box + slices on the island top (props only; the eater stands at `approach`). */
   pizza: { x: 10.0, z: -5.95, approach: { x: 10.0, z: -5.1 } },
+  /** "Seefood" hotdog-detector tablet on the island top, left of the pizza (prop only: the island is already the obstacle). Faces +z. */
+  seefood: { x: 9.25, z: -5.85 },
   /** "Disrupt" trophy on the credenza (props only). */
   trophy: { x: 0.85, z: -8.75 },
   stools: [

@@ -61,6 +61,7 @@ describe('eat scene', () => {
     expect(parseDebugScene('#/office?demo=1&debug=props', 'demo')).toBe('props');
     expect(debugAgents('props', 0)).toEqual([]);
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=pizza', 'demo')).toEqual(PROP_FOCUS.pizza);
+    expect(parsePropFocus('#/office?demo=1&debug=props&focus=seefood', 'demo')).toEqual(PROP_FOCUS.seefood);
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=nope', 'demo')).toBeNull();
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=constructor', 'demo')).toBeNull();
     expect(parsePropFocus('#/office?demo=1&debug=vr&focus=pizza', 'demo')).toBeNull();

@@ -5,6 +5,7 @@ import { PostFX } from './effects/PostFX.tsx';
 import { Door, PingPongBall, ServerLeds, Steam } from './furniture/Animated.tsx';
 import { Floor } from './furniture/Floor.tsx';
 import { Screens } from './furniture/Screens.tsx';
+import { SeefoodScreen } from './furniture/Seefood.tsx';
 import { StaticFurniture } from './furniture/StaticFurniture.tsx';
 import { WallDecor } from './furniture/WallDecor.tsx';
 import { MeditateCorner } from './furniture/MeditateCorner.tsx';
@@ -28,6 +29,7 @@ export function Scene() {
       <Windows glow={config.glow} />
       <WallDecor glow={config.glow} />
       <Screens glow={config.glow} />
+      <SeefoodScreen glow={config.glow} />
       <ServerLeds glow={config.glow} />
       <VrCorner glow={config.glow} />
       <MeditateCorner glow={config.glow} />

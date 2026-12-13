@@ -793,6 +793,97 @@ export function setMiddleOutBoardScore(score: number): void {
   tex.needsUpdate = true;
 }
 
+/** Seefood screen size (px) and the painter for one result: a hot dog ("Hotdog") or a pizza slice ("Not hotdog"). */
+export const SEEFOOD_SIZE = { w: 288, h: 208 } as const;
+
+export function drawSeefood(ctx: CanvasRenderingContext2D, w: number, h: number, hotdog: boolean): void {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#0b1210';
+  ctx.fillRect(0, 0, w, h);
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 22px ${MONO}`;
+  ctx.fillStyle = '#7fcf95';
+  ctx.fillText('SEEFOOD', 14, 20);
+  ctx.fillStyle = '#e8b84a';
+  ctx.beginPath();
+  ctx.arc(w - 22, 20, 6, 0, Math.PI * 2);
+  ctx.fill();
+  // viewfinder with corner brackets
+  const fx = 28, fy = 42, fw = w - 56, fh = 92, k = 18;
+  ctx.fillStyle = '#16201b';
+  ctx.fillRect(fx, fy, fw, fh);
+  ctx.strokeStyle = '#d9ffe3';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  for (const [cx, cy, dx, dy] of [[fx, fy, 1, 1], [fx + fw, fy, -1, 1], [fx, fy + fh, 1, -1], [fx + fw, fy + fh, -1, -1]] as const) {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * k, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * k);
+    ctx.stroke();
+  }
+  const mx = w / 2, my = fy + fh / 2;
+  if (hotdog) {
+    // bun, sausage, mustard zigzag
+    roundRect(ctx, mx - 70, my - 22, 140, 44, 22);
+    ctx.fillStyle = '#d9a35a';
+    ctx.fill();
+    roundRect(ctx, mx - 76, my - 11, 152, 22, 11);
+    ctx.fillStyle = '#b8402f';
+    ctx.fill();
+    ctx.strokeStyle = '#f2c230';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let i = 0; i <= 8; i++) {
+      const x = mx - 64 + i * 16;
+      const y = my - 3 + (i % 2 === 0 ? -5 : 5);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  } else {
+    // pizza slice: cheese triangle, crust arc, pepperoni
+    ctx.beginPath();
+    ctx.moveTo(mx - 44, my - 30);
+    ctx.lineTo(mx + 44, my - 30);
+    ctx.lineTo(mx, my + 38);
+    ctx.closePath();
+    ctx.fillStyle = '#e8b84a';
+    ctx.fill();
+    roundRect(ctx, mx - 48, my - 38, 96, 12, 6);
+    ctx.fillStyle = '#c98a3c';
+    ctx.fill();
+    ctx.fillStyle = '#b8402f';
+    for (const [dx, dy, r] of [[-16, -10, 8], [14, -12, 8], [0, 10, 7]] as const) {
+      ctx.beginPath();
+      ctx.arc(mx + dx, my + dy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // result banner
+  const col = hotdog ? '#2fbf62' : '#d6453d';
+  roundRect(ctx, 14, 146, w - 28, 48, 12);
+  ctx.fillStyle = col;
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 ${hotdog ? 34 : 30}px ${SANS}`;
+  ctx.fillText(hotdog ? 'Hotdog' : 'Not hotdog', 62, 171);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  if (hotdog) {
+    ctx.moveTo(28, 171);
+    ctx.lineTo(36, 180);
+    ctx.lineTo(50, 160);
+  } else {
+    ctx.moveTo(30, 160);
+    ctx.lineTo(48, 180);
+    ctx.moveTo(48, 160);
+    ctx.lineTo(30, 180);
+  }
+  ctx.stroke();
+}
+
 /** Whiteboard face: the "middle-out" diagram and a live (parody) Weissman-score curve. */
 export function middleOutBoardTexture(): THREE.CanvasTexture {
   return canvasTexture(

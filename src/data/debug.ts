@@ -1,5 +1,5 @@
 /**
- * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner`.
+ * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood`.
  * Inert unless the param is present AND the office is in demo mode (never in live mode).
  */
 import type { AgentSnapshot } from '../../shared/protocol.ts';
@@ -17,6 +17,7 @@ export const PROP_FOCUS = {
   datacenter: { x: -4.3, y: 1.0, z: -7.1, zoom: 2.4 },
   whiteboard: { x: -4.3, y: 1.2, z: 5.1, zoom: 3.0 },
   sign: { x: -5.4, y: 2.4, z: -9, zoom: 3.0 },
+  seefood: { x: 9.25, y: 1.2, z: -5.85, zoom: 5 },
   banner: { x: -12.9, y: 2.4, z: -6.2, zoom: 3.0 },
 } as const;
 export type PropFocus = keyof typeof PROP_FOCUS;
