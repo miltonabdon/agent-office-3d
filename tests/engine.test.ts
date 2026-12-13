@@ -256,6 +256,7 @@ describe('OfficeEngine — inactivity', () => {
   it('stale working becomes unknown (never error) and recovers on the next event', () => {
     const { engine, main } = setup();
     engine.ingest(ev('tool.start', T0, { toolName: 'Bash' }));
+    engine.ingest(ev('tool.end', T0, { toolName: 'Bash' }));
     engine.tick(T0 + DEFAULT_ENGINE_OPTIONS.staleWorkingMs - 1);
     expect(main().state).toBe('working');
     engine.tick(T0 + DEFAULT_ENGINE_OPTIONS.staleWorkingMs);
@@ -265,6 +266,23 @@ describe('OfficeEngine — inactivity', () => {
     const later = T0 + DEFAULT_ENGINE_OPTIONS.staleWorkingMs + 1000;
     engine.ingest(ev('tool.end', later, { toolName: 'Bash' }));
     expect(main().state).toBe('working');
+  });
+
+  it('keeps a working agent with a tool call in flight past staleWorkingMs, then goes unknown', () => {
+    const { engine, main } = setup();
+    engine.ingest(ev('tool.start', T0, { toolName: 'Bash' }));
+    engine.tick(T0 + DEFAULT_ENGINE_OPTIONS.staleWorkingMs + 1000);
+    expect(main().state).toBe('working');
+    engine.tick(T0 + DEFAULT_ENGINE_OPTIONS.staleToolMs);
+    expect(main().state).toBe('unknown');
+  });
+
+  it('uses the short limit once the tool call has ended', () => {
+    const { engine, main } = setup();
+    engine.ingest(ev('tool.start', T0, { toolName: 'Bash' }));
+    engine.ingest(ev('tool.end', T0 + 1000, { toolName: 'Bash' }));
+    engine.tick(T0 + 1000 + DEFAULT_ENGINE_OPTIONS.staleWorkingMs);
+    expect(main().state).toBe('unknown');
   });
 
   it('respects custom timing options', () => {
@@ -291,6 +309,8 @@ describe('OfficeEngine — abandoned sessions (no SessionEnd)', () => {
     engine.ingest(ev('tool.start', T0 + 1, { toolName: 'Agent', toolUseId: 'u1', detail: 'explore' }));
     engine.ingest(ev('subagent.start', T0 + 2, { agentId: 'a1' }));
     engine.ingest(ev('tool.start', T0 + 3, { agentId: 'a1', toolName: 'Grep' }));
+    engine.ingest(ev('tool.end', T0 + 3, { agentId: 'a1', toolName: 'Grep' }));
+    engine.ingest(ev('tool.end', T0 + 3, { toolName: 'Agent', toolUseId: 'u1' }));
     const last = T0 + 3;
 
     // Silence: working -> unknown (never error, never disconnected).

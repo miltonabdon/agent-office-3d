@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests for roles, profiles, the VR flow and data center layout (21 new).
 
 ### Fixed
+- Agents running a long tool call (builds, test suites, waiting on subagents) no longer flip to "unknown" after 5 minutes of silence; the limit is 30 minutes while a tool call is in flight (`staleToolMs`).
 
 - The Pied Piper sign and the Hooli banner sit higher so they no longer collide with the data center cable
   trays or the meeting room TV; the meditation aura is smaller and no longer crosses the floor.

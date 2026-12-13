@@ -35,6 +35,11 @@ export interface EngineOptions {
   /** "working" with no events for this long becomes "unknown" (not error!). */
   staleWorkingMs: number;
   /**
+   * Same as `staleWorkingMs`, but while a tool call is still in flight (tool.start seen, no
+   * tool.end/tool.error yet): long builds, test runs and waiting on subagents emit no events.
+   */
+  staleToolMs: number;
+  /**
    * Any agent (main or subagent, whatever its state) with no events for this long
    * is removed from the office, together with its subagents. Cleans up sessions
    * whose terminal was killed without a SessionEnd hook. `0` disables it.
@@ -53,6 +58,7 @@ export const DEFAULT_ENGINE_OPTIONS: EngineOptions = {
   subagentRemoveMs: 8_000,
   sessionRemoveMs: 10 * 60_000,
   staleWorkingMs: 5 * 60_000,
+  staleToolMs: 30 * 60_000,
   inactiveRemoveMs: 3 * 60 * 60_000,
   toolErrorBadgeMs: 6_000,
   maxActivity: 300,
@@ -137,6 +143,8 @@ export class OfficeEngine {
   private listeners = new Set<EngineListener>();
   private pendingSubagents = new Map<string, PendingSubagent[]>();
   private subagentMeta = new Map<string, SubagentMeta>();
+  /** Per agent: last tool.start / tool.end timestamps (end 0 = still in flight). */
+  private toolTimes = new Map<string, { start: number; end: number }>();
   /** main key -> subagent key whose permission prompt put the main in "waiting". */
   private waitingForChild = new Map<string, string>();
   private seq = 0;
@@ -253,6 +261,7 @@ export class OfficeEngine {
 
       case 'tool.start':
         target.toolCount += 1;
+        this.toolTimes.set(target.key, { start: ts, end: 0 });
         if (canChangeState) {
           this.setState(target, 'working', 'tool.start', ts);
           target.currentTool = e.toolName;
@@ -279,6 +288,7 @@ export class OfficeEngine {
         break;
 
       case 'tool.end':
+        this.markToolEnded(target.key, ts);
         logIt = false; // tool.start already logged; keep the feed readable
         if (e.toolName && SUBAGENT_TOOLS.has(e.toolName) && target === main) this.markPendingEnded(main.key, e.toolUseId, ts);
         if (canChangeState && (target.state === 'waiting' || target.state === 'unknown' || target.state === 'available')) {
@@ -287,6 +297,7 @@ export class OfficeEngine {
         break;
 
       case 'tool.error':
+        this.markToolEnded(target.key, ts);
         // A failed/denied subagent launch will never produce a SubagentStart.
         if (e.toolName && SUBAGENT_TOOLS.has(e.toolName) && target === main) this.dropPendingSubagent(main.key, e.toolUseId);
         if (e.isInterrupt) {
@@ -434,6 +445,18 @@ export class OfficeEngine {
     for (const a of changed) this.emit({ type: 'agent.upsert', agent: this.clone(a) });
   }
 
+  private markToolEnded(key: string, ts: number): void {
+    const t = this.toolTimes.get(key);
+    if (t) t.end = Math.max(t.end, ts);
+  }
+
+  /** Silence allowed before a working agent becomes "unknown"; longer while a tool call is in flight. */
+  private staleLimit(a: AgentSnapshot): number {
+    const t = this.toolTimes.get(a.key);
+    const inFlight = t !== undefined && t.end < t.start && t.start >= a.stateSince;
+    return inFlight ? Math.max(this.options.staleToolMs, this.options.staleWorkingMs) : this.options.staleWorkingMs;
+  }
+
   /**
    * Apply time-based transitions. Call periodically (e.g. every second).
    * Returns true if anything changed.
@@ -459,7 +482,7 @@ export class OfficeEngine {
           this.setState(a, 'disconnected', 'subagent.left', now);
           changed = true;
         }
-      } else if (a.state === 'working' && now - a.lastEventAt >= o.staleWorkingMs) {
+      } else if (a.state === 'working' && now - a.lastEventAt >= this.staleLimit(a)) {
         this.setState(a, 'unknown', 'inactivity', now);
         changed = true;
       } else if (a.state === 'disconnected') {
@@ -502,6 +525,7 @@ export class OfficeEngine {
   private removeAgent(key: string): void {
     const a = this.agents.get(key);
     if (!a) return;
+    this.toolTimes.delete(key);
     this.agents.delete(key);
     this.pendingSubagents.delete(key);
     this.subagentMeta.delete(key);
@@ -510,6 +534,7 @@ export class OfficeEngine {
     if (a.kind === 'main') {
       for (const child of [...this.agents.values()]) {
         if (child.parentKey === key) {
+          this.toolTimes.delete(child.key);
           this.agents.delete(child.key);
           this.subagentMeta.delete(child.key);
           this.emit({ type: 'agent.remove', key: child.key });

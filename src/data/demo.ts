@@ -39,6 +39,7 @@ export const DEMO_ENGINE_OPTIONS: Partial<EngineOptions> = {
   sessionRemoveMs: 60_000,
   // The demo never goes silent on purpose, so never flag agents as "unknown".
   staleWorkingMs: 24 * 60 * 60_000,
+  staleToolMs: 24 * 60 * 60_000,
   // A long-frozen tab jumps the clock forward (pause()); the story must resume, not reset.
   inactiveRemoveMs: 0,
   toolErrorBadgeMs: 5_000,
