@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Seefood** (parody hotdog detector): a small tablet on the kitchen island that flips between a green
+  "Hotdog" and a red "Not hotdog" verdict every few seconds (original art, canvas texture, redrawn
+  only on a flip). Debug preset: `#/office?demo=1&debug=props&focus=seefood`.
 - **Waiting notifications (opt-in)**: Settings toggle that shows a browser notification when an agent
   transitions into `waiting` in live mode, only while the tab is unfocused, with a 20 s per-agent
   cooldown. Content is limited to agent name, project folder and a generic line; clicking focuses
