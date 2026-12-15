@@ -141,6 +141,16 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
           <Switch id="set-quotes" label={t('app.settings.quotes')} checked={settings.roleQuotes} onChange={(roleQuotes) => update({ roleQuotes })} />
         </div>
 
+        <div className={row}>
+          <div className="min-w-0">
+            <label htmlFor="set-archetypes" className={label}>
+              {t('app.settings.archetypes')}
+            </label>
+            <p className="mt-0.5 text-xs text-ink-400">{t('app.settings.archetypes.hint')}</p>
+          </div>
+          <Switch id="set-archetypes" label={t('app.settings.archetypes')} checked={settings.archetypes} onChange={(archetypes) => update({ archetypes })} />
+        </div>
+
         <NotifyRow />
 
         <div className={row}>
