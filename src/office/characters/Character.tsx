@@ -10,9 +10,8 @@ import type { AgentSnapshot } from '../../../shared/protocol.ts';
 import { ROLES, type Gear } from '../../state/roles.ts';
 import { roleIdOf, useOfficeStore } from '../../state/store.ts';
 import { pingPongPhase } from '../furniture/Animated.tsx';
-import { BRAND } from '../materials.ts';
 import { animationsOn, animSpeed, useScene } from '../runtime.ts';
-import { badgeTexture, blobShadowTexture, glyphTexture, ringTexture, type BadgeKind } from '../textures.ts';
+import { badgeTexture, type BadgeKind } from '../textures.ts';
 import { approach, clamp } from '../util/random.ts';
 import { AgentLabel } from './AgentLabel.tsx';
 import { QuoteBubble } from './QuoteBubble.tsx';
@@ -20,126 +19,16 @@ import { Confetti } from './Confetti.tsx';
 import type { AgentSim } from './crowd.ts';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
 import { lookFor, type Look } from './look.ts';
+import { createMats, disposeMats, GLYPH_COUNT } from './mats.ts';
+import { Eyewear } from './parts/Face.tsx';
+import { Hair } from './parts/Hair.tsx';
+import { HeadGear } from './parts/HeadGear.tsx';
+import { TorsoGear } from './parts/TorsoGear.tsx';
+import type { CharMats } from './mats.ts';
 
-const GLYPHS = ['</>', '{ }', '01', '=>'];
 const SUBAGENT_SCALE = 0.86;
 /** Stylized proportions: characters are a bit oversized relative to furniture for readability. */
 const CHARACTER_SCALE = 1.32;
-
-interface CharMats {
-  shirt: THREE.MeshStandardMaterial;
-  list: THREE.MeshStandardMaterial[];
-  base: THREE.Color[];
-  pants: THREE.MeshStandardMaterial;
-  skin: THREE.MeshStandardMaterial;
-  hair: THREE.MeshStandardMaterial;
-  hat: THREE.MeshStandardMaterial;
-  shoes: THREE.MeshStandardMaterial;
-  dark: THREE.MeshStandardMaterial;
-  white: THREE.MeshStandardMaterial;
-  cheek: THREE.MeshStandardMaterial;
-  accent: THREE.MeshStandardMaterial;
-  prop: THREE.MeshStandardMaterial;
-  paper: THREE.MeshStandardMaterial;
-  book: THREE.MeshStandardMaterial;
-  paddle: THREE.MeshStandardMaterial;
-  laptop: THREE.MeshStandardMaterial;
-  laptopScreen: THREE.MeshBasicMaterial;
-  roleAccent: THREE.MeshStandardMaterial;
-  hardhat: THREE.MeshStandardMaterial;
-  vest: THREE.MeshStandardMaterial;
-  reflect: THREE.MeshStandardMaterial;
-  blazer: THREE.MeshStandardMaterial;
-  coat: THREE.MeshStandardMaterial;
-  tube: THREE.MeshStandardMaterial;
-  /** Soft warm aura shown around someone meditating. */
-  aura: THREE.MeshBasicMaterial;
-  vrWhite: THREE.MeshStandardMaterial;
-  vrDark: THREE.MeshStandardMaterial;
-  vrGlow: THREE.MeshBasicMaterial;
-  shadow: THREE.MeshBasicMaterial;
-  ringSel: THREE.MeshBasicMaterial;
-  ringHover: THREE.MeshBasicMaterial;
-  ringErr: THREE.MeshBasicMaterial;
-  badge: THREE.SpriteMaterial;
-  toolBadge: THREE.SpriteMaterial;
-  glyphs: THREE.SpriteMaterial[];
-}
-
-function createMats(color: string, look: Look, roleColor: string): CharMats {
-  const std = (c: string, rough = 0.7) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0 });
-  const shirt = std(color, 0.75);
-  const pants = std(look.pants, 0.85);
-  const skin = std(look.skin, 0.6);
-  const hair = std(look.hairColor, 0.8);
-  const hat = std(look.hatColor, 0.9);
-  const shoes = std(look.shoes, 0.6);
-  const dark = std('#1b1d1c', 0.35);
-  const white = std('#ffffff', 0.3);
-  const cheek = std('#f0968a', 0.8);
-  const accent = std('#2b2f2c', 0.5);
-  const prop = std('#c7714d', 0.35);
-  const paper = std('#f2f1ec', 0.8);
-  const book = std('#4e7f78', 0.8);
-  const paddle = std('#d84b3b', 0.6);
-  const laptop = std('#a9b0ad', 0.35);
-  const roleAccent = std(roleColor, 0.55);
-  const hardhat = std('#ffcf33', 0.45);
-  const vest = std('#ff8a1f', 0.7);
-  const reflect = std('#dfe9f5', 0.4);
-  const blazer = std('#2f3542', 0.8);
-  const coat = std('#f5f7f9', 0.75);
-  const tube = std('#c9a66b', 0.6);
-  const vrWhite = std('#eef0f4', 0.3);
-  const vrDark = std('#12151b', 0.25);
-  const list = [shirt, pants, skin, hair, hat, shoes, dark, white, cheek, accent, prop, paper, book, paddle, laptop, vrWhite, vrDark, roleAccent, hardhat, vest, reflect, blazer, coat, tube];
-  const laptopScreen = new THREE.MeshBasicMaterial({ color, toneMapped: false });
-  const flat = (c: string, map: THREE.Texture, opacity: number) =>
-    new THREE.MeshBasicMaterial({ color: c, map, transparent: true, opacity, depthWrite: false, toneMapped: false });
-  return {
-    shirt,
-    list,
-    base: list.map((m) => m.color.clone()),
-    pants,
-    skin,
-    hair,
-    hat,
-    shoes,
-    dark,
-    white,
-    cheek,
-    accent,
-    prop,
-    paper,
-    book,
-    paddle,
-    laptop,
-    laptopScreen,
-    roleAccent,
-    hardhat,
-    vest,
-    reflect,
-    blazer,
-    coat,
-    tube,
-    vrWhite,
-    vrDark,
-    aura: new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
-    vrGlow: new THREE.MeshBasicMaterial({ color: '#6ee7d8', toneMapped: false, transparent: true, depthWrite: false }),
-    shadow: new THREE.MeshBasicMaterial({ color: '#000000', map: blobShadowTexture(), transparent: true, opacity: 0.3, depthWrite: false }),
-    ringSel: flat(BRAND, ringTexture(), 0.95),
-    ringHover: flat('#ffffff', ringTexture(), 0.5),
-    ringErr: flat('#ff4d4d', ringTexture(), 0.9),
-    badge: new THREE.SpriteMaterial({ map: badgeTexture('waiting'), transparent: true, depthWrite: false, toneMapped: false }),
-    toolBadge: new THREE.SpriteMaterial({ map: badgeTexture('toolError'), transparent: true, depthWrite: false, toneMapped: false }),
-    glyphs: GLYPHS.map((g) => new THREE.SpriteMaterial({ map: glyphTexture(g), color, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })),
-  };
-}
-
-function disposeMats(m: CharMats) {
-  m.list.forEach((x) => x.dispose());
-  [m.laptopScreen, m.vrGlow, m.aura, m.shadow, m.ringSel, m.ringHover, m.ringErr, m.badge, m.toolBadge, ...m.glyphs].forEach((x) => x.dispose());
-}
 
 /** Reusable pose record (allocation-free blending). */
 interface Pose {
@@ -239,7 +128,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
       aura: createRef<THREE.Group>(),
       badge: createRef<THREE.Sprite>(),
       toolBadge: createRef<THREE.Sprite>(),
-      glyphs: GLYPHS.map(() => createRef<THREE.Sprite>()),
+      glyphs: Array.from({ length: GLYPH_COUNT }, () => createRef<THREE.Sprite>()),
       shadow: createRef<THREE.Mesh>(),
       ringSel: createRef<THREE.Mesh>(),
       ringHover: createRef<THREE.Mesh>(),
@@ -810,21 +699,8 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
               ))}
               <mesh geometry={g.box} material={mats.vrDark} position={[0, 0, -HEAD_R - 0.005]} scale={[0.36, 0.07, 0.03]} />
             </group>
-            {accessory === 'sunglasses' && (
-              <group position={[0, headY + 0.035, HEAD_R * 0.97]}>
-                <mesh geometry={g.box} material={mats.dark} position={[0.09, 0, 0.005]} scale={[0.115, 0.07, 0.014]} />
-                <mesh geometry={g.box} material={mats.dark} position={[-0.09, 0, 0.005]} scale={[0.115, 0.07, 0.014]} />
-                <mesh geometry={g.box} material={mats.dark} scale={[0.08, 0.012, 0.012]} />
-              </group>
-            )}
             <HeadGear gear={gear} mats={mats} headY={headY} />
-            {accessory === 'glasses' && (
-              <group position={[0, headY + 0.035, HEAD_R * 0.97]}>
-                <mesh geometry={g.rim} material={mats.dark} position={[0.09, 0, 0]} />
-                <mesh geometry={g.rim} material={mats.dark} position={[-0.09, 0, 0]} />
-                <mesh geometry={g.box} material={mats.dark} scale={[0.08, 0.01, 0.01]} />
-              </group>
-            )}
+            <Eyewear accessory={accessory} mats={mats} headY={headY} />
           </group>
           {/* emblems (sprites face the camera) */}
           <sprite ref={rig.badge} material={mats.badge} position={[0, 1.68, 0]} scale={[0.34, 0.34, 1]} visible={false} renderOrder={10} />
@@ -841,109 +717,6 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   );
 });
 
-/** Role wearables on the torso (torso group space: front surface ≈ z 0.176, y 0 .. 0.58). */
-function TorsoGear({ gear, mats }: { gear: ReadonlySet<Gear>; mats: CharMats }) {
-  const g = charGeo();
-  const F = 0.181;
-  return (
-    <>
-      {gear.has('hood') && <mesh geometry={g.sphere} material={mats.shirt} position={[0, 0.58, -0.15]} scale={[0.19, 0.11, 0.09]} />}
-      {gear.has('scarf') && (
-        <>
-          <mesh geometry={g.collar} material={mats.roleAccent} position={[0, 0.58, 0.0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.9, 1]} />
-          <mesh geometry={g.box} material={mats.roleAccent} position={[0.09, 0.44, F]} rotation={[0, 0, 0.12]} scale={[0.07, 0.2, 0.014]} />
-        </>
-      )}
-      {gear.has('lanyard') && (
-        <>
-          <mesh geometry={g.box} material={mats.roleAccent} position={[-0.06, 0.5, F]} rotation={[0, 0, -0.45]} scale={[0.014, 0.17, 0.008]} />
-          <mesh geometry={g.box} material={mats.roleAccent} position={[0.06, 0.5, F]} rotation={[0, 0, 0.45]} scale={[0.014, 0.17, 0.008]} />
-          <mesh geometry={g.box} material={mats.white} position={[0, 0.36, F + 0.004]} scale={[0.085, 0.11, 0.012]} />
-          <mesh geometry={g.box} material={mats.roleAccent} position={[0, 0.395, F + 0.011]} scale={[0.085, 0.03, 0.004]} />
-        </>
-      )}
-      {gear.has('blazer') && (
-        <>
-          <mesh geometry={g.box} material={mats.blazer} position={[0.11, 0.34, F - 0.003]} rotation={[0, 0, -0.1]} scale={[0.15, 0.42, 0.012]} />
-          <mesh geometry={g.box} material={mats.blazer} position={[-0.11, 0.34, F - 0.003]} rotation={[0, 0, 0.1]} scale={[0.15, 0.42, 0.012]} />
-        </>
-      )}
-      {gear.has('labcoat') && (
-        <>
-          <mesh geometry={g.box} material={mats.coat} position={[0.115, 0.3, F - 0.003]} scale={[0.15, 0.46, 0.012]} />
-          <mesh geometry={g.box} material={mats.coat} position={[-0.115, 0.3, F - 0.003]} scale={[0.15, 0.46, 0.012]} />
-          <mesh geometry={g.box} material={mats.accent} position={[-0.13, 0.2, F + 0.005]} scale={[0.05, 0.002, 0.004]} />
-        </>
-      )}
-      {gear.has('vest') && (
-        <>
-          <mesh geometry={g.box} material={mats.vest} position={[0, 0.3, F - 0.002]} scale={[0.34, 0.4, 0.012]} />
-          <mesh geometry={g.box} material={mats.vest} position={[0, 0.3, -F + 0.002]} scale={[0.34, 0.4, 0.012]} />
-          <mesh geometry={g.box} material={mats.reflect} position={[0, 0.24, F + 0.003]} scale={[0.345, 0.035, 0.006]} />
-          <mesh geometry={g.box} material={mats.reflect} position={[0, 0.35, F + 0.003]} scale={[0.345, 0.035, 0.006]} />
-          <mesh geometry={g.box} material={mats.reflect} position={[0, 0.3, -F - 0.003]} scale={[0.345, 0.035, 0.006]} />
-        </>
-      )}
-      {gear.has('quarterzip') && (
-        <>
-          {/* quarter-zip: accent-colored yoke + collar, zip line and a small chest logo patch (original) */}
-          <mesh geometry={g.box} material={mats.roleAccent} position={[0, 0.5, F - 0.002]} scale={[0.34, 0.1, 0.012]} />
-          <mesh geometry={g.collar} material={mats.roleAccent} position={[0, 0.58, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.9, 1]} />
-          <mesh geometry={g.box} material={mats.dark} position={[0, 0.43, F + 0.004]} scale={[0.012, 0.22, 0.008]} />
-          <mesh geometry={g.sphere} material={mats.white} position={[0.1, 0.38, F + 0.006]} scale={[0.03, 0.03, 0.01]} />
-        </>
-      )}
-      {gear.has('tie') && (
-        <>
-          <mesh geometry={g.box} material={mats.roleAccent} position={[0, 0.52, F + 0.004]} scale={[0.045, 0.04, 0.014]} />
-          <mesh geometry={g.box} material={mats.roleAccent} position={[0, 0.38, F + 0.004]} scale={[0.06, 0.24, 0.01]} />
-        </>
-      )}
-      {gear.has('shield') && (
-        <>
-          <mesh geometry={g.box} material={mats.roleAccent} position={[-0.09, 0.42, F + 0.004]} scale={[0.07, 0.08, 0.012]} />
-          <mesh geometry={g.sphere} material={mats.white} position={[-0.09, 0.425, F + 0.012]} scale={0.014} />
-        </>
-      )}
-      {gear.has('tube') && (
-        <group position={[0.08, 0.3, -0.19]} rotation={[0, 0, 0.55]}>
-          <mesh geometry={g.mug} material={mats.tube} scale={[0.9, 5.2, 0.9]} />
-          <mesh geometry={g.sphere} material={mats.roleAccent} position={[0, 0.27, 0]} scale={[0.042, 0.02, 0.042]} />
-        </group>
-      )}
-    </>
-  );
-}
-
-/** Role hats (head group space; the head center is at headY). */
-function HeadGear({ gear, mats, headY }: { gear: ReadonlySet<Gear>; mats: CharMats; headY: number }) {
-  const g = charGeo();
-  return (
-    <>
-      {gear.has('beret') && (
-        <group position={[0.02, headY + 0.215, -0.01]} rotation={[0, 0, 0.18]}>
-          <mesh geometry={g.sphere} material={mats.roleAccent} scale={[0.29, 0.085, 0.29]} />
-          <mesh geometry={g.sphere} material={mats.roleAccent} position={[0, 0.08, 0]} scale={0.025} />
-        </group>
-      )}
-      {gear.has('hardhat') && (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.hardhat} rotation={[-0.12, 0, 0]} scale={1.07} />
-          <mesh geometry={g.brim} material={mats.hardhat} position={[0, 0.115, 0.06]} rotation={[0.1, 0, 0]} scale={[1.22, 1, 1.18]} />
-          <mesh geometry={g.box} material={mats.hardhat} position={[0, 0.3, -0.02]} scale={[0.05, 0.03, 0.34]} />
-        </group>
-      )}
-      {gear.has('cap') && (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.dark} rotation={[-0.4, 0, 0]} scale={1.04} />
-          <mesh geometry={g.brim} material={mats.dark} position={[0, 0.11, 0.2]} rotation={[0.25, 0, 0]} scale={[1, 1, 0.9]} />
-          <mesh geometry={g.box} material={mats.roleAccent} position={[0, 0.17, 0.205]} scale={[0.07, 0.04, 0.01]} />
-        </group>
-      )}
-    </>
-  );
-}
-
 /** PS VR2 Sense controller held in a hand (only shown while playing VR). */
 const VrPad = forwardRef<THREE.Group, { mats: CharMats }>(function VrPad({ mats }, ref) {
   const g = charGeo();
@@ -955,55 +728,3 @@ const VrPad = forwardRef<THREE.Group, { mats: CharMats }>(function VrPad({ mats 
     </group>
   );
 });
-
-function Hair({ look, mats, headY, capRot }: { look: Look; mats: CharMats; headY: number; capRot: [number, number, number] }) {
-  const g = charGeo();
-  switch (look.hair) {
-    case 'bald':
-      return null;
-    case 'beanie':
-      return (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.hat} rotation={[-0.32, 0, 0]} scale={1.04} />
-          <mesh geometry={g.sphere} material={mats.hat} position={[0, HEAD_R + 0.05, -0.04]} scale={0.06} />
-        </group>
-      );
-    case 'cap':
-      return (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.hat} rotation={[-0.4, 0, 0]} scale={1.03} />
-          <mesh geometry={g.brim} material={mats.hat} position={[0, 0.11, 0.2]} rotation={[0.25, 0, 0]} scale={[1, 1, 0.9]} />
-        </group>
-      );
-    case 'curly':
-      return (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.hair} rotation={capRot} />
-          {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-            const a = (i / 7) * Math.PI * 2;
-            return <mesh key={i} geometry={g.sphere} material={mats.hair} position={[Math.cos(a) * 0.17, 0.19, Math.sin(a) * 0.17 - 0.03]} scale={0.085} />;
-          })}
-        </group>
-      );
-    case 'bun':
-      return (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.hair} rotation={capRot} />
-          <mesh geometry={g.sphere} material={mats.hair} position={[0, 0.25, -0.1]} scale={0.1} />
-        </group>
-      );
-    case 'long':
-      return (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.hair} rotation={capRot} />
-          <mesh geometry={g.sphere} material={mats.hair} position={[0, -0.12, -0.12]} scale={[0.25, 0.26, 0.16]} />
-        </group>
-      );
-    default:
-      return (
-        <group position={[0, headY, 0]}>
-          <mesh geometry={g.hairCap} material={mats.hair} rotation={capRot} />
-        </group>
-      );
-  }
-}
