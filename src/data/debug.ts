@@ -1,10 +1,12 @@
 /**
  * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood`
- * / `&debug=cast[&archetypes=0|1]` (the 9 roles standing in a row facing the camera, no simulator and no wandering;
- * `archetypes` overrides the setting for that scene only, without persisting it).
+ * / `&debug=cast[&archetypes=0|1][&state=available|working|waiting|done|error|unknown]` (the 9 roles standing in a row
+ * facing the camera, no simulator and no wandering; `archetypes` overrides the setting for that scene only, without
+ * persisting it; `state` forces all 9 agents into that state, default `available`, and the pinned agents show the
+ * matching pose: type/tap/slump/puzzled/celebrate).
  * Inert unless the param is present AND the office is in demo mode (never in live mode).
  */
-import type { AgentSnapshot } from '../../shared/protocol.ts';
+import type { AgentSnapshot, AgentState } from '../../shared/protocol.ts';
 import { ROLE_IDS, type RoleId } from '../state/roles.ts';
 
 export type DebugScene = 'vr' | 'meditate' | 'eat' | 'roles' | 'props' | 'anton' | 'cast';
@@ -81,6 +83,15 @@ export function parseArchetypesOverride(hash: string, mode: 'demo' | 'live'): bo
   return value === '1' ? true : value === '0' ? false : null;
 }
 
+const CAST_STATES: readonly AgentState[] = ['available', 'working', 'waiting', 'done', 'error', 'unknown'];
+
+/** `state=` override for the `cast` scene only (forces all 9 agents into that state); null when absent/invalid or outside the scene. */
+export function parseCastState(hash: string, mode: 'demo' | 'live'): AgentState | null {
+  if (parseDebugScene(hash, mode) !== 'cast') return null;
+  const value = new URLSearchParams(hash.split('?')[1] ?? '').get('state');
+  return CAST_STATES.find((s) => s === value) ?? null;
+}
+
 /** Short role names shown as the agent label in the `cast` scene. */
 const CAST_LABEL: Record<RoleId, string> = {
   dev: 'Dev',
@@ -121,7 +132,7 @@ export function parseDebugScene(hash: string, mode: 'demo' | 'live'): DebugScene
 }
 
 /** Synthetic, clearly simulated agents for a debug scene. */
-export function debugAgents(scene: DebugScene, now: number): AgentSnapshot[] {
+export function debugAgents(scene: DebugScene, now: number, castState: AgentState | null = null): AgentSnapshot[] {
   const make = (i: number, name: string, role: string, state: AgentSnapshot['state']): AgentSnapshot => ({
     key: debugKey(i),
     provider: 'demo',
@@ -146,6 +157,6 @@ export function debugAgents(scene: DebugScene, now: number): AgentSnapshot[] {
   if (scene === 'vr') return [0, 1, 2].map((i) => make(i, `VR Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'meditate') return [0, 1, 2].map((i) => make(i, `Zen Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'eat') return [0, 1, 2].map((i) => make(i, `Pizza Tester ${i + 1}`, 'Developer', 'available'));
-  if (scene === 'cast') return ROLE_IDS.map((id, i) => make(i, CAST_LABEL[id], ROLE_TEXT[id], 'available'));
+  if (scene === 'cast') return ROLE_IDS.map((id, i) => make(i, CAST_LABEL[id], ROLE_TEXT[id], castState ?? 'available'));
   return ROLE_IDS.map((id, i) => make(i, `Role: ${id}`, ROLE_TEXT[id], 'available'));
 }

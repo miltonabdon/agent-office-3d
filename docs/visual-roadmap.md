@@ -55,14 +55,14 @@ Critério de aceite: cada papel é distinguível a 3 m de distância na câmera 
 
 ## T2 — Poses e animações por arquétipo  [prioridade 2, depende de T1]
 
-- [ ] T2.1 Mapear o sistema de animação atual (idle, walk, work, vr, meditate, eat) em `Character.tsx`/`crowd.ts` e listar
+- [x] T2.1 Mapear o sistema de animação atual (idle, walk, work, vr, meditate, eat) em `Character.tsx`/`crowd.ts` e listar
       pontos de extensão; documentar no topo do arquivo.
-- [ ] T2.2 Idle por arquétipo: ajustes de postura (curvado, peito aberto, braços cruzados) e micro-movimentos.
-- [ ] T2.3 Gestos de trabalho: digitar agressivo (devops), apontar para o ar (architect), mexer na prancheta (pm).
-- [ ] T2.4 Reação a `error`: facepalm (cético), olhar para o céu (guru), pânico (executivo). Integrar com Son of Anton.
-- [ ] T2.5 Reação a conquistas/`waiting`: comemoração e impaciência por arquétipo.
-- [ ] T2.6 Testes: lógica de seleção de pose pura e testada (como `anton.ts`/`quotes.ts`); sem lógica em componentes.
-- [ ] T2.7 Debug preset para forçar estados (`debug=cast&state=error`).
+- [x] T2.2 Idle por arquétipo: ajustes de postura (curvado, peito aberto, braços cruzados) e micro-movimentos.
+- [x] T2.3 Gestos de trabalho: digitar agressivo (devops), apontar para o ar (architect), mexer na prancheta (pm).
+- [x] T2.4 Reação a `error`: facepalm (cético), olhar para o céu (guru), pânico (executivo). Integrar com Son of Anton.
+- [x] T2.5 Reação a conquistas/`waiting`: comemoração e impaciência por arquétipo.
+- [x] T2.6 Testes: lógica de seleção de pose pura e testada (como `anton.ts`/`quotes.ts`); sem lógica em componentes.
+- [x] T2.7 Debug preset para forçar estados (`debug=cast&state=error`).
 
 ## T3 — Cartão de elenco com retrato 3D no editor de agente  [prioridade 1b, junto com T1]
 

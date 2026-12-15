@@ -6,7 +6,7 @@
  */
 import { useEffect } from 'react';
 import { useOfficeStore, type DataMode } from '../state/store.ts';
-import { debugAgents, parseArchetypesOverride, parseDebugScene } from './debug.ts';
+import { debugAgents, parseArchetypesOverride, parseCastState, parseDebugScene } from './debug.ts';
 import { DemoSimulator } from './demo.ts';
 import { LiveConnection, liveSocketUrl, setActiveConnection } from './live.ts';
 
@@ -36,7 +36,7 @@ export function useDataSource(mode: DataMode): void {
       const archetypes = parseArchetypesOverride(window.location.hash, mode);
       const prevArchetypes = useOfficeStore.getState().settings.archetypes;
       if (archetypes !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, archetypes } }));
-      if (scene) for (const a of debugAgents(scene, Date.now())) store.upsertAgent(a);
+      if (scene) for (const a of debugAgents(scene, Date.now(), parseCastState(window.location.hash, mode))) store.upsertAgent(a);
       return () => {
         if (archetypes !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, archetypes: prevArchetypes } }));
         sim.dispose();

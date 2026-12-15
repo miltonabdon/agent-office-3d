@@ -400,7 +400,27 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
 
   private pinnedSpot(s: AgentSim<T>): Spot | null {
     const pin = this.pinned?.get(s.key);
-    return pin ? { id: `pin:${s.key}`, x: pin.x, z: pin.z, yaw: pin.yaw, seat: null, activity: 'idle', res: null } : null;
+    if (!pin) return null;
+    // Same state -> activity mapping as `desiredSpot` (debug cast preview of the poses); standing in place, no seat.
+    let activity: Activity = 'idle';
+    switch (s.state) {
+      case 'working':
+        activity = 'type';
+        break;
+      case 'error':
+        activity = 'slump';
+        break;
+      case 'waiting':
+        activity = 'tap';
+        break;
+      case 'unknown':
+        activity = 'puzzled';
+        break;
+      case 'done':
+        activity = 'celebrate';
+        break;
+    }
+    return { id: `pin:${s.key}`, x: pin.x, z: pin.z, yaw: pin.yaw, seat: null, activity, res: null };
   }
 
   private desiredSpot(s: AgentSim<T>): Spot {
@@ -588,7 +608,10 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
     if (s.phase !== 'idle' && target) this.placeAt(s, target);
     if (s.state === 'done' && s.activity === 'celebrate') {
       s.celebrateLeft -= dt;
-      if (s.celebrateLeft <= 0) this.setGoal(s, this.desiredSpot(s));
+      if (s.celebrateLeft <= 0) {
+        if (this.pinned?.has(s.key)) s.celebrateLeft = CELEBRATE_SECONDS;
+        else this.setGoal(s, this.desiredSpot(s));
+      }
     }
   }
 
@@ -726,7 +749,11 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
         }
         if (s.activity === 'celebrate') {
           s.celebrateLeft -= dt;
-          if (s.celebrateLeft <= 0 && s.state === 'done') this.setGoal(s, this.desiredSpot(s));
+          if (s.celebrateLeft <= 0 && s.state === 'done') {
+            // Pinned (debug cast) agents keep celebrating so the pose preview loops.
+            if (this.pinned?.has(s.key)) s.celebrateLeft = CELEBRATE_SECONDS;
+            else this.setGoal(s, this.desiredSpot(s));
+          }
         }
         break;
       }

@@ -1,4 +1,4 @@
-# Handoff — 2026-12-15 (atualizado)
+# Handoff — 2026-12-15 (atualizado, T2 feito)
 
 ## 1. Contexto
 
@@ -8,7 +8,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/archetypes-t1` (sai de `feat/pied-piper-hooli`; enviada ao fork). Lint, typecheck e testes passam (459+ passed, 2 skipped).
+Branch de trabalho: `feat/archetypes-t2` (sai de `feat/archetypes-t1`; **ainda não enviada ao fork**). Lint, typecheck e testes passam (501 passed, 2 skipped).
 
 ### Done
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
@@ -26,7 +26,11 @@ Branch de trabalho: `feat/archetypes-t1` (sai de `feat/pied-piper-hooli`; enviad
 - Son of Anton (efeito de `error`, opt-in), Weissman score ao vivo (derivado do throughput real, `src/state/weissman.ts`), tablet Seefood na cozinha (`focus=seefood`) e balões de frases por papel (opt-in, `src/state/quotes.ts`). Já no CHANGELOG/README.
 - Release checklist local: lint, typecheck, build, `build:pages`, `npm audit` (0 vulnerabilidades) OK.
 
-- **Roadmap T1 + T3 (arquétipos de elenco)**: `Character.tsx` dividido em `mats.ts` e `parts/` (Hair, Face, Outfit, HeadGear, TorsoGear); `archetypes.ts` (tabela por papel + `applyArchetype`); novos cabelos, barbas, óculos e roupas; setting `archetypes` (padrão ligado); cena `debug=cast`; cartão de elenco 3D no editor (`CastCard`/`PortraitFigure`). Feito com 6 agentes em paralelo (worktrees) e mesclado.
+- **Roadmap T1 + T3 (arquétipos de elenco)**: `Character.tsx` dividido em `mats.ts` e `parts/` (Hair, Face, Outfit, HeadGear, TorsoGear, `outfitParts.ts`); `archetypes.ts` (tabela por papel + `applyArchetype`); novos cabelos (`longStraight`, `swept`, `buzz`), barbas, óculos e roupas (hoodie, cardigan, suit, tee, vest); setting `archetypes` (padrão ligado; off = visual aleatório antigo); cena `#/office?demo=1&debug=cast[&archetypes=0|1]`; cartão de elenco 3D no editor (`CastCard`/`PortraitFigure`, lazy, parado com `prefers-reduced-motion`, fallback sem WebGL). Feito com 6 agentes em paralelo (worktrees) e mesclado. (`06da115`…`3728a35`)
+- Torso e mangas tingidos com a cor da roupa (hoodie/tee/cardigan/suit; colete usa a cor da camisa) para os papéis se distinguirem à distância; docs/CHANGELOG/roadmap (T1.1–T1.7 e T3.1–T3.3 marcados). (`e43041c`)
+- Branch `feat/archetypes-t1` enviada ao fork, working tree limpo; lint, typecheck e testes verdes (33 arquivos, 459 passed, 2 skipped). **Ainda não mesclada em `feat/pied-piper-hooli`** (que está em `8c06d60`).
+
+- **Roadmap T2 (poses por arquétipo)**: módulo puro `src/office/characters/poses/` (`types`, `idle`, `work`, `reactions`, `index`) somado à pose base `Q` em `Character.tsx` só com o setting `archetypes` ligado; mapa da animação documentado no topo de `Character.tsx`. Idle, gestos de trabalho e reações (`error`/`waiting`/`done`) distintos para os 9 papéis; `error` segue a janela do Son of Anton. Preset `#/office?demo=1&debug=cast&state=error|waiting|done|working|unknown` (agentes fixados derivam a atividade do estado, em `crowd.ts`). Feito com 4 subagentes em paralelo. **Falta**: olhar as poses de perto (facepalm/mãos no rosto) numa câmera mais próxima; só validei números e a silhueta geral. Checar 60 fps com 12 agentes.
 
 ### In progress
 - Nada em andamento.
@@ -40,8 +44,9 @@ Branch de trabalho: `feat/archetypes-t1` (sai de `feat/pied-piper-hooli`; enviad
 2. Passos manuais do release checklist (ver Blocked) — ~1 h
 3. Decidir o PR para o upstream (ver decisões) — ~10 min
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
-5. **Roadmap visual**: T1 e T3 concluídas; próximo é T2 (poses por arquétipo) em `docs/visual-roadmap.md`. Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia)
-6. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
+5. **Mesclar `feat/archetypes-t1` e `feat/archetypes-t2`** em `feat/pied-piper-hooli` (ou abrir PR no fork) — ~10 min
+6. **Roadmap visual**: T1 e T3 concluídas; T2 concluída; próximas são T4 (cenário) e T5 (câmeras) em `docs/visual-roadmap.md`. Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia). T4 e T5 seguem abertas
+7. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes
 
@@ -66,15 +71,15 @@ Branch de trabalho: `feat/archetypes-t1` (sai de `feat/pied-piper-hooli`; enviad
 
 ```bash
 cd ~/IA-Arch/agent-office-3d
-git checkout feat/pied-piper-hooli
+git checkout feat/archetypes-t1   # ou feat/pied-piper-hooli após a mescla
 npm run lint && npm run typecheck && npx vitest run --no-file-parallelism
 npm run build && npm start -- --no-open   # http://127.0.0.1:4317/#/office
 npm run dev                               # desenvolvimento (Vite 5173 + serviço)
 ```
 
-Leitura recomendada: `src/data/debug.ts` (cenas e presets de props), `src/office/layout.ts`, `src/state/roles.ts`, `src/state/store.ts`, `src/office/characters/Character.tsx`.
+Leitura recomendada: `src/data/debug.ts` (cenas e presets de props), `src/office/layout.ts`, `src/state/roles.ts`, `src/state/store.ts`, `src/office/characters/Character.tsx`, `archetypes.ts`, `parts/`, `docs/visual-roadmap.md`.
 
 ## Referências
 
-- Fork: https://github.com/miltonabdon/agent-office-3d (branches `feat/roles-vr-datacenter`, `feat/pied-piper-hooli`)
+- Fork: https://github.com/miltonabdon/agent-office-3d (branches `feat/roles-vr-datacenter`, `feat/pied-piper-hooli`, `feat/archetypes-t1`)
 - Upstream: https://github.com/vitormenoli/agent-office-3d

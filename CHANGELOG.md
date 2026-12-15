@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Per-archetype poses and reactions**: with archetypes on, each role layers its own idle posture (crossed arms,
+  open chest, slumped...), work gesture (aggressive typing, pointing at an idea, clipboard...), and reactions to
+  `error` (facepalm, looking up, panic; peaks during the Son of Anton window), `waiting` (impatience) and `done`
+  (celebration flavor). Pure, additive offsets in `src/office/characters/poses/` (`idle`, `work`, `reactions`); static
+  under `prefers-reduced-motion`. Debug: `#/office?demo=1&debug=cast&state=error|waiting|done|working|unknown`.
 - **Cast archetypes (parody silhouettes)**: each role now has its own outfit (hoodie, cardigan, suit, tee, vest),
   hair (new `longStraight`, `swept`, `buzz`), facial hair (stubble, full beard, goatee) and glasses (round, square,
   wire), so roles read at a distance. Original generic archetypes only (no character names or assets). Pure table and

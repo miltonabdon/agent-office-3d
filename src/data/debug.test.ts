@@ -9,6 +9,7 @@ import {
   debugAgents,
   hashIsDemo,
   parseArchetypesOverride,
+  parseCastState,
   parseDebugCamera,
   parseDebugScene,
   parsePropFocus,
@@ -130,5 +131,25 @@ describe('cast scene', () => {
     expect(parseArchetypesOverride(HASH, 'demo')).toBeNull();
     expect(parseArchetypesOverride('#/office?demo=1&debug=roles&archetypes=0', 'demo')).toBeNull();
     expect(parseArchetypesOverride(`${HASH}&archetypes=0`, 'live')).toBeNull();
+  });
+});
+
+describe('cast scene state override', () => {
+  const HASH = '#/office?demo=1&debug=cast';
+  it('parseCastState accepts the 6 states, rejects garbage, other scenes and live mode', () => {
+    for (const s of ['available', 'working', 'waiting', 'done', 'error', 'unknown']) {
+      expect(parseCastState(`${HASH}&state=${s}`, 'demo')).toBe(s);
+    }
+    expect(parseCastState(`${HASH}&state=disconnected`, 'demo')).toBeNull();
+    expect(parseCastState(`${HASH}&state=nope`, 'demo')).toBeNull();
+    expect(parseCastState(HASH, 'demo')).toBeNull();
+    expect(parseCastState('#/office?demo=1&debug=roles&state=error', 'demo')).toBeNull();
+    expect(parseCastState(`${HASH}&state=error`, 'live')).toBeNull();
+  });
+  it('debugAgents(cast, now, state) puts all 9 agents in that state; default stays available', () => {
+    const agents = debugAgents('cast', 0, 'error');
+    expect(agents).toHaveLength(ROLE_IDS.length);
+    expect(agents.every((a) => a.state === 'error')).toBe(true);
+    expect(debugAgents('cast', 0).every((a) => a.state === 'available')).toBe(true);
   });
 });

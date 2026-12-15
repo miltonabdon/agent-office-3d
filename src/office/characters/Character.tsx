@@ -2,6 +2,17 @@
  * A stylized procedural character (rounded body, big head, blinking eyes, hair/accessory
  * variants) animated from its AgentSim every frame. Never re-created on store upserts:
  * the component is keyed by agent.key and only its props (latest snapshot) change.
+ *
+ * Animation map (T2.1). Every frame, in useFrame:
+ *   1. P (walk pose): leg/arm swing from `sim.walk` / `sim.walkPhase`.
+ *   2. Q (activity pose): a `switch (sim.activity)` fills the base pose for idle, type/laptop, tap, puzzled, celebrate,
+ *      slump, relax, eat, mug/drink, look, read, play, vr and meditate; props (mug, slice, laptop...) are toggled there too.
+ *   3. Archetype layer (T2): `poses/` adds a pure per-role delta to Q (`archetypeDelta` = idle + work + reactions),
+ *      only when the `archetypes` setting is on. Extension point: add a module under `poses/` and sum it in `poses/index.ts`.
+ *   4. Blend: P = lerp(P, Q, w), w = 1 once the sim phase is idle/settling; then `sim.sit` folds the legs and lowers the body.
+ *   5. Apply: body/torso/legs/arms/head rotations, blink, props visibility, fade/grey, rings, badges and typing glyphs.
+ * Which activity an agent gets (and where) lives in crowd.ts (`desiredSpot`): working -> type/laptop, error -> slump,
+ * waiting -> tap, unknown -> puzzled, done -> celebrate then relax, available -> wander (look/mug/read/play/vr/...).
  */
 import { createRef, forwardRef, memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
@@ -21,6 +32,7 @@ import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X
 import { applyArchetype, archetypeGear } from './archetypes.ts';
 import { lookFor, type Look } from './look.ts';
 import { createMats, disposeMats, GLYPH_COUNT } from './mats.ts';
+import { addDelta, archetypeDelta, neutralPose as neutral, type Pose } from './poses/index.ts';
 import { Beard, Eyewear } from './parts/Face.tsx';
 import { Outfit, outfitBody } from './parts/Outfit.tsx';
 import { Hair } from './parts/Hair.tsx';
@@ -31,35 +43,6 @@ import type { CharMats } from './mats.ts';
 const SUBAGENT_SCALE = 0.86;
 /** Stylized proportions: characters are a bit oversized relative to furniture for readability. */
 const CHARACTER_SCALE = 1.32;
-
-/** Reusable pose record (allocation-free blending). */
-interface Pose {
-  legL: number;
-  legR: number;
-  armLx: number;
-  armLz: number;
-  armRx: number;
-  armRz: number;
-  bodyY: number;
-  bodyRx: number;
-  bodyRy: number;
-  bodyRz: number;
-  headRx: number;
-  headRy: number;
-  headRz: number;
-  eyes: number;
-}
-
-function neutral(p: Pose): Pose {
-  p.legL = p.legR = 0;
-  p.armLx = p.armRx = 0;
-  p.armLz = 0.08;
-  p.armRz = -0.08;
-  p.bodyY = p.bodyRx = p.bodyRy = p.bodyRz = 0;
-  p.headRx = p.headRy = p.headRz = 0;
-  p.eyes = 1;
-  return p;
-}
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -403,6 +386,8 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         Q.headRy = Math.sin(t * 0.37) * 0.25;
         Q.bodyRz = Math.sin(t * 0.6) * 0.015;
     }
+    // Archetype flavor (T2): additive per-role offsets on top of the base activity pose.
+    if (archetypesOn) addDelta(Q, archetypeDelta({ role: roleId, activity: s.activity, state: s.state, t, at, seed: s.seed, animate }));
     const w = smooth(clamp(st.w, 0, 1));
     P.legL = lerp(P.legL, Q.legL, w);
     P.legR = lerp(P.legR, Q.legR, w);
