@@ -9,7 +9,7 @@ import { createMats, disposeMats } from './mats.ts';
 import { Beard, Eyewear } from './parts/Face.tsx';
 import { Hair } from './parts/Hair.tsx';
 import { HeadGear } from './parts/HeadGear.tsx';
-import { Outfit } from './parts/Outfit.tsx';
+import { Outfit, outfitBody } from './parts/Outfit.tsx';
 import { TorsoGear } from './parts/TorsoGear.tsx';
 import type { PortraitSpec } from './portrait.ts';
 
@@ -20,6 +20,7 @@ export function PortraitFigure({ spec, color }: { spec: PortraitSpec; color: str
   const g = charGeo();
   const { look, hairLook, gear, accessory, roleColor } = spec;
   const mats = useMemo(() => createMats(color, look, roleColor), [color, look, roleColor]);
+  const body = useMemo(() => outfitBody(look, mats), [look, mats]);
   useEffect(() => () => disposeMats(mats), [mats]);
   const headY = HEAD_OFFSET;
 
@@ -35,7 +36,7 @@ export function PortraitFigure({ spec, color }: { spec: PortraitSpec; color: str
       ))}
       {/* torso */}
       <group position={[0, 0.37, 0]}>
-        <mesh geometry={g.torso} material={mats.shirt} position={[0, 0.29, 0]} scale={[1, 1, 0.86]} />
+        <mesh geometry={g.torso} material={body.torso} position={[0, 0.29, 0]} scale={[1, 1, 0.86]} />
         <mesh geometry={g.belt} material={mats.pants} position={[0, 0.06, 0]} scale={[1, 1, 0.86]} />
         <mesh geometry={g.box} material={mats.white} position={[0.09, 0.4, 0.176]} scale={[0.05, 0.065, 0.012]} />
         <Outfit look={look} mats={mats} />
@@ -44,7 +45,7 @@ export function PortraitFigure({ spec, color }: { spec: PortraitSpec; color: str
       {/* relaxed arms */}
       {[1, -1].map((s) => (
         <group key={s} position={[s * SHOULDER_X, SHOULDER_Y, 0]} rotation={[0, 0, s * ARM_SPLAY]}>
-          <mesh geometry={g.arm} material={mats.shirt} />
+          <mesh geometry={g.arm} material={body.sleeve} />
           <mesh geometry={g.sphere} material={mats.skin} position={[0, -ARM_LEN, 0]} scale={0.06} />
         </group>
       ))}

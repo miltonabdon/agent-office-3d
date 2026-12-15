@@ -1,4 +1,4 @@
-# Handoff — 2026-12-13 (atualizado)
+# Handoff — 2026-12-15 (atualizado)
 
 ## 1. Contexto
 
@@ -8,7 +8,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6f31cc9`, enviada ao fork e com tracking em `fork/feat/pied-piper-hooli`). Lint, typecheck e testes passam (431 passed, 2 skipped).
+Branch de trabalho: `feat/archetypes-t1` (sai de `feat/pied-piper-hooli`; enviada ao fork). Lint, typecheck e testes passam (459+ passed, 2 skipped).
 
 ### Done
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
@@ -26,6 +26,8 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6f31cc9`, enviada ao fork e c
 - Son of Anton (efeito de `error`, opt-in), Weissman score ao vivo (derivado do throughput real, `src/state/weissman.ts`), tablet Seefood na cozinha (`focus=seefood`) e balões de frases por papel (opt-in, `src/state/quotes.ts`). Já no CHANGELOG/README.
 - Release checklist local: lint, typecheck, build, `build:pages`, `npm audit` (0 vulnerabilidades) OK.
 
+- **Roadmap T1 + T3 (arquétipos de elenco)**: `Character.tsx` dividido em `mats.ts` e `parts/` (Hair, Face, Outfit, HeadGear, TorsoGear); `archetypes.ts` (tabela por papel + `applyArchetype`); novos cabelos, barbas, óculos e roupas; setting `archetypes` (padrão ligado); cena `debug=cast`; cartão de elenco 3D no editor (`CastCard`/`PortraitFigure`). Feito com 6 agentes em paralelo (worktrees) e mesclado.
+
 ### In progress
 - Nada em andamento.
 
@@ -38,7 +40,7 @@ Branch de trabalho: `feat/pied-piper-hooli` (HEAD `6f31cc9`, enviada ao fork e c
 2. Passos manuais do release checklist (ver Blocked) — ~1 h
 3. Decidir o PR para o upstream (ver decisões) — ~10 min
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
-5. **Roadmap visual (arquétipos, poses, cenário, skins)**: ver `docs/visual-roadmap.md` — começar por T1 + T3 (~2–3 h)
+5. **Roadmap visual**: T1 e T3 concluídas; próximo é T2 (poses por arquétipo) em `docs/visual-roadmap.md`. Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia)
 6. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes

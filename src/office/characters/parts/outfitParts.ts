@@ -186,10 +186,10 @@ const SUIT: OutfitPart[] = [
   { kind: 'button', mat: 'dark', y: 0.29, phi: 0.03, off: 0.0135, size: 0.014 },
 ];
 
-/** Tee: crew collar (outfit2), a belt-like stripe around the chest and a diamond print (outfit). */
+/** Tee: crew collar, a stripe around the chest and a diamond print, all outfit2 over the outfit-colored body. */
 const TEE: OutfitPart[] = [
   { kind: 'ring', mat: 'outfit2', pos: [0, 0.535, -0.01], scale: [0.88, 0.75, 1.2] },
-  { kind: 'patch', mat: 'outfit', patch: { yLo: 0.33, yHi: 0.39, phiLo: k(-Math.PI), phiHi: k(Math.PI), off: 0.005 } },
+  { kind: 'patch', mat: 'outfit2', patch: { yLo: 0.33, yHi: 0.39, phiLo: k(-Math.PI), phiHi: k(Math.PI), off: 0.005 } },
   centered(0.14, 0.3, (y) => 0.3 * (1 - Math.abs(y - 0.22) / 0.08), 0.007, 'outfit2'),
 ];
 

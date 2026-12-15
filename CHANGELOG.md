@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Cast archetypes (parody silhouettes)**: each role now has its own outfit (hoodie, cardigan, suit, tee, vest),
+  hair (new `longStraight`, `swept`, `buzz`), facial hair (stubble, full beard, goatee) and glasses (round, square,
+  wire), so roles read at a distance. Original generic archetypes only (no character names or assets). Pure table and
+  overlay in `src/office/characters/archetypes.ts`; Settings toggle "Series cast archetypes" (on by default; off restores
+  the random look). Debug scene `#/office?demo=1&debug=cast` (optional `&archetypes=0|1`).
+- **Cast card in the agent editor**: a slowly turning 3D portrait of the selected role (lazy-loaded, still under
+  `prefers-reduced-motion`, text fallback without WebGL) with the role's signature line.
 - **Son of Anton error gag (opt-in)**: Settings toggle (off by default) that shows a brief parody speech
   bubble (EN/pt-BR, original wording) with a red glitch above an agent's name tag when it enters
   `error`. DOM-only: no layout or navigation changes; static under `prefers-reduced-motion`.

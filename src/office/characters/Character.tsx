@@ -22,7 +22,7 @@ import { applyArchetype, archetypeGear } from './archetypes.ts';
 import { lookFor, type Look } from './look.ts';
 import { createMats, disposeMats, GLYPH_COUNT } from './mats.ts';
 import { Beard, Eyewear } from './parts/Face.tsx';
-import { Outfit } from './parts/Outfit.tsx';
+import { Outfit, outfitBody } from './parts/Outfit.tsx';
 import { Hair } from './parts/Hair.tsx';
 import { HeadGear } from './parts/HeadGear.tsx';
 import { TorsoGear } from './parts/TorsoGear.tsx';
@@ -104,6 +104,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const look = useMemo(() => (archetypesOn ? applyArchetype(baseLook, roleId) : baseLook), [archetypesOn, baseLook, roleId]);
   const gear = useMemo(() => new Set<Gear>(archetypesOn ? archetypeGear(role.gear, roleId) : role.gear), [archetypesOn, role, roleId]);
   const mats = useMemo(() => createMats(agent.color, look, role.color), [agent.color, look, role.color]);
+  const body = useMemo(() => outfitBody(look, mats), [look, mats]);
   useEffect(() => () => disposeMats(mats), [mats]);
   const baseScale = CHARACTER_SCALE * look.height * (agent.kind === 'subagent' ? SUBAGENT_SCALE : 1);
 
@@ -615,7 +616,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
           </group>
           {/* torso */}
           <group ref={rig.torso} position={[0, 0.37, 0]}>
-            <mesh geometry={g.torso} material={mats.shirt} position={[0, 0.29, 0]} scale={[1, 1, 0.86]} castShadow={shadows} />
+            <mesh geometry={g.torso} material={body.torso} position={[0, 0.29, 0]} scale={[1, 1, 0.86]} castShadow={shadows} />
             <mesh geometry={g.belt} material={mats.pants} position={[0, 0.06, 0]} scale={[1, 1, 0.86]} />
             {/* little ID badge */}
             <mesh geometry={g.box} material={mats.white} position={[0.09, 0.4, 0.176]} scale={[0.05, 0.065, 0.012]} />
@@ -624,12 +625,12 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
           </group>
           {/* arms */}
           <group ref={rig.armL} position={[SHOULDER_X, SHOULDER_Y, 0]}>
-            <mesh geometry={g.arm} material={mats.shirt} castShadow={shadows} />
+            <mesh geometry={g.arm} material={body.sleeve} castShadow={shadows} />
             <mesh geometry={g.sphere} material={mats.skin} position={[0, -ARM_LEN, 0]} scale={0.06} />
             <VrPad ref={rig.vrPadL} mats={mats} />
           </group>
           <group ref={rig.armR} position={[-SHOULDER_X, SHOULDER_Y, 0]}>
-            <mesh geometry={g.arm} material={mats.shirt} castShadow={shadows} />
+            <mesh geometry={g.arm} material={body.sleeve} castShadow={shadows} />
             <mesh geometry={g.sphere} material={mats.skin} position={[0, -ARM_LEN, 0]} scale={0.06} />
             <VrPad ref={rig.vrPadR} mats={mats} />
             {/* hand props */}

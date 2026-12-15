@@ -37,19 +37,19 @@ Reduzir custo: fazer 1 primeiro com 3 arquétipos (Fundador, Guru, Executivo), v
 
 Objetivo: cada papel (`RoleId`) tem uma silhueta reconhecível, ligada ao papel e não ao hash do agente.
 
-- [ ] T1.1 Estender `Look`/`lookFor` com `archetype` opcional e campos novos: `beard`, `glasses` (estilos), `outfit`
+- [x] T1.1 Estender `Look`/`lookFor` com `archetype` opcional e campos novos: `beard`, `glasses` (estilos), `outfit`
       (hoodie, cardigan, suit, tee, vest), `hairStyle` extras (`longStraight`, `swept`, `buzz`). Testes em `look`.
-- [ ] T1.2 Tabela `ARCHETYPES: Record<RoleId, ArchetypeLook>` (em arquivo novo `archetypes.ts`) com paleta e peças por papel.
+- [x] T1.2 Tabela `ARCHETYPES: Record<RoleId, ArchetypeLook>` (em arquivo novo `archetypes.ts`) com paleta e peças por papel.
       Sugestão: dev=colar+camisa estampada; devops=cabelo longo+óculos+preto; architect=barba cheia+camiseta;
       pm=cardigã+prancheta; designer=gorro+óculos redondos; security=capuz escuro; analyst=colete;
       gavin=terno+óculos+pose de palestrante.
-- [ ] T1.3 Implementar peças em `Character.tsx`: capuz/hoodie, cardigã, terno/colete, barba, óculos (3 formatos),
+- [x] T1.3 Implementar peças em `Character.tsx`: capuz/hoodie, cardigã, terno/colete, barba, óculos (3 formatos),
       cabelo longo liso. Reaproveitar geometrias (instancing) para não pesar com muitos agentes.
-- [ ] T1.4 Papel manual vs automático: o arquétipo segue o papel efetivo (com a histerese de 4 s) sem "piscar" ao trocar;
+- [x] T1.4 (troca instantânea de materiais ao mudar o papel efetivo; sem fade) Papel manual vs automático: o arquétipo segue o papel efetivo (com a histerese de 4 s) sem "piscar" ao trocar;
       avaliar transição (fade/troca instantânea) para não causar flicker.
-- [ ] T1.5 Opção em Settings: "Arquétipos de série" ligado/desligado (off = visual atual). Persistir.
-- [ ] T1.6 Debug scene `#/office?demo=1&debug=cast` com os 9 papéis lado a lado + testes de snapshot/estrutura.
-- [ ] T1.7 Docs: CHANGELOG, README (EN/PT-BR), disclaimer revisado.
+- [x] T1.5 Opção em Settings: "Arquétipos de série" ligado/desligado (off = visual atual). Persistir.
+- [x] T1.6 Debug scene `#/office?demo=1&debug=cast` com os 9 papéis lado a lado + testes de snapshot/estrutura.
+- [x] T1.7 Docs: CHANGELOG, README (EN/PT-BR), disclaimer revisado.
 
 Critério de aceite: cada papel é distinguível a 3 m de distância na câmera padrão; 60 fps com 12 agentes; testes verdes.
 
@@ -66,9 +66,9 @@ Critério de aceite: cada papel é distinguível a 3 m de distância na câmera 
 
 ## T3 — Cartão de elenco com retrato 3D no editor de agente  [prioridade 1b, junto com T1]
 
-- [ ] T3.1 Mini-viewport (R3F `View`/segundo canvas leve) no editor com o boneco girando devagar.
-- [ ] T3.2 Seleção de papel mostra a prévia do arquétipo ao vivo; mostrar frase-assinatura do papel (`quotes.ts`).
-- [ ] T3.3 Acessibilidade (teclado/foco, `prefers-reduced-motion` para parar a rotação) e fallback sem WebGL.
+- [x] T3.1 Mini-viewport (R3F `View`/segundo canvas leve) no editor com o boneco girando devagar.
+- [x] T3.2 Seleção de papel mostra a prévia do arquétipo ao vivo; mostrar frase-assinatura do papel (`quotes.ts`).
+- [x] T3.3 Acessibilidade (teclado/foco, `prefers-reduced-motion` para parar a rotação) e fallback sem WebGL.
 
 ## T4 — Cenário temático  [prioridade 3]
 
