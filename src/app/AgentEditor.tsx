@@ -3,6 +3,7 @@ import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { useT } from '../i18n/index.ts';
 import { MAX_NAME, MAX_TITLE, ROLE_IDS, ROLES, isRoleId, projectKeyOf, type RoleId } from '../state/roles.ts';
 import { profileFor, useOfficeStore } from '../state/store.ts';
+import { CastCard } from './CastCard.tsx';
 import { useIdentity } from './identity.ts';
 
 /** Inline form to rename an agent and choose its role (or let the role follow what it does). */
@@ -79,6 +80,7 @@ export function AgentEditor({ agent, onDone }: { agent: AgentSnapshot; onDone: (
           {role === 'auto' ? t('app.edit.roleNow', { role: liveRole }) : t(`role.${role}`)}
         </p>
       </div>
+      <CastCard agentKey={agent.key} roleId={role === 'auto' ? live.roleId : role} color={agent.color} />
       <div>
         <label htmlFor={`${uid}-title`} className={label}>
           {t('app.edit.customTitle')}
