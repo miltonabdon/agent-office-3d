@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { roleFromText, ROLE_IDS } from '../state/roles.ts';
-import { debugAgents, hashIsDemo, parseDebugScene, parsePropFocus, PROP_FOCUS } from './debug.ts';
+import { NavGrid } from '../office/nav/grid.ts';
+import {
+  CAST_CAMERA,
+  CAST_SPACING,
+  castPins,
+  castSlots,
+  debugAgents,
+  hashIsDemo,
+  parseArchetypesOverride,
+  parseDebugCamera,
+  parseDebugScene,
+  parsePropFocus,
+  PROP_FOCUS,
+} from './debug.ts';
 
 describe('debug scenes', () => {
   it('parses only known scenes, and only in demo mode', () => {
@@ -66,5 +79,56 @@ describe('eat scene', () => {
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=constructor', 'demo')).toBeNull();
     expect(parsePropFocus('#/office?demo=1&debug=vr&focus=pizza', 'demo')).toBeNull();
     expect(parsePropFocus('#/office?debug=props&focus=pizza', 'live')).toBeNull();
+  });
+});
+
+describe('cast scene', () => {
+  const HASH = '#/office?demo=1&debug=cast';
+
+  it('parses only in demo mode', () => {
+    expect(parseDebugScene(HASH, 'demo')).toBe('cast');
+    expect(parseDebugScene(HASH, 'live')).toBeNull();
+    expect(castPins(parseDebugScene('#/office?debug=cast', 'live'))).toBeNull();
+    expect(hashIsDemo('#/office?debug=cast')).toBe(false);
+  });
+
+  it('yields 9 distinct simulated agents with distinct fixed roles and short role labels', () => {
+    const agents = debugAgents('cast', 0);
+    expect(agents).toHaveLength(ROLE_IDS.length);
+    expect(new Set(agents.map((a) => a.key)).size).toBe(ROLE_IDS.length);
+    expect(new Set(agents.map((a) => a.name)).size).toBe(ROLE_IDS.length);
+    expect(agents.map((a) => roleFromText(a.role))).toEqual([...ROLE_IDS]);
+    expect(agents.every((a) => a.simulated && a.state === 'available' && a.name.length <= 9)).toBe(true);
+  });
+
+  it('pins each agent to its own well-separated, walkable spot facing the camera', () => {
+    const slots = castSlots();
+    const pins = castPins('cast');
+    expect(pins?.size).toBe(ROLE_IDS.length);
+    expect(debugAgents('cast', 0).every((a) => pins?.has(a.key))).toBe(true);
+    expect(castPins('roles')).toBeNull();
+    const grid = new NavGrid();
+    for (const [i, a] of slots.entries()) {
+      expect(grid.isWalkable(a.x, a.z)).toBe(true);
+      expect(Math.sin(a.yaw)).toBeGreaterThan(0.7); // facing +x/+z, towards the default camera
+      expect(Math.cos(a.yaw)).toBeGreaterThan(0.7);
+      for (const b of slots.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(CAST_SPACING - 1e-6);
+    }
+  });
+
+  it('frames the group with a camera preset only in demo mode', () => {
+    expect(parseDebugCamera(HASH, 'demo')).toEqual(CAST_CAMERA);
+    expect(parseDebugCamera(HASH, 'live')).toBeNull();
+    expect(parseDebugCamera('#/office?demo=1&debug=props&focus=pizza', 'demo')).toEqual(PROP_FOCUS.pizza);
+    expect(parseDebugCamera('#/office?demo=1&debug=roles', 'demo')).toBeNull();
+  });
+
+  it('archetypes=0|1 only overrides inside the cast scene', () => {
+    expect(parseArchetypesOverride(`${HASH}&archetypes=0`, 'demo')).toBe(false);
+    expect(parseArchetypesOverride(`${HASH}&archetypes=1`, 'demo')).toBe(true);
+    expect(parseArchetypesOverride(`${HASH}&archetypes=x`, 'demo')).toBeNull();
+    expect(parseArchetypesOverride(HASH, 'demo')).toBeNull();
+    expect(parseArchetypesOverride('#/office?demo=1&debug=roles&archetypes=0', 'demo')).toBeNull();
+    expect(parseArchetypesOverride(`${HASH}&archetypes=0`, 'live')).toBeNull();
   });
 });

@@ -148,3 +148,24 @@ describe('Pizza on the kitchen island', () => {
     expect(max).toBe(1);
   });
 });
+
+describe('pinned agents (debug cast scene)', () => {
+  it('stand exactly on their spot, never wander, sit or walk', () => {
+    const crowd = new Crowd(grid);
+    const pins = new Map([
+      ['p0', { x: -2, z: -3.5, yaw: Math.PI / 4 }],
+      ['p1', { x: 0, z: -4.5, yaw: Math.PI / 4 }],
+    ]);
+    crowd.pinned = pins;
+    crowd.sync([agent('p0', 'available', -1), agent('p1', 'available', -1)]);
+    run(crowd, 120);
+    for (const [key, pin] of pins) {
+      const s = crowd.get(key)!;
+      expect(s.phase).toBe('idle');
+      expect(s.sit).toBe(0);
+      expect(s.activity).toBe('idle');
+      expect(Math.hypot(s.x - pin.x, s.z - pin.z)).toBeLessThan(0.02);
+      expect(s.yaw).toBeCloseTo(pin.yaw, 2);
+    }
+  });
+});

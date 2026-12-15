@@ -12,7 +12,7 @@ import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { hashIsDemo, parsePropFocus } from '../../data/debug.ts';
+import { hashIsDemo, parseDebugCamera } from '../../data/debug.ts';
 import { useOfficeStore, type CameraCommandType } from '../../state/store.ts';
 import { useReducedMotion, useScene } from '../runtime.ts';
 import { clamp, damp } from '../util/random.ts';
@@ -92,10 +92,10 @@ export function CameraRig() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camera]);
 
-  // Debug props scene (demo only): frame a prop once, e.g. `#/office?demo=1&debug=props&focus=pizza`.
+  // Debug scenes (demo only): frame a prop (`#/office?demo=1&debug=props&focus=pizza`) or the cast row (`&debug=cast`) once.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const focus = parsePropFocus(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
+    const focus = parseDebugCamera(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
     if (!focus) return;
     // OrbitControls may not be attached on the first effect pass: retry for a few frames.
     let raf = 0;
