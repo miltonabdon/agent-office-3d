@@ -1,11 +1,13 @@
 /**
- * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood`.
+ * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood`
+ * / `&debug=cast[&archetypes=0|1]` (the 9 roles standing in a row facing the camera, no simulator and no wandering;
+ * `archetypes` overrides the setting for that scene only, without persisting it).
  * Inert unless the param is present AND the office is in demo mode (never in live mode).
  */
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { ROLE_IDS, type RoleId } from '../state/roles.ts';
 
-export type DebugScene = 'vr' | 'meditate' | 'eat' | 'roles' | 'props' | 'anton';
+export type DebugScene = 'vr' | 'meditate' | 'eat' | 'roles' | 'props' | 'anton' | 'cast';
 
 /**
  * Camera presets for `#/office?demo=1&debug=props&focus=<name>`: orbit target (x, y, z) and a zoom
@@ -28,6 +30,69 @@ export function parsePropFocus(hash: string, mode: 'demo' | 'live'): (typeof PRO
   const value = new URLSearchParams(hash.split('?')[1] ?? '').get('focus');
   return value !== null && Object.prototype.hasOwnProperty.call(PROP_FOCUS, value) ? PROP_FOCUS[value as PropFocus] : null;
 }
+
+/**
+ * Standing spots of the `cast` scene: the 9 roles in a shallow arc, left to right on screen in ROLE_IDS order,
+ * all facing the default camera (azimuth 45 degrees, so it sits towards +x/+z). The row runs along the screen-horizontal
+ * floor direction (1, 0, -1); the ends bow slightly towards the camera. The whole arc lies on free nav-grid
+ * cells (checked by a test) between the desk cluster and the kitchen.
+ */
+export const CAST_SPACING = 1.5;
+export const CAST_CENTER = { x: -2, z: -3.5 } as const;
+/** Yaw that faces the default camera (the camera sits at +x/+z; facing = (sin yaw, cos yaw)). */
+export const CAST_YAW = Math.PI / 4;
+export interface CastSlot {
+  x: number;
+  z: number;
+  yaw: number;
+}
+export function castSlots(): CastSlot[] {
+  const half = (ROLE_IDS.length - 1) / 2;
+  return ROLE_IDS.map((_, i) => {
+    const t = i - half;
+    const along = t * CAST_SPACING * Math.SQRT1_2;
+    const bow = 0.07 * t * t * Math.SQRT1_2;
+    return { x: CAST_CENTER.x + along + bow, z: CAST_CENTER.z - along + bow, yaw: CAST_YAW };
+  });
+}
+
+/** Agent key of debug agent `i` (shared by the agent factory and the cast pin map). */
+const debugKey = (i: number) => `demo:debug-${i}`;
+
+/** Pin map for the crowd (agent key -> standing spot) in the `cast` scene; null for every other scene. */
+export function castPins(scene: DebugScene | null): Map<string, CastSlot> | null {
+  if (scene !== 'cast') return null;
+  return new Map(castSlots().map((slot, i) => [debugKey(i), slot]));
+}
+
+/** Camera framing of the `cast` scene (same shape as a PROP_FOCUS preset): the whole row, labels included. */
+export const CAST_CAMERA = { x: -1.7, y: 0.9, z: -3.2, zoom: 2.1 } as const;
+
+/** Camera preset of the active debug scene (`props&focus=` or `cast`), or null. */
+export function parseDebugCamera(hash: string, mode: 'demo' | 'live'): { x: number; y: number; z: number; zoom: number } | null {
+  if (parseDebugScene(hash, mode) === 'cast') return CAST_CAMERA;
+  return parsePropFocus(hash, mode);
+}
+
+/** `archetypes=0|1` override for the `cast` scene only (debugging aid); null when absent or in any other scene. */
+export function parseArchetypesOverride(hash: string, mode: 'demo' | 'live'): boolean | null {
+  if (parseDebugScene(hash, mode) !== 'cast') return null;
+  const value = new URLSearchParams(hash.split('?')[1] ?? '').get('archetypes');
+  return value === '1' ? true : value === '0' ? false : null;
+}
+
+/** Short role names shown as the agent label in the `cast` scene. */
+const CAST_LABEL: Record<RoleId, string> = {
+  dev: 'Dev',
+  qa: 'QA',
+  architect: 'Architect',
+  designer: 'Designer',
+  devops: 'DevOps',
+  pm: 'PM',
+  security: 'Security',
+  analyst: 'Analyst',
+  gavin: 'Visionary',
+};
 
 /** Role text that `roleFromText` resolves to each role (kept specific so it wins over derivation). */
 const ROLE_TEXT: Record<RoleId, string> = {
@@ -52,13 +117,13 @@ export function hashIsDemo(hash: string): boolean {
 export function parseDebugScene(hash: string, mode: 'demo' | 'live'): DebugScene | null {
   if (mode !== 'demo') return null;
   const value = new URLSearchParams(hash.split('?')[1] ?? '').get('debug');
-  return value === 'vr' || value === 'meditate' || value === 'eat' || value === 'roles' || value === 'props' || value === 'anton' ? value : null;
+  return value === 'vr' || value === 'meditate' || value === 'eat' || value === 'roles' || value === 'props' || value === 'anton' || value === 'cast' ? value : null;
 }
 
 /** Synthetic, clearly simulated agents for a debug scene. */
 export function debugAgents(scene: DebugScene, now: number): AgentSnapshot[] {
   const make = (i: number, name: string, role: string, state: AgentSnapshot['state']): AgentSnapshot => ({
-    key: `demo:debug-${i}`,
+    key: debugKey(i),
     provider: 'demo',
     kind: 'main',
     sessionId: `debug-${i}`,
@@ -81,5 +146,6 @@ export function debugAgents(scene: DebugScene, now: number): AgentSnapshot[] {
   if (scene === 'vr') return [0, 1, 2].map((i) => make(i, `VR Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'meditate') return [0, 1, 2].map((i) => make(i, `Zen Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'eat') return [0, 1, 2].map((i) => make(i, `Pizza Tester ${i + 1}`, 'Developer', 'available'));
+  if (scene === 'cast') return ROLE_IDS.map((id, i) => make(i, CAST_LABEL[id], ROLE_TEXT[id], 'available'));
   return ROLE_IDS.map((id, i) => make(i, `Role: ${id}`, ROLE_TEXT[id], 'available'));
 }

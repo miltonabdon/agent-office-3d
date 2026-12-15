@@ -6,7 +6,7 @@
  */
 import { useEffect } from 'react';
 import { useOfficeStore, type DataMode } from '../state/store.ts';
-import { debugAgents, parseDebugScene } from './debug.ts';
+import { debugAgents, parseArchetypesOverride, parseDebugScene } from './debug.ts';
 import { DemoSimulator } from './demo.ts';
 import { LiveConnection, liveSocketUrl, setActiveConnection } from './live.ts';
 
@@ -30,10 +30,15 @@ export function useDataSource(mode: DataMode): void {
       const sim = new DemoSimulator({ sink: store });
       store.setConnection({ status: 'open', providers: ['demo'], lastMessageAt: Date.now() });
       const scene = parseDebugScene(window.location.hash, mode);
-      // The `props` debug scene is deliberately agent-free: no simulator, so nothing wanders into frame.
-      if (scene !== 'props') sim.start();
+      // The `props` and `cast` debug scenes are deliberately simulator-free: nothing wanders into frame.
+      if (scene !== 'props' && scene !== 'cast') sim.start();
+      // `cast&archetypes=0|1`: scene-only override of the setting, set without persisting and restored on cleanup.
+      const archetypes = parseArchetypesOverride(window.location.hash, mode);
+      const prevArchetypes = useOfficeStore.getState().settings.archetypes;
+      if (archetypes !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, archetypes } }));
       if (scene) for (const a of debugAgents(scene, Date.now())) store.upsertAgent(a);
       return () => {
+        if (archetypes !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, archetypes: prevArchetypes } }));
         sim.dispose();
         useOfficeStore.getState().clearAll();
       };

@@ -10,7 +10,7 @@ import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { useLocale } from '../i18n/index.ts';
 import { useOfficeStore } from '../state/store.ts';
 import { Crowd } from './characters/crowd.ts';
-import { hashIsDemo, parseDebugScene } from '../data/debug.ts';
+import { castPins, hashIsDemo, parseDebugScene } from '../data/debug.ts';
 import { BACKGROUND } from './materials.ts';
 import { getNavGrid } from './nav/index.ts';
 import { qualityConfig, SceneContext, type SceneCtx, type Variant } from './runtime.ts';
@@ -87,6 +87,7 @@ export default function OfficeCanvas({ variant, className }: OfficeCanvasProps) 
     const c = new Crowd<AgentSnapshot>(getNavGrid());
     const scene = parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
     c.forcePoiPrefix = scene === 'vr' ? 'vr-' : scene === 'meditate' ? 'meditate' : scene === 'eat' ? 'pizza' : null;
+    c.pinned = castPins(scene);
     return c;
   });
   const [webgl] = useState(() => (typeof document === 'undefined' ? false : detectWebGL()));

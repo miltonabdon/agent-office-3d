@@ -173,6 +173,8 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
   onListChange: (() => void) | null = null;
   /** Debug only: idle agents wander exclusively to POIs whose id starts with this prefix. */
   forcePoiPrefix: string | null = null;
+  /** Debug only: agents pinned to a fixed standing spot (key -> spot); they never walk, sit or wander. */
+  pinned: ReadonlyMap<string, { x: number; z: number; yaw: number }> | null = null;
 
   constructor(private readonly grid: NavGrid) {}
 
@@ -396,7 +398,14 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
     };
   }
 
+  private pinnedSpot(s: AgentSim<T>): Spot | null {
+    const pin = this.pinned?.get(s.key);
+    return pin ? { id: `pin:${s.key}`, x: pin.x, z: pin.z, yaw: pin.yaw, seat: null, activity: 'idle', res: null } : null;
+  }
+
   private desiredSpot(s: AgentSim<T>): Spot {
+    const pinned = this.pinnedSpot(s);
+    if (pinned) return pinned;
     if (s.state === 'disconnected') return this.exitSpot(s);
     if (s.state === 'available') return this.wanderSpot(s);
     const h = this.home(s);
@@ -706,7 +715,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
         if (s.state === 'available' && spot?.res?.startsWith('poi:')) {
           s.dwellLeft -= dt;
           if (s.dwellLeft <= 0) this.setGoal(s, this.wanderSpot(s));
-        } else if (s.state === 'available' && !spot?.res) {
+        } else if (s.state === 'available' && !spot?.res && !this.pinned?.has(s.key)) {
           // waiting for a POI to free up
           s.dwellLeft -= dt;
           if (s.dwellLeft <= 0) {
