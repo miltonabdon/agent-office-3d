@@ -4,7 +4,13 @@
  */
 import { hashString, mulberry32 } from '../util/random.ts';
 
-export type HairStyle = 'short' | 'bun' | 'beanie' | 'cap' | 'curly' | 'long' | 'bald';
+export type HairStyle = 'short' | 'bun' | 'beanie' | 'cap' | 'curly' | 'long' | 'bald' | 'longStraight' | 'swept' | 'buzz';
+/** Facial hair (archetypes only; the random look never has any). */
+export type BeardStyle = 'none' | 'stubble' | 'full' | 'goatee';
+/** Frame shape used when the character wears glasses. */
+export type GlassesStyle = 'round' | 'square' | 'wire';
+/** Torso garment layered over the shirt (archetypes only; 'none' = plain shirt in the agent color). */
+export type Outfit = 'none' | 'hoodie' | 'cardigan' | 'suit' | 'tee' | 'vest';
 export type Accessory = 'none' | 'headset' | 'glasses';
 
 export interface Look {
@@ -16,6 +22,14 @@ export interface Look {
   pants: string;
   shoes: string;
   accessory: Accessory;
+  beard: BeardStyle;
+  beardColor: string;
+  glassesStyle: GlassesStyle;
+  frameColor: string;
+  outfit: Outfit;
+  /** Main garment color / secondary (collar, shirt under a suit, trim). Ignored when outfit is 'none'. */
+  outfitColor: string;
+  outfitColor2: string;
   /** Slight per-character height variation. */
   height: number;
 }
@@ -35,14 +49,24 @@ export function lookFor(key: string): Look {
   let accessory = pick(ACCESSORIES);
   // caps/beanies + headsets clash visually; glasses are fine.
   if ((hair === 'beanie' || hair === 'cap') && accessory === 'headset') accessory = 'glasses';
+  const skin = pick(SKINS);
+  const hairColor = pick(HAIR_COLORS);
   return {
-    skin: pick(SKINS),
+    skin,
     hair,
-    hairColor: pick(HAIR_COLORS),
+    hairColor,
     hatColor: pick(HATS),
     pants: pick(PANTS),
     shoes: pick(SHOES),
     accessory,
+    // New fields are NOT drawn from the rng so existing characters keep exactly the same look.
+    beard: 'none',
+    beardColor: hairColor,
+    glassesStyle: 'round',
+    frameColor: '#1b1d1c',
+    outfit: 'none',
+    outfitColor: '#3a3f3b',
+    outfitColor2: '#e8e6df',
     height: 0.96 + rng() * 0.08,
   };
 }

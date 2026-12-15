@@ -44,6 +44,8 @@ export interface Settings {
   notifyWaiting: boolean;
   /** Opt-in parody speech bubble when an agent enters `error` (off by default). */
   sonOfAnton: boolean;
+  /** Series-style cast archetypes (outfit/hair/beard/glasses per role). */
+  archetypes: boolean;
 }
 
 export interface Filters {
@@ -150,6 +152,7 @@ export const DEFAULT_SETTINGS: Settings = {
   roleQuotes: false,
   notifyWaiting: false,
   sonOfAnton: false,
+  archetypes: true,
 };
 
 function loadSettings(): Settings {
@@ -185,6 +188,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     roleQuotes: bool(r.roleQuotes, base.roleQuotes),
     notifyWaiting: bool(r.notifyWaiting, base.notifyWaiting),
     sonOfAnton: bool(r.sonOfAnton, base.sonOfAnton),
+    archetypes: bool(r.archetypes, base.archetypes),
   };
 }
 

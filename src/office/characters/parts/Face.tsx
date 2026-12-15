@@ -1,9 +1,11 @@
-import type { Accessory } from '../look.ts';
+import type { Accessory, Look } from '../look.ts';
 import type { CharMats } from '../mats.ts';
 import { charGeo, HEAD_R } from '../geometry.ts';
 
 /** Eyewear drawn on the face (head group space; the head center is at headY). Headsets/earpieces stay in Character.tsx. */
-export function Eyewear({ accessory, mats, headY }: { accessory: Accessory | 'sunglasses'; mats: CharMats; headY: number }) {
+export function Eyewear({ accessory, look, mats, headY }: { accessory: Accessory | 'sunglasses'; look: Look; mats: CharMats; headY: number }) {
+  // TODO(archetypes): draw look.glassesStyle ('round' | 'square' | 'wire') with mats.frame (today: round, mats.dark).
+  void look;
   const g = charGeo();
   return (
     <>
@@ -23,4 +25,12 @@ export function Eyewear({ accessory, mats, headY }: { accessory: Accessory | 'su
       )}
     </>
   );
+}
+
+/** Facial hair (head group space). TODO(archetypes): implement look.beard 'stubble' | 'full' | 'goatee' with mats.beard. */
+export function Beard({ look, mats, headY }: { look: Look; mats: CharMats; headY: number }) {
+  void look;
+  void mats;
+  void headY;
+  return null;
 }

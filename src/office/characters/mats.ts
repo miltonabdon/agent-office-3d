@@ -36,6 +36,11 @@ export interface CharMats {
   blazer: THREE.MeshStandardMaterial;
   coat: THREE.MeshStandardMaterial;
   tube: THREE.MeshStandardMaterial;
+  /** Archetype materials (look.beardColor / frameColor / outfitColor / outfitColor2). Parts must reuse these (they take part in fade/grey). */
+  beard: THREE.MeshStandardMaterial;
+  frame: THREE.MeshStandardMaterial;
+  outfit: THREE.MeshStandardMaterial;
+  outfit2: THREE.MeshStandardMaterial;
   /** Soft warm aura shown around someone meditating. */
   aura: THREE.MeshBasicMaterial;
   vrWhite: THREE.MeshStandardMaterial;
@@ -74,9 +79,13 @@ export function createMats(color: string, look: Look, roleColor: string): CharMa
   const blazer = std('#2f3542', 0.8);
   const coat = std('#f5f7f9', 0.75);
   const tube = std('#c9a66b', 0.6);
+  const beard = std(look.beardColor, 0.85);
+  const frame = std(look.frameColor, 0.4);
+  const outfit = std(look.outfitColor, 0.8);
+  const outfit2 = std(look.outfitColor2, 0.8);
   const vrWhite = std('#eef0f4', 0.3);
   const vrDark = std('#12151b', 0.25);
-  const list = [shirt, pants, skin, hair, hat, shoes, dark, white, cheek, accent, prop, paper, book, paddle, laptop, vrWhite, vrDark, roleAccent, hardhat, vest, reflect, blazer, coat, tube];
+  const list = [shirt, pants, skin, hair, hat, shoes, dark, white, cheek, accent, prop, paper, book, paddle, laptop, vrWhite, vrDark, roleAccent, hardhat, vest, reflect, blazer, coat, tube, beard, frame, outfit, outfit2];
   const laptopScreen = new THREE.MeshBasicMaterial({ color, toneMapped: false });
   const flat = (c: string, map: THREE.Texture, opacity: number) =>
     new THREE.MeshBasicMaterial({ color: c, map, transparent: true, opacity, depthWrite: false, toneMapped: false });
@@ -106,6 +115,10 @@ export function createMats(color: string, look: Look, roleColor: string): CharMa
     blazer,
     coat,
     tube,
+    beard,
+    frame,
+    outfit,
+    outfit2,
     vrWhite,
     vrDark,
     aura: new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),

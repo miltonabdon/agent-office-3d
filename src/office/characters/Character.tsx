@@ -18,9 +18,11 @@ import { QuoteBubble } from './QuoteBubble.tsx';
 import { Confetti } from './Confetti.tsx';
 import type { AgentSim } from './crowd.ts';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
+import { applyArchetype, archetypeGear } from './archetypes.ts';
 import { lookFor, type Look } from './look.ts';
 import { createMats, disposeMats, GLYPH_COUNT } from './mats.ts';
-import { Eyewear } from './parts/Face.tsx';
+import { Beard, Eyewear } from './parts/Face.tsx';
+import { Outfit } from './parts/Outfit.tsx';
 import { Hair } from './parts/Hair.tsx';
 import { HeadGear } from './parts/HeadGear.tsx';
 import { TorsoGear } from './parts/TorsoGear.tsx';
@@ -94,11 +96,13 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const selected = useOfficeStore((s) => s.selectedKey === key);
   const hovered = useOfficeStore((s) => s.hoveredKey === key);
   const { crowd } = useScene();
-  const look = useMemo(() => lookFor(key), [key]);
+  const baseLook = useMemo(() => lookFor(key), [key]);
+  const archetypesOn = useOfficeStore((st) => st.settings.archetypes);
   const g = charGeo();
   const roleId = useOfficeStore((st) => roleIdOf(st, key));
   const role = ROLES[roleId];
-  const gear = useMemo(() => new Set<Gear>(role.gear), [role]);
+  const look = useMemo(() => (archetypesOn ? applyArchetype(baseLook, roleId) : baseLook), [archetypesOn, baseLook, roleId]);
+  const gear = useMemo(() => new Set<Gear>(archetypesOn ? archetypeGear(role.gear, roleId) : role.gear), [archetypesOn, role, roleId]);
   const mats = useMemo(() => createMats(agent.color, look, role.color), [agent.color, look, role.color]);
   useEffect(() => () => disposeMats(mats), [mats]);
   const baseScale = CHARACTER_SCALE * look.height * (agent.kind === 'subagent' ? SUBAGENT_SCALE : 1);
@@ -578,7 +582,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const hairCapRot: [number, number, number] = [-0.5, 0, 0];
   // Role wearables win over the random look: hats replace beanies/caps and eyewear/headsets replace the accessory.
   const roleHat = gear.has('beret') || gear.has('hardhat') || gear.has('cap');
-  const hairLook: Look = roleHat ? { ...look, hair: look.hair === 'long' ? 'long' : 'short' } : look;
+  const hairLook: Look = roleHat ? { ...look, hair: look.hair === 'long' || look.hair === 'longStraight' ? look.hair : 'short' } : look;
   const accessory = gear.has('headset') ? 'headset' : gear.has('glasses') ? 'glasses' : gear.has('sunglasses') ? 'sunglasses' : look.accessory;
   const headY = HEAD_OFFSET;
 
@@ -615,6 +619,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             <mesh geometry={g.belt} material={mats.pants} position={[0, 0.06, 0]} scale={[1, 1, 0.86]} />
             {/* little ID badge */}
             <mesh geometry={g.box} material={mats.white} position={[0.09, 0.4, 0.176]} scale={[0.05, 0.065, 0.012]} />
+            <Outfit look={look} mats={mats} />
             <TorsoGear gear={gear} mats={mats} />
           </group>
           {/* arms */}
@@ -700,7 +705,8 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
               <mesh geometry={g.box} material={mats.vrDark} position={[0, 0, -HEAD_R - 0.005]} scale={[0.36, 0.07, 0.03]} />
             </group>
             <HeadGear gear={gear} mats={mats} headY={headY} />
-            <Eyewear accessory={accessory} mats={mats} headY={headY} />
+            <Eyewear accessory={accessory} look={look} mats={mats} headY={headY} />
+            <Beard look={look} mats={mats} headY={headY} />
           </group>
           {/* emblems (sprites face the camera) */}
           <sprite ref={rig.badge} material={mats.badge} position={[0, 1.68, 0]} scale={[0.34, 0.34, 1]} visible={false} renderOrder={10} />
