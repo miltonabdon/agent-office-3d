@@ -68,6 +68,10 @@ export const appMessages: Messages = {
     'app.settings.toasts': 'Achievement toasts',
     'app.settings.sonOfAnton': 'Son of Anton error gag',
     'app.settings.quotes': 'Role quote bubbles',
+    // --- archetypes (T1.5) ---
+    'app.settings.archetypes': 'Series cast archetypes',
+    'app.settings.archetypes.hint': 'Each role gets its own outfit, hair, beard and glasses.',
+    // --- /archetypes (T1.5) ---
     'app.settings.notify': 'Notify when an agent waits',
     'app.settings.notify.denied': 'Notifications are blocked in your browser. Allow them for this site to use this.',
     'app.settings.notify.unsupported': 'This browser does not support notifications.',
@@ -362,6 +366,10 @@ export const appMessages: Messages = {
     'app.settings.toasts': 'Avisos de conquistas',
     'app.settings.sonOfAnton': 'Piada do Son of Anton nos erros',
     'app.settings.quotes': 'Balões de falas por cargo',
+    // --- archetypes (T1.5) ---
+    'app.settings.archetypes': 'Arquétipos de série',
+    'app.settings.archetypes.hint': 'Cada papel ganha figurino, cabelo, barba e óculos próprios.',
+    // --- /archetypes (T1.5) ---
     'app.settings.notify': 'Notificar quando um agente esperar',
     'app.settings.notify.denied': 'As notificações estão bloqueadas no navegador. Permita-as para este site para usar.',
     'app.settings.notify.unsupported': 'Este navegador não suporta notificações.',
