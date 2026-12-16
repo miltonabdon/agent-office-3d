@@ -1,4 +1,4 @@
-# Handoff — 2026-12-16 (atualizado: T1–T7 feitos)
+# Handoff — 2026-12-16 (atualizado: variedade de cabelo e roupa)
 
 ## 1. Contexto
 
@@ -8,7 +8,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados). `feat/pied-piper-hooli` foi avançada por fast-forward até o mesmo ponto e enviada a `origin` (= fork miltonabdon). Lint, typecheck e testes passam (539 passed, 2 skipped). Serviço local na 4317 roda este build.
+Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados). `feat/pied-piper-hooli` foi avançada por fast-forward até o mesmo ponto e enviada a `origin` (= fork miltonabdon). `feat/archetypes-t2` e `feat/pied-piper-hooli` estão em `eba553a` e enviadas ao `origin`, assim como `feat/t4-scenery`, `t5-cameras`, `t6-effects` e `t7-skins` (só histórico, já incluídas no t2). Lint, typecheck e testes passam (542 passed, 2 skipped). Serviço local na 4317 serve `dist/` do disco: após `npm run build` basta recarregar a página (sem reiniciar).
 
 ### Done
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
@@ -36,6 +36,8 @@ Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados). `feat/pied
 - `Character.tsx` agora usa `portraitSpec` (fim da duplicação com `portrait.ts`); analista troca `labcoat` por colete (`dropGear`).
 - Validação visual feita: skin Hooli, garagem, sala Hooli/Nucleus. **Fraca**: a fumaça do datacenter é pouco legível (sobe contra o vazio preto; o brilho vermelho nos racks aparece). Não vi o modo documentário, a abertura nem as faíscas do Weissman na tela.
 
+- **Variedade visual por papel** (`4d73e6d`, `de21e42`, `eba553a`): 4 cabelos novos em `parts/Hair.tsx` (`shaggy`, `mop`, `crown`, `slick`); `archetypes.ts` ganhou `hairPool` e `outfitPool` por papel (o 1º item é o visual-assinatura). `applyArchetype` sorteia, de forma determinística e independente, cabelo e roupa a partir da aparência do agente. Motivo: nas sessões reais quase todos os agentes caem no papel padrão (dev) e antes só a cor do cabelo mudava. `devops` e `security` largam capacete/boné (`dropGear`) para o cabelo aparecer. Testes novos em `archetypes.test.ts`. **Não vi o resultado na tela**: validar de perto em `#/office?demo=1&debug=cast` (óculos/olhos cobertos por franja do `mop`/`shaggy`, perfil lateral do `crown`).
+
 ### In progress
 - Nada em andamento.
 
@@ -49,7 +51,7 @@ Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados). `feat/pied
 3. ~~Decidir o PR para o upstream~~ — decidido: **sem PR**, tudo fica só em `miltonabdon`
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
 5. ~~Mesclar `feat/archetypes-t1` e `feat/archetypes-t2` em `feat/pied-piper-hooli`~~ — feito (fast-forward, lint/typecheck/539 testes OK)
-6. **Roadmap visual**: T1–T7 concluídas (ver `docs/visual-roadmap.md`). Falta validar visualmente T5/T6 e decidir novos itens (nomes de personagens, aguardando decisão do usuário). Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia). T4 e T5 seguem abertas
+6. **Roadmap visual** (cabelo/roupa já variam por agente; ver bullet acima): T1–T7 concluídas (ver `docs/visual-roadmap.md`). Falta validar visualmente T5/T6 e decidir novos itens (nomes de personagens, aguardando decisão do usuário). Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia). T4 e T5 seguem abertas
 7. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes
