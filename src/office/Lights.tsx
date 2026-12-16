@@ -49,6 +49,7 @@ export function Lights({ config }: { config: QualityConfig }) {
           <pointLight position={[-4.4, 1.7, DATACENTER.aisleZ]} intensity={1.6} distance={4.2} decay={2} color="#6fc7ff" />
           <pointLight position={[PLACES.vr.player.x, 1.6, PLACES.vr.player.z]} intensity={1.2} distance={4} decay={2} color="#b57bff" />
           <pointLight position={[island.x, 2.0, island.z]} intensity={2.2} distance={5} decay={2} color="#ffd9a0" />
+          <pointLight position={[PLACES.garage.glowCenter.x, 2.0, PLACES.garage.glowCenter.z]} intensity={2.0} distance={4.8} decay={2} color="#ffb870" />
         </>
       )}
       <Environment resolution={64} frames={1} environmentIntensity={0.55}>

@@ -18,6 +18,7 @@
  *  door ─┤ ENTRANCE (door at x=-13, z=-1.6)   DESK CLUSTER A (slots 0-5)             │
  *        │                                                    DESK CLUSTER B (6-9)   │
  *        │ LOUNGE: sofa, armchairs, rug, beanbag   PING-PONG          cafe table     │
+ *        │ (T4) PIED PIPER GARAGE x∈[-2.4,3.2] z∈[-0.2,4]  ·  HOOLI room x∈[6.2,10.6] z∈[-3.7,-0.5] │
  *        │          COLLAB CORNER (rolling whiteboard, poufs)  ARCADE · beanbags     │
  *   z=+9 └──────────────────────────────── open front ──────────────────────────────┘
  *
@@ -351,6 +352,51 @@ export const PLACES = {
     candle: { x: 11.7, z: 0.85, r: 0.2 },
     approach: { x: 11.7, z: 2.75 },
   },
+  /**
+   * Pied Piper garage (T4.1): a themed zone in the free strip between the desk cluster A and the
+   * ping-pong table. A worn couch against the north side, a pallet coffee table with pizza boxes,
+   * two dev tables back to back (users sit in the aisle between them) and a small whiteboard.
+   */
+  garage: {
+    floor: { minX: -2.4, maxX: 3.2, minZ: -0.2, maxZ: 4.0 },
+    sofa: { x: -1.0, z: 0.55, w: 2.0, d: 0.9, yaw: 0 },
+    /** Pallet coffee table. */
+    pallet: { x: -1.0, z: 2.2, w: 0.9, d: 0.6, h: 0.4 },
+    /** Dev tables: yaw 0 = the user sits on the +z side (screens face +z); yaw π = user on the -z side. */
+    tables: [
+      { x: 2.0, z: 0.85, yaw: 0 },
+      { x: 2.0, z: 3.05, yaw: PI },
+    ] as const,
+    tableSize: { w: 1.6, d: 0.7, h: 0.74 },
+    /** Dev chairs (seat centers), facing their table. */
+    chairs: [
+      { x: 2.0, z: 1.62, yaw: PI },
+      { x: 2.0, z: 2.28, yaw: 0 },
+    ] as const,
+    /** Small whiteboard on legs, angled towards the camera (writing face at local +z). */
+    board: { x: -1.6, z: 3.3, w: 1.1, d: 0.5, yaw: PI / 4 },
+    boardStand: { x: -0.5, z: 4.2 },
+    /** Warm accent: string lights along the north edge + a floor halo. */
+    glowCenter: { x: 0.4, z: 1.8, r: 2.6 },
+  },
+  /**
+   * Hooli room (T4.2): a polished corporate pod with a glass wall (west + south, doorway on the
+   * south side), the Hooli banner and "Nucleus", a glass cube on a white plinth. Open to the
+   * north (towards the kitchen) and to the east.
+   */
+  hooli: {
+    floor: { minX: 6.2, maxX: 10.6, minZ: -3.7, maxZ: -0.5 },
+    doorway: { from: 8.0, to: 9.2 },
+    nucleus: { x: 8.7, z: -2.4, plinth: 1.1, plinthH: 0.55, cube: 0.62 },
+    chairs: [
+      { x: 7.25, z: -2.4, yaw: PI / 2 },
+      { x: 10.15, z: -2.4, yaw: -PI / 2 },
+    ] as const,
+    /** Hanging banner (faces +x) in front of the west glass wall. */
+    banner: { x: 6.32, y: 2.05, z: -2.4, w: 1.6 },
+    standSouth: { x: 8.7, z: -1.25 },
+    standNorth: { x: 8.7, z: -3.5 },
+  },
   /** Meeting room carpet (visual only). */
   meetingFloor: { minX: -13, maxX: -6, minZ: -9, maxZ: -3.4 },
   plants: [
@@ -368,6 +414,9 @@ export const PLACES = {
     { x: 12.5, z: -7.4, size: 's', variant: 1 },
     { x: -1.55, z: 8.4, size: 'm', variant: 0 },
     { x: -5.25, z: 8.35, size: 'l', variant: 4 },
+    // Hooli room corners
+    { x: 6.75, z: -3.4, size: 'm', variant: 2 },
+    { x: 10.3, z: -3.35, size: 'l', variant: 5 },
   ] as PlantPlacement[],
 } as const;
 
@@ -434,6 +483,10 @@ export const GLASS_WALLS: Rect[] = [
   { minX: DATACENTER.maxX - 0.03, maxX: DATACENTER.maxX + 0.03, minZ: DATACENTER.minZ, maxZ: DATACENTER.maxZ + 0.03, tag: 'dc-glass-east' },
   { minX: DATACENTER.minX, maxX: DATACENTER.doorway.from, minZ: DATACENTER.maxZ - 0.03, maxZ: DATACENTER.maxZ + 0.03, tag: 'dc-glass-south-a' },
   { minX: DATACENTER.doorway.to, maxX: DATACENTER.maxX + 0.03, minZ: DATACENTER.maxZ - 0.03, maxZ: DATACENTER.maxZ + 0.03, tag: 'dc-glass-south-b' },
+  // Hooli room: west wall + south wall with a doorway (open to the north and east)
+  { minX: PLACES.hooli.floor.minX - 0.03, maxX: PLACES.hooli.floor.minX + 0.03, minZ: PLACES.hooli.floor.minZ, maxZ: PLACES.hooli.floor.maxZ + 0.03, tag: 'hooli-glass-west' },
+  { minX: PLACES.hooli.floor.minX, maxX: PLACES.hooli.doorway.from, minZ: PLACES.hooli.floor.maxZ - 0.03, maxZ: PLACES.hooli.floor.maxZ + 0.03, tag: 'hooli-glass-south-a' },
+  { minX: PLACES.hooli.doorway.to, maxX: PLACES.hooli.floor.maxX, minZ: PLACES.hooli.floor.maxZ - 0.03, maxZ: PLACES.hooli.floor.maxZ + 0.03, tag: 'hooli-glass-south-b' },
 ];
 
 /** Meeting chairs: 3 per long side of the table, facing the table. */
@@ -454,6 +507,10 @@ export const HANGING_LAMPS: { x: number; z: number; kind: 'dome' | 'linear' | 'g
   { x: PLACES.coffeeTable.x, z: PLACES.coffeeTable.z, kind: 'globe' },
   { x: 9.4, z: PLACES.island.z, kind: 'globe' },
   { x: 10.6, z: PLACES.island.z, kind: 'globe' },
+  // Pied Piper garage (bare warm bulbs) and Hooli room (cool linear light over Nucleus)
+  { x: -0.9, z: 1.7, kind: 'globe' },
+  { x: 2.0, z: 1.95, kind: 'globe' },
+  { x: PLACES.hooli.nucleus.x, z: PLACES.hooli.nucleus.z, kind: 'linear' },
 ];
 
 /* ------------------------------- Obstacles -------------------------------- */
@@ -487,6 +544,13 @@ function buildObstacles(): Rect[] {
     ...p.vr.beanbags.map((b, i) => rectAt(b.x, b.z, p.beanbag.r * 2, p.beanbag.r * 2, `vr-beanbag-${i}`)),
     rectAt(p.meditate.cushion.x, p.meditate.cushion.z, p.meditate.cushion.r * 2, p.meditate.cushion.r * 2, 'meditate-cushion'),
     rectAt(p.meditate.candle.x, p.meditate.candle.z, p.meditate.candle.r * 2, p.meditate.candle.r * 2, 'meditate-candle'),
+    // Pied Piper garage
+    rectAt(p.garage.sofa.x, p.garage.sofa.z, p.garage.sofa.w, p.garage.sofa.d, 'garage-sofa'),
+    rectAt(p.garage.pallet.x, p.garage.pallet.z, p.garage.pallet.w, p.garage.pallet.d, 'garage-pallet'),
+    ...p.garage.tables.map((t, i) => rectAt(t.x, t.z, p.garage.tableSize.w, p.garage.tableSize.d, `garage-table-${i}`)),
+    rotatedRect(p.garage.board.x, p.garage.board.z, p.garage.board.w, p.garage.board.d, p.garage.board.yaw, 'garage-board'),
+    // Hooli room: Nucleus plinth
+    rectAt(p.hooli.nucleus.x, p.hooli.nucleus.z, p.hooli.nucleus.plinth, p.hooli.nucleus.plinth, 'nucleus-plinth'),
     ...p.spectatorBeanbags.map((b, i) => rectAt(b.x, b.z, p.beanbag.r * 2, p.beanbag.r * 2, `spectator-beanbag-${i}`)),
     ...p.plants.map((pl, i) => rectAt(pl.x, pl.z, PLANT_FOOTPRINT[pl.size], PLANT_FOOTPRINT[pl.size], `plant-${i}`)),
     ...GLASS_WALLS,
@@ -570,6 +634,16 @@ function buildPois(): Poi[] {
     ...p.spectatorBeanbags.map((b, i) =>
       sitPoi(`spectator-${i + 1}`, b, 0.3, yawTowards(b, p.pingPong), { x: b.x, z: b.z - 0.95 }, 'relax', [8, 14]),
     ),
+    // Pied Piper garage: couch, two dev seats (laptop work) and the little whiteboard
+    ...[-0.5, 0.5].map((dx, i) =>
+      sitPoi(`garage-sofa-${i + 1}`, { x: p.garage.sofa.x + dx, z: p.garage.sofa.z + 0.05 }, 0.42, 0, { x: p.garage.sofa.x + dx, z: p.garage.sofa.z + p.garage.sofa.d / 2 + 0.43 }, 'relax', [9, 16]),
+    ),
+    ...p.garage.chairs.map((c, i) => sitPoi(`garage-dev-${i + 1}`, c, DESK.chairSeatHeight, c.yaw, null, 'work', [12, 22])),
+    standPoi('garage-board', p.garage.boardStand, yawTowards(p.garage.boardStand, p.garage.board), 'look', [6, 10]),
+    // Hooli room: admire Nucleus from the south and north sides, two lounge chairs facing it
+    standPoi('nucleus-1', p.hooli.standSouth, PI, 'look', [6, 10]),
+    standPoi('nucleus-2', p.hooli.standNorth, 0, 'look', [6, 10]),
+    ...p.hooli.chairs.map((c, i) => sitPoi(`hooli-seat-${i + 1}`, c, 0.42, c.yaw, null, 'relax', [9, 16])),
     // Loiter spots (fallback when everything else is taken)
     standPoi('loiter-1', { x: 5.8, z: -4.0 }, -PI / 4, 'idle', [4, 7]),
     standPoi('loiter-2', { x: -3.2, z: 0.8 }, PI / 4, 'idle', [4, 7]),

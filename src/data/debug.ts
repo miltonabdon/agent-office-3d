@@ -1,5 +1,5 @@
 /**
- * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood`
+ * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood|garage|nucleus`
  * / `&debug=cast[&archetypes=0|1][&state=available|working|waiting|done|error|unknown]` (the 9 roles standing in a row
  * facing the camera, no simulator and no wandering; `archetypes` overrides the setting for that scene only, without
  * persisting it; `state` forces all 9 agents into that state, default `available`, and the pinned agents show the
@@ -23,6 +23,9 @@ export const PROP_FOCUS = {
   sign: { x: -5.4, y: 2.4, z: -9, zoom: 3.0 },
   seefood: { x: 9.25, y: 1.2, z: -5.85, zoom: 5 },
   banner: { x: -12.9, y: 2.4, z: -6.2, zoom: 3.0 },
+  /** T4: Pied Piper garage (couch, dev tables, pizza boxes, board) and the Hooli room's "Nucleus" glass cube. */
+  garage: { x: 0.4, y: 0.8, z: 1.9, zoom: 2.6 },
+  nucleus: { x: 8.5, y: 1.0, z: -2.2, zoom: 3.4 },
 } as const;
 export type PropFocus = keyof typeof PROP_FOCUS;
 

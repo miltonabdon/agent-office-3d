@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DESK_COUNT } from '../../../shared/protocol.ts';
-import { DESK_ORDER, DESKS, DOOR, EXIT_SPOTS, OBSTACLES, POIS, AGENT_RADIUS, type Vec2 } from '../layout.ts';
+import { DESK_ORDER, DESKS, DOOR, EXIT_SPOTS, OBSTACLES, PLACES, POIS, POI_BY_ID, AGENT_RADIUS, type Vec2 } from '../layout.ts';
 import { NavGrid } from './grid.ts';
 import { astarCells, findPath } from './astar.ts';
 
@@ -144,5 +144,43 @@ describe('A* navigation', () => {
 
   it('returns null for unreachable goals outside the floor', () => {
     expect(astarCells(grid, 0, 0, grid.cols + 5, 0)).toBeNull();
+  });
+});
+
+describe('themed zones (T4: Pied Piper garage, Hooli room)', () => {
+  const themed = (tag: string) => /^(garage-|hooli-glass|nucleus)/.test(tag);
+  const ids = ['garage-sofa-1', 'garage-sofa-2', 'garage-dev-1', 'garage-dev-2', 'garage-board', 'nucleus-1', 'nucleus-2', 'hooli-seat-1', 'hooli-seat-2'];
+
+  it('defines the POIs and every one is reachable from the door along a walkable path', () => {
+    for (const id of ids) {
+      const poi = POI_BY_ID[id];
+      expect(poi, id).toBeDefined();
+      const res = findPath(grid, DOOR.spawn, poi.approach);
+      expect(res, `no path to ${id}`).not.toBeNull();
+      assertPolylineWalkable(DOOR.spawn, res!.points, id);
+      expect(grid.isWalkable(poi.approach.x, poi.approach.z), `${id} approach`).toBe(true);
+    }
+  });
+
+  it('blocks the new furniture and keeps it clear of every other obstacle', () => {
+    const mine = OBSTACLES.filter((o) => themed(o.tag));
+    const tags = mine.map((o) => o.tag);
+    for (const t of ['garage-sofa', 'garage-pallet', 'garage-table-0', 'garage-table-1', 'garage-board', 'nucleus-plinth', 'hooli-glass-west']) expect(tags, t).toContain(t);
+    for (const o of mine) {
+      for (const other of OBSTACLES) {
+        if (other === o || themed(other.tag)) continue;
+        const overlap = o.minX < other.maxX && o.maxX > other.minX && o.minZ < other.maxZ && o.maxZ > other.minZ;
+        expect(overlap, `${o.tag} overlaps ${other.tag}`).toBe(false);
+      }
+    }
+    expect(grid.isWalkable(PLACES.hooli.nucleus.x, PLACES.hooli.nucleus.z)).toBe(false);
+  });
+
+  it('keeps the zone floors apart and the Hooli doorway walkable', () => {
+    const g = PLACES.garage.floor;
+    const h = PLACES.hooli.floor;
+    expect(g.maxX < h.minX || h.maxX < g.minX).toBe(true);
+    const dw = PLACES.hooli.doorway;
+    expect(grid.isWalkable((dw.from + dw.to) / 2, h.maxZ)).toBe(true);
   });
 });
