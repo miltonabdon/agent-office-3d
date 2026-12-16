@@ -6,11 +6,14 @@
 import { useEffect, useRef } from 'react';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { useOfficeStore } from '../state/store.ts';
+import { skinOf } from './skins.ts';
 import { DATACENTER, PLACES } from './layout.ts';
 import type { QualityConfig } from './runtime.ts';
 
 export function Lights({ config }: { config: QualityConfig }) {
   const sun = useRef<THREE.DirectionalLight>(null);
+  const { light } = skinOf(useOfficeStore((s) => s.settings.skin));
 
   useEffect(() => {
     const l = sun.current;
@@ -39,10 +42,10 @@ export function Lights({ config }: { config: QualityConfig }) {
 
   return (
     <>
-      <ambientLight intensity={0.32} color="#fff4e6" />
-      <hemisphereLight args={['#eef3ff', '#7a6450', 1.05]} />
-      <directionalLight ref={sun} position={[-15, 13, 6]} intensity={3.3} color="#ffe2c2" castShadow={config.shadows} />
-      <directionalLight position={[14, 10, 16]} intensity={0.55} color="#d6e4ff" />
+      <ambientLight intensity={light.ambient.intensity} color={light.ambient.color} />
+      <hemisphereLight args={[light.hemisphere.sky, light.hemisphere.ground, light.hemisphere.intensity]} />
+      <directionalLight ref={sun} position={[-15, 13, 6]} intensity={light.sun.intensity} color={light.sun.color} castShadow={config.shadows} />
+      <directionalLight position={[14, 10, 16]} intensity={light.fill.intensity} color={light.fill.color} />
       {config.pointLights && (
         <>
           <pointLight position={[lamp.x, 1.5, lamp.z]} intensity={2.6} distance={5.5} decay={2} color="#ffc98a" />
@@ -52,7 +55,7 @@ export function Lights({ config }: { config: QualityConfig }) {
           <pointLight position={[PLACES.garage.glowCenter.x, 2.0, PLACES.garage.glowCenter.z]} intensity={2.0} distance={4.8} decay={2} color="#ffb870" />
         </>
       )}
-      <Environment resolution={64} frames={1} environmentIntensity={0.55}>
+      <Environment resolution={64} frames={1} environmentIntensity={light.environment}>
         <color attach="background" args={['#2a2723']} />
         <Lightformer form="rect" intensity={2.2} color="#fff1dc" position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[20, 14, 1]} />
         <Lightformer form="rect" intensity={1.4} color="#ffd9b0" position={[-10, 3, 0]} rotation-y={Math.PI / 2} scale={[14, 4, 1]} />

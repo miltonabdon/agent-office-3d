@@ -4,9 +4,11 @@
  * facing the camera, no simulator and no wandering; `archetypes` overrides the setting for that scene only, without
  * persisting it; `state` forces all 9 agents into that state, default `available`, and the pinned agents show the
  * matching pose: type/tap/slump/puzzled/celebrate).
+ * `&skin=default|pied-piper|hooli|raviga` previews an office skin in any demo view without persisting it (see `parseSkinOverride`).
  * Inert unless the param is present AND the office is in demo mode (never in live mode).
  */
 import type { AgentSnapshot, AgentState } from '../../shared/protocol.ts';
+import { isSkinId, type SkinId } from '../office/skins.ts';
 import { ROLE_IDS, type RoleId } from '../state/roles.ts';
 
 export type DebugScene = 'vr' | 'meditate' | 'eat' | 'roles' | 'props' | 'anton' | 'cast';
@@ -84,6 +86,13 @@ export function parseArchetypesOverride(hash: string, mode: 'demo' | 'live'): bo
   if (parseDebugScene(hash, mode) !== 'cast') return null;
   const value = new URLSearchParams(hash.split('?')[1] ?? '').get('archetypes');
   return value === '1' ? true : value === '0' ? false : null;
+}
+
+/** `skin=` preview override (demo mode only, never persisted); null when absent/unknown or in live mode. */
+export function parseSkinOverride(hash: string, mode: 'demo' | 'live'): SkinId | null {
+  if (mode !== 'demo') return null;
+  const value = new URLSearchParams(hash.split('?')[1] ?? '').get('skin');
+  return isSkinId(value) ? value : null;
 }
 
 const CAST_STATES: readonly AgentState[] = ['available', 'working', 'waiting', 'done', 'error', 'unknown'];

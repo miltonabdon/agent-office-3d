@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Office skins (T7)**: Settings selector *Office skin* (EN/pt-BR): Default, Pied Piper (garage, warm wood), Hooli
+  (cool glass, corporate blues) and Raviga (original deep teal/violet). One pure table in `src/office/skins.ts`
+  (palette + light parameters + a few prop colours: partitions, rugs, LED accents, trim) consumed by `room.ts`,
+  `textures.ts` (per-skin cached textures), `Floor.tsx` and `Lights.tsx`. The default skin is pixel-identical to before,
+  the choice persists in settings (unknown stored values sanitise to `default`) and the light/dark UI theme is untouched.
+  Debug: `#/office?demo=1&skin=hooli` previews a skin without persisting it (inert in live mode).
 - **Documentary mode (opt-in)**: Settings toggle (off by default) that, while following or selecting an agent, shows
   cinematic letterbox bars and a short nature-documentary-style caption (EN/pt-BR, original wording, derived from the
   agent's role and state). Pure, deterministic caption picker in `src/state/documentary.ts`; DOM overlay with an

@@ -6,6 +6,7 @@
  */
 import { create } from 'zustand';
 import type { ActivityEntry, AgentSnapshot, OfficeSnapshot, ProviderId } from '../../shared/protocol.ts';
+import { sanitizeSkinId, type SkinId } from '../office/skins.ts';
 import { MAX_PROJECT_PROFILES, deriveRole, effectiveProfile, projectKeyOf, resolveRole, sanitizeProfile, sanitizeProfiles, type AgentProfile, type DerivedRole, type RoleId } from './roles.ts';
 
 export type DataMode = 'live' | 'demo';
@@ -50,6 +51,8 @@ export interface Settings {
   documentary: boolean;
   /** Opt-in title-card opening when the office loads (off by default). */
   titleCard: boolean;
+  /** Office skin (palette + lighting + a few props); unknown values sanitise to `default`. */
+  skin: SkinId;
 }
 
 export interface Filters {
@@ -159,6 +162,7 @@ export const DEFAULT_SETTINGS: Settings = {
   archetypes: true,
   documentary: false,
   titleCard: false,
+  skin: 'default',
 };
 
 function loadSettings(): Settings {
@@ -197,6 +201,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     archetypes: bool(r.archetypes, base.archetypes),
     documentary: bool(r.documentary, base.documentary),
     titleCard: bool(r.titleCard, base.titleCard),
+    skin: r.skin === undefined ? base.skin : sanitizeSkinId(r.skin),
   };
 }
 

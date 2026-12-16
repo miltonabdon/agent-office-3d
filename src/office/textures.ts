@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { BRAND, PALETTE } from './materials.ts';
+import { SKINS, type Skin } from './skins.ts';
 import { mulberry32 } from './util/random.ts';
 
 export const SANS = '"Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif';
@@ -70,6 +71,11 @@ export function canvasTexture(key: string, w: number, h: number, draw: Draw, opt
   return tex;
 }
 
+/** Cache key per skin; the default skin keeps the original key. */
+function skinKey(base: string, skin: Skin): string {
+  return skin.id === 'default' ? base : `${base}:${skin.id}`;
+}
+
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -91,9 +97,9 @@ function shade(hex: string, amount: number): string {
 /* --------------------------------- Floors --------------------------------- */
 
 /** Warm wood planks. One tile = 1.92 m × 1.92 m (8 rows of 0.24 m planks). */
-export function woodFloorTexture(): THREE.CanvasTexture {
+export function woodFloorTexture(skin: Skin = SKINS.default): THREE.CanvasTexture {
   return canvasTexture(
-    'floor-wood',
+    skinKey('floor-wood', skin),
     1024,
     1024,
     (ctx, w, h) => {
@@ -104,7 +110,7 @@ export function woodFloorTexture(): THREE.CanvasTexture {
         let x = -rng() * 400;
         while (x < w) {
           const len = 380 + rng() * 420;
-          const tone = shade(PALETTE.floorWood, (rng() - 0.5) * 0.09);
+          const tone = shade(skin.palette.floor, (rng() - 0.5) * 0.09);
           ctx.fillStyle = tone;
           ctx.fillRect(x, r * rh, len, rh);
           // grain
@@ -208,13 +214,13 @@ export function serverFloorTexture(): THREE.CanvasTexture {
 }
 
 /** Meeting room carpet (soft sage noise). */
-export function carpetTexture(): THREE.CanvasTexture {
+export function carpetTexture(skin: Skin = SKINS.default): THREE.CanvasTexture {
   return canvasTexture(
-    'floor-carpet',
+    skinKey('floor-carpet', skin),
     256,
     256,
     (ctx, w, h) => {
-      ctx.fillStyle = '#6d8571';
+      ctx.fillStyle = skin.palette.carpet;
       ctx.fillRect(0, 0, w, h);
       const rng = mulberry32(3);
       for (let i = 0; i < 2600; i++) {
@@ -227,11 +233,11 @@ export function carpetTexture(): THREE.CanvasTexture {
 }
 
 /** Workspace rug under a desk cluster: muted teal low pile, cream pinstripe border. */
-export function workspaceRugTexture(): THREE.CanvasTexture {
-  return canvasTexture('rug-workspace', 768, 512, (ctx, w, h) => {
-    ctx.fillStyle = PALETTE.tealDark;
+export function workspaceRugTexture(skin: Skin = SKINS.default): THREE.CanvasTexture {
+  return canvasTexture(skinKey('rug-workspace', skin), 768, 512, (ctx, w, h) => {
+    ctx.fillStyle = skin.palette.rugBorder;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = PALETTE.teal;
+    ctx.fillStyle = skin.palette.rug;
     ctx.fillRect(26, 26, w - 52, h - 52);
     ctx.strokeStyle = PALETTE.cream;
     ctx.globalAlpha = 0.55;

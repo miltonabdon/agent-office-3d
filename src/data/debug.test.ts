@@ -13,6 +13,7 @@ import {
   parseDebugCamera,
   parseDebugScene,
   parsePropFocus,
+  parseSkinOverride,
   PROP_FOCUS,
 } from './debug.ts';
 
@@ -169,5 +170,24 @@ describe('themed zone presets (T4)', () => {
       expect(parseDebugCamera(hash, 'live')).toBeNull();
     }
     expect(debugAgents('props', 0)).toEqual([]);
+  });
+});
+
+describe('skin preview override', () => {
+  it('accepts every known skin in demo mode, in any scene or none', () => {
+    for (const id of ['default', 'pied-piper', 'hooli', 'raviga']) {
+      expect(parseSkinOverride(`#/office?demo=1&skin=${id}`, 'demo')).toBe(id);
+      expect(parseSkinOverride(`#/office?demo=1&debug=props&skin=${id}`, 'demo')).toBe(id);
+    }
+  });
+  it('rejects unknown, empty and missing values', () => {
+    expect(parseSkinOverride('#/office?demo=1&skin=nope', 'demo')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1&skin=', 'demo')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1', 'demo')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1&skin=HOOLI', 'demo')).toBeNull();
+  });
+  it('is inert in live mode', () => {
+    expect(parseSkinOverride('#/office?skin=hooli', 'live')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1&skin=hooli', 'live')).toBeNull();
   });
 });

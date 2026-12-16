@@ -61,6 +61,10 @@ personagem num escritório isométrico, para você entender tudo num relance.
 - **Modo documentário e cartão de título opcionais** — barras de cinema com legendas curtas em estilo de narrador
   ao seguir um agente, e um cartão de título "uma paródia" pulável ao carregar; ambos desativados por padrão e
   desligados com `prefers-reduced-motion`.
+- **Visuais de escritório** — Configurações > *Visual do escritório*: Padrão, Pied Piper (garagem, madeira quente),
+  Hooli (vidro frio e azuis corporativos) ou Raviga (azul-petróleo/violeta) trocam piso, paredes, LEDs de destaque,
+  divisórias, tapetes e iluminação de uma vez. Cores originais de paródia, salvas nas configurações; para ver sem salvar
+  use `#/office?demo=1&skin=hooli`.
 - **Um personagem por agente e subagente** — cada sessão ganha uma mesa e uma cor; subagentes
   entram ligados ao agente principal, com o título da tarefa, e saem quando terminam.
 - **Estados honestos** — disponível, trabalhando, aguardando, finalizado, erro, desconectado,

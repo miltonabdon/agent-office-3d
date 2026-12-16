@@ -77,6 +77,11 @@ export const appMessages: Messages = {
     'app.settings.archetypes': 'Series cast archetypes',
     'app.settings.archetypes.hint': 'Each role gets its own outfit, hair, beard and glasses.',
     // --- /archetypes (T1.5) ---
+    'app.settings.skin': 'Office skin',
+    'app.settings.skin.default': 'Default',
+    'app.settings.skin.pied-piper': 'Pied Piper',
+    'app.settings.skin.hooli': 'Hooli',
+    'app.settings.skin.raviga': 'Raviga',
     'app.settings.notify': 'Notify when an agent waits',
     'app.settings.notify.denied': 'Notifications are blocked in your browser. Allow them for this site to use this.',
     'app.settings.notify.unsupported': 'This browser does not support notifications.',
@@ -395,6 +400,11 @@ export const appMessages: Messages = {
     'app.settings.archetypes': 'Arquétipos de série',
     'app.settings.archetypes.hint': 'Cada papel ganha figurino, cabelo, barba e óculos próprios.',
     // --- /archetypes (T1.5) ---
+    'app.settings.skin': 'Visual do escritório',
+    'app.settings.skin.default': 'Padrão',
+    'app.settings.skin.pied-piper': 'Pied Piper',
+    'app.settings.skin.hooli': 'Hooli',
+    'app.settings.skin.raviga': 'Raviga',
     'app.settings.notify': 'Notificar quando um agente esperar',
     'app.settings.notify.denied': 'As notificações estão bloqueadas no navegador. Permita-as para este site para usar.',
     'app.settings.notify.unsupported': 'Este navegador não suporta notificações.',
