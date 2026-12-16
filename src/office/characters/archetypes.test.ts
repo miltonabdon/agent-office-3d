@@ -24,6 +24,16 @@ describe('archetypes', () => {
     expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
   });
 
+  it('hair pools start with the signature hair and give agents of one role different hair', () => {
+    for (const id of ROLE_IDS) {
+      const a = ARCHETYPES[id];
+      expect(a.hairPool[0]).toBe(a.hair);
+    }
+    const styles = new Set(Array.from({ length: 40 }, (_, i) => applyArchetype(lookFor(`agent-${i}`), 'dev').hair));
+    expect(styles.size).toBeGreaterThanOrEqual(4);
+    expect(applyArchetype(lookFor('agent-3'), 'dev')).toEqual(applyArchetype(lookFor('agent-3'), 'dev'));
+  });
+
   it('every role is visually distinguishable (unique hair/beard/outfit/glasses combination)', () => {
     const sigs = ROLE_IDS.map((id) => {
       const a = ARCHETYPES[id];

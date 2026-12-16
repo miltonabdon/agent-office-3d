@@ -19,7 +19,7 @@ describe('portraitSpec', () => {
   it('with archetypes overlays the role archetype and drops replaced gear', () => {
     const dev = portraitSpec('agent-1', 'dev', true);
     expect(dev.look.outfit).toBe(ARCHETYPES.dev.outfit);
-    expect(dev.look.hair).toBe(ARCHETYPES.dev.hair);
+    expect(ARCHETYPES.dev.hairPool).toContain(dev.look.hair);
     expect(dev.archetype).toBe(ARCHETYPES.dev.label);
     expect(dev.gear.has('hood')).toBe(false);
     expect(dev.gear.has('headset')).toBe(true);
@@ -43,7 +43,7 @@ describe('portraitSpec', () => {
 
   it('role hats replace the random hair, but long hair stays', () => {
     // the night-owl archetype drops the hardhat, so its mop hair stays visible
-    expect(portraitSpec('k', 'devops', true).hairLook.hair).toBe('mop');
+    expect(ARCHETYPES.devops.hairPool).toContain(portraitSpec('k', 'devops', true).hairLook.hair);
     // security (cap) without archetypes: any non-long hair collapses to 'short'
     const s = portraitSpec('k', 'security', false);
     expect(['short', 'long', 'longStraight']).toContain(s.hairLook.hair);
