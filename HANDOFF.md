@@ -8,7 +8,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados; enviada ao fork, HEAD `9ba3a1d`). Lint, typecheck e testes passam (539 passed, 2 skipped). Serviço local na 4317 roda este build.
+Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados). `feat/pied-piper-hooli` foi avançada por fast-forward até o mesmo ponto e enviada a `origin` (= fork miltonabdon). Lint, typecheck e testes passam (539 passed, 2 skipped). Serviço local na 4317 roda este build.
 
 ### Done
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
@@ -46,16 +46,15 @@ Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados; enviada ao 
 
 1. Dependabot no GitHub: aceitar `@types/node` 26 (ou fixar `^22`) e as 5 Actions (`@dependabot rebase` antes; `upload-pages-artifact` + `deploy-pages` juntas, com CI verde); **não** aceitar TypeScript 7 (typescript-eslint ainda não suporta) — ~15 min
 2. Passos manuais do release checklist (ver Blocked) — ~1 h
-3. Decidir o PR para o upstream (ver decisões) — ~10 min
+3. ~~Decidir o PR para o upstream~~ — decidido: **sem PR**, tudo fica só em `miltonabdon`
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
-5. **Mesclar `feat/archetypes-t1` e `feat/archetypes-t2`** em `feat/pied-piper-hooli` (ou abrir PR no fork) — ~10 min
+5. ~~Mesclar `feat/archetypes-t1` e `feat/archetypes-t2` em `feat/pied-piper-hooli`~~ — feito (fast-forward, lint/typecheck/539 testes OK)
 6. **Roadmap visual**: T1–T7 concluídas (ver `docs/visual-roadmap.md`). Falta validar visualmente T5/T6 e decidir novos itens (nomes de personagens, aguardando decisão do usuário). Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia). T4 e T5 seguem abertas
 7. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes
 
-- **PR para o upstream**: se abrir, separar uma branch só com roles + VR + datacenter (`feat/roles-vr-datacenter`) e manter os easter eggs de Silicon Valley apenas no fork.
-- **Remote `origin`**: ainda aponta para vitormenoli; o fork é o remote `fork`. Trocar `origin` (push direto) vs. manter (facilita pull do upstream).
+- **Upstream/remote** (decidido): nada vai para vitormenoli. `origin` agora aponta para `https://github.com/miltonabdon/agent-office-3d.git`; o remote `fork` foi removido e o upstream não está configurado. Sem PR para o upstream, a branch `feat/roles-vr-datacenter` separada deixa de ser necessária.
 - **Dependabot**: análise feita (ver passo 1). TypeScript 7: `npm ci` falha por peer dep do typescript-eslint e o lint quebra. `@types/node` 26 passa, mas cobre APIs do Node 26 enquanto `engines` é `>=20.19`.
 
 ## 5. Armadilhas conhecidas
@@ -75,7 +74,7 @@ Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados; enviada ao 
 
 ```bash
 cd ~/IA-Arch/agent-office-3d
-git checkout feat/archetypes-t1   # ou feat/pied-piper-hooli após a mescla
+git checkout feat/pied-piper-hooli
 npm run lint && npm run typecheck && npx vitest run --no-file-parallelism
 npm run build && npm start -- --no-open   # http://127.0.0.1:4317/#/office
 npm run dev                               # desenvolvimento (Vite 5173 + serviço)
@@ -85,5 +84,5 @@ Leitura recomendada: `src/data/debug.ts` (cenas e presets de props), `src/office
 
 ## Referências
 
-- Fork: https://github.com/miltonabdon/agent-office-3d (branches `feat/roles-vr-datacenter`, `feat/pied-piper-hooli`, `feat/archetypes-t1`)
-- Upstream: https://github.com/vitormenoli/agent-office-3d
+- Fork (`origin`): https://github.com/miltonabdon/agent-office-3d (branches `feat/roles-vr-datacenter`, `feat/pied-piper-hooli`, `feat/archetypes-t1`; `feat/archetypes-t2` e `t4`–`t7` só locais)
+- Upstream (só referência, não configurado como remote): https://github.com/vitormenoli/agent-office-3d
