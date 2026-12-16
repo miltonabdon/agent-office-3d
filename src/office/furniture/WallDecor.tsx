@@ -9,6 +9,7 @@ import { LEFT_WALL, PLACES } from '../layout.ts';
 import { PALETTE } from '../materials.ts';
 import { clockFaceTexture, hooliTexture, logoTexture, middleOutBoardTexture, piedPiperTexture, posterTexture, setMiddleOutBoardScore, tvTexture } from '../textures.ts';
 import { useOfficeStore } from '../../state/store.ts';
+import { scoreBurstSignal, shouldBurst } from '../../state/effects.ts';
 import { WeissmanMeter, displayScore } from '../../state/weissman.ts';
 import { POSTERS } from './zones.ts';
 
@@ -49,11 +50,17 @@ export function WallDecor({ glow }: { glow: number }) {
   useEffect(() => {
     const meter = new WeissmanMeter();
     let shown = -1;
+    let lastBurst: number | null = null;
     const tick = () => {
       const agents = Object.values(useOfficeStore.getState().agents);
       const total = agents.reduce((n, a) => n + (a.toolCount || 0), 0);
       const next = displayScore(meter.update(Date.now(), total, agents.length));
       if (next !== shown) {
+        const now = Date.now();
+        if (shown >= 0 && useOfficeStore.getState().settings.eventEffects && shouldBurst(shown, next, now, lastBurst)) {
+          lastBurst = now;
+          scoreBurstSignal.count++;
+        }
         shown = next;
         setMiddleOutBoardScore(next);
       }

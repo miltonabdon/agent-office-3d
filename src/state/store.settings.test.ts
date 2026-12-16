@@ -26,8 +26,8 @@ describe('sanitizeSettings: archetypes', () => {
   });
 });
 
-describe('sanitizeSettings: documentary and titleCard (opt-in)', () => {
-  for (const k of ['documentary', 'titleCard'] as const) {
+describe('sanitizeSettings: documentary, titleCard and eventEffects (opt-in)', () => {
+  for (const k of ['documentary', 'titleCard', 'eventEffects'] as const) {
     it(`${k} defaults to false`, () => {
       expect(DEFAULT_SETTINGS[k]).toBe(false);
     });

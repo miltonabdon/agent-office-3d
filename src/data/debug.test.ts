@@ -14,6 +14,7 @@ import {
   parseDebugScene,
   parsePropFocus,
   PROP_FOCUS,
+  parseForcedEffect,
 } from './debug.ts';
 
 describe('debug scenes', () => {
@@ -169,5 +170,15 @@ describe('themed zone presets (T4)', () => {
       expect(parseDebugCamera(hash, 'live')).toBeNull();
     }
     expect(debugAgents('props', 0)).toEqual([]);
+  });
+});
+
+describe('forced event effects (T6)', () => {
+  it('parses state=error and fx=score only in the demo props scene', () => {
+    expect(parseForcedEffect('#/office?demo=1&debug=props&focus=datacenter&state=error', 'demo')).toBe('error');
+    expect(parseForcedEffect('#/office?demo=1&debug=props&focus=whiteboard&fx=score', 'demo')).toBe('score');
+    expect(parseForcedEffect('#/office?demo=1&debug=props&state=working', 'demo')).toBeNull();
+    expect(parseForcedEffect('#/office?debug=props&state=error', 'live')).toBeNull();
+    expect(parseForcedEffect('#/office?demo=1&debug=cast&state=error', 'demo')).toBeNull();
   });
 });

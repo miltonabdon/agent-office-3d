@@ -1,5 +1,5 @@
 /**
- * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood|garage|nucleus`
+ * Developer-only debug scenes for demo mode: `#/office?demo=1&debug=vr` / `&debug=meditate` / `&debug=eat` / `&debug=roles` / `&debug=anton` / `&debug=props&focus=pizza|trophy|datacenter|whiteboard|sign|banner|seefood|garage|nucleus[&state=error|fx=score]`
  * / `&debug=cast[&archetypes=0|1][&state=available|working|waiting|done|error|unknown]` (the 9 roles standing in a row
  * facing the camera, no simulator and no wandering; `archetypes` overrides the setting for that scene only, without
  * persisting it; `state` forces all 9 agents into that state, default `available`, and the pinned agents show the
@@ -162,4 +162,17 @@ export function debugAgents(scene: DebugScene, now: number, castState: AgentStat
   if (scene === 'eat') return [0, 1, 2].map((i) => make(i, `Pizza Tester ${i + 1}`, 'Developer', 'available'));
   if (scene === 'cast') return ROLE_IDS.map((id, i) => make(i, CAST_LABEL[id], ROLE_TEXT[id], castState ?? 'available'));
   return ROLE_IDS.map((id, i) => make(i, `Role: ${id}`, ROLE_TEXT[id], 'available'));
+}
+
+/**
+ * Forces the T6 event effects on for visual validation, regardless of the Settings toggle: in the `props` scene,
+ * `state=error` keeps the datacenter smoke/sparks running and `fx=score` repeats Weissman board bursts.
+ * Null outside demo mode / the props scene or for any other value.
+ */
+export function parseForcedEffect(hash: string, mode: 'demo' | 'live'): 'error' | 'score' | null {
+  if (parseDebugScene(hash, mode) !== 'props') return null;
+  const params = new URLSearchParams(hash.split('?')[1] ?? '');
+  if (params.get('state') === 'error') return 'error';
+  if (params.get('fx') === 'score') return 'score';
+  return null;
 }

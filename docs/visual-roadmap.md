@@ -83,8 +83,8 @@ Critério de aceite: cada papel é distinguível a 3 m de distância na câmera 
 
 ## T6 — Efeitos de evento  [prioridade 4]
 
-- [ ] T6.1 Fumaça/faíscas no datacenter quando há `error`.
-- [ ] T6.2 Partículas no Weissman score ao subir; confete de conquista já existe (`Confetti.tsx`) — reaproveitar.
+- [x] T6.1 Fumaça/faíscas no datacenter quando há `error`.
+- [x] T6.2 Partículas no Weissman score ao subir; confete de conquista já existe (`Confetti.tsx`) — reaproveitar.
 
 ## T7 — Skins de escritório  [prioridade 5]
 

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Event effects (T6, opt-in)**: one Settings toggle "Event effects" (off by default, persisted and sanitised like the
+  others, EN + pt-BR). Dark smoke puffs and a few sparks above the data center racks while at least one agent is in
+  `error`, fading out when none is (a faint static glow only under reduced motion / animations off); and a small
+  sparkle burst on the middle-out board when the live Weissman score rises. Pure triggers `anyAgentInError` and
+  `shouldBurst(prev, next, now, lastBurstAt)` (min rise + cooldown) in `src/state/effects.ts`; instanced/sprite
+  particles in `src/office/effects/EventEffects.tsx`, no per-frame allocation. Debug presets (demo only):
+  `#/office?demo=1&debug=props&focus=datacenter&state=error` and `...&focus=whiteboard&fx=score` force the effect.
 - **Documentary mode (opt-in)**: Settings toggle (off by default) that, while following or selecting an agent, shows
   cinematic letterbox bars and a short nature-documentary-style caption (EN/pt-BR, original wording, derived from the
   agent's role and state). Pure, deterministic caption picker in `src/state/documentary.ts`; DOM overlay with an

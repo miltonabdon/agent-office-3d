@@ -1,6 +1,7 @@
 import { useOfficeStore } from '../state/store.ts';
 import { CameraRig } from './camera/CameraRig.tsx';
 import { Characters } from './characters/Characters.tsx';
+import { DatacenterSmoke, ScoreSparks } from './effects/EventEffects.tsx';
 import { PostFX } from './effects/PostFX.tsx';
 import { Door, PingPongBall, ServerLeds, Steam } from './furniture/Animated.tsx';
 import { Floor } from './furniture/Floor.tsx';
@@ -32,6 +33,8 @@ export function Scene() {
       <Screens glow={config.glow} />
       <SeefoodScreen glow={config.glow} />
       <ServerLeds glow={config.glow} />
+      <DatacenterSmoke />
+      <ScoreSparks />
       <VrCorner glow={config.glow} />
       <MeditateCorner glow={config.glow} />
       <ThemedZones glow={config.glow} />

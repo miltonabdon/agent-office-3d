@@ -50,6 +50,8 @@ export interface Settings {
   documentary: boolean;
   /** Opt-in title-card opening when the office loads (off by default). */
   titleCard: boolean;
+  /** Opt-in event effects: datacenter smoke/sparks while an agent errors, sparks on a rising Weissman score (off by default). */
+  eventEffects: boolean;
 }
 
 export interface Filters {
@@ -159,6 +161,7 @@ export const DEFAULT_SETTINGS: Settings = {
   archetypes: true,
   documentary: false,
   titleCard: false,
+  eventEffects: false,
 };
 
 function loadSettings(): Settings {
@@ -197,6 +200,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     archetypes: bool(r.archetypes, base.archetypes),
     documentary: bool(r.documentary, base.documentary),
     titleCard: bool(r.titleCard, base.titleCard),
+    eventEffects: bool(r.eventEffects, base.eventEffects),
   };
 }
 

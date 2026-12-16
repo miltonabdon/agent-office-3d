@@ -163,6 +163,16 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
 
         <div className={row}>
           <div className="min-w-0">
+            <label htmlFor="set-fx" className={label}>
+              {t('app.settings.eventEffects')}
+            </label>
+            <p className="mt-0.5 text-xs text-ink-400">{t('app.settings.eventEffects.hint')}</p>
+          </div>
+          <Switch id="set-fx" label={t('app.settings.eventEffects')} checked={settings.eventEffects} onChange={(eventEffects) => update({ eventEffects })} />
+        </div>
+
+        <div className={row}>
+          <div className="min-w-0">
             <label htmlFor="set-archetypes" className={label}>
               {t('app.settings.archetypes')}
             </label>

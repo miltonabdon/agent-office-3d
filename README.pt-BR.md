@@ -61,6 +61,8 @@ personagem num escritório isométrico, para você entender tudo num relance.
 - **Modo documentário e cartão de título opcionais** — barras de cinema com legendas curtas em estilo de narrador
   ao seguir um agente, e um cartão de título "uma paródia" pulável ao carregar; ambos desativados por padrão e
   desligados com `prefers-reduced-motion`.
+- **Efeitos de eventos opcionais** — fumaça e faíscas no data center enquanto um agente está em `error`, e faíscas no
+  quadro do Weissman quando a pontuação sobe; desativado por padrão e reduzido a um brilho discreto com `prefers-reduced-motion`.
 - **Um personagem por agente e subagente** — cada sessão ganha uma mesa e uma cor; subagentes
   entram ligados ao agente principal, com o título da tarefa, e saem quando terminam.
 - **Estados honestos** — disponível, trabalhando, aguardando, finalizado, erro, desconectado,
