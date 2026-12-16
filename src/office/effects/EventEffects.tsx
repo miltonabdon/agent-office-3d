@@ -31,10 +31,10 @@ export function DatacenterSmoke() {
   const puffs = useRef<(THREE.Sprite | null)[]>([]);
   const mats = useMemo(() => {
     const map = softDotTexture();
-    return Array.from({ length: PUFFS + 1 }, (_, i) => new THREE.SpriteMaterial({ map, color: i === PUFFS ? '#ff5a3c' : '#4a4a4a', transparent: true, opacity: 0, depthWrite: false }));
+    return Array.from({ length: PUFFS + 1 }, (_, i) => new THREE.SpriteMaterial({ map, color: i === PUFFS ? '#ff5a3c' : '#8a8a92', transparent: true, opacity: 0, depthWrite: false }));
   }, []);
   const sparks = useMemo(() => {
-    const m = new THREE.InstancedMesh(new THREE.BoxGeometry(0.025, 0.025, 0.025), new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false }), SPARKS);
+    const m = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false }), SPARKS);
     m.frustumCulled = false;
     m.visible = false;
     return m;
@@ -67,7 +67,7 @@ export function DatacenterSmoke() {
         sp.visible = lv > 0;
         sp.position.set(AISLE_X, TOP_Y - 0.1, DATACENTER.aisleZ);
         sp.scale.setScalar(1.4);
-        mats[i].opacity = lv * (on ? 0.12 : 0.1);
+        mats[i].opacity = lv * (on ? 0.35 : 0.3);
         continue;
       }
       sp.visible = anim;
@@ -75,8 +75,8 @@ export function DatacenterSmoke() {
       const life = 3.2;
       const p = ((s.t + (i * life) / PUFFS) % life) / life;
       sp.position.set(AISLE_X + Math.sin(i * 2.3) * 0.7 + Math.sin(p * 5 + i) * 0.08, TOP_Y + p * 0.9, DATACENTER.aisleZ + Math.cos(i * 1.7) * 0.5);
-      sp.scale.setScalar(0.25 + p * 0.55);
-      mats[i].opacity = Math.sin(p * Math.PI) * 0.4 * lv;
+      sp.scale.setScalar(0.4 + p * 0.8);
+      mats[i].opacity = Math.min(1, Math.sin(p * Math.PI) * 1.1) * 0.85 * lv;
     }
     if (!anim) return;
     for (let i = 0; i < SPARKS; i++) {
