@@ -12,6 +12,8 @@ import { useAchievementStore } from '../state/achievementStore.ts';
 import { useOfficeStore, type DataMode } from '../state/store.ts';
 import { CameraControls } from './CameraControls.tsx';
 import { DetailPanel } from './DetailPanel.tsx';
+import { DocumentaryOverlay } from './DocumentaryOverlay.tsx';
+import { TitleCard } from './TitleCard.tsx';
 import { useFullscreen, useMediaQuery, useStaleLive } from './hooks.ts';
 import { IconArrowUpRight } from './icons.tsx';
 import { OfflineOverlay } from './OfflineOverlay.tsx';
@@ -134,6 +136,7 @@ export default function OfficeApp({ mode }: { mode: DataMode }) {
 
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-ink-950 text-ink-100">
+      <TitleCard mode={mode} />
       {mode === 'demo' && <DemoBanner />}
       <TopBar
         mode={mode}
@@ -149,6 +152,7 @@ export default function OfficeApp({ mode }: { mode: DataMode }) {
 
         <main className="relative min-w-0 flex-1 overflow-hidden" aria-label={t('app.office.label')}>
           <OfficeCanvas variant="app" className="absolute inset-0 h-full w-full" />
+          <DocumentaryOverlay />
 
           {mode === 'demo' && (
             <span

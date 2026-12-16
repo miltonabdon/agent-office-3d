@@ -25,3 +25,19 @@ describe('sanitizeSettings: archetypes', () => {
     expect(out.quality).toBe('low');
   });
 });
+
+describe('sanitizeSettings: documentary and titleCard (opt-in)', () => {
+  for (const k of ['documentary', 'titleCard'] as const) {
+    it(`${k} defaults to false`, () => {
+      expect(DEFAULT_SETTINGS[k]).toBe(false);
+    });
+    it(`${k} keeps a valid persisted value`, () => {
+      expect(sanitizeSettings({ [k]: true }, DEFAULT_SETTINGS)[k]).toBe(true);
+      expect(sanitizeSettings({ [k]: false }, DEFAULT_SETTINGS)[k]).toBe(false);
+    });
+    it(`${k} falls back to false on corrupted values and missing field`, () => {
+      for (const bad of ['true', 1, 0, null, {}, []]) expect(sanitizeSettings({ [k]: bad }, DEFAULT_SETTINGS)[k]).toBe(false);
+      expect(sanitizeSettings({ quality: 'low' }, DEFAULT_SETTINGS)[k]).toBe(false);
+    });
+  }
+});

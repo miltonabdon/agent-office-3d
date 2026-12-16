@@ -69,6 +69,11 @@ export const appMessages: Messages = {
     'app.settings.sonOfAnton': 'Son of Anton error gag',
     'app.settings.quotes': 'Role quote bubbles',
     // --- archetypes (T1.5) ---
+    'app.settings.documentary': 'Documentary mode',
+    'app.settings.documentary.hint': 'Letterbox bars and narrator captions while following an agent.',
+    'app.settings.titleCard': 'Title-card opening',
+    'app.settings.titleCard.hint': 'A short, skippable title card when the office loads.',
+    'app.documentary.region': 'Documentary caption',
     'app.settings.archetypes': 'Series cast archetypes',
     'app.settings.archetypes.hint': 'Each role gets its own outfit, hair, beard and glasses.',
     // --- /archetypes (T1.5) ---
@@ -382,6 +387,11 @@ export const appMessages: Messages = {
     'app.settings.sonOfAnton': 'Piada do Son of Anton nos erros',
     'app.settings.quotes': 'Balões de falas por cargo',
     // --- archetypes (T1.5) ---
+    'app.settings.documentary': 'Modo documentário',
+    'app.settings.documentary.hint': 'Barras de cinema e legendas de narrador ao seguir um agente.',
+    'app.settings.titleCard': 'Abertura com cartão de título',
+    'app.settings.titleCard.hint': 'Um cartão de título curto e pulável ao carregar o escritório.',
+    'app.documentary.region': 'Legenda do documentário',
     'app.settings.archetypes': 'Arquétipos de série',
     'app.settings.archetypes.hint': 'Cada papel ganha figurino, cabelo, barba e óculos próprios.',
     // --- /archetypes (T1.5) ---

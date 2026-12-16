@@ -78,8 +78,8 @@ Critério de aceite: cada papel é distinguível a 3 m de distância na câmera 
 
 ## T5 — Câmeras e cenas temáticas  [prioridade 4]
 
-- [ ] T5.1 Modo "documentário": letterbox + legendas curtas ao seguir um agente.
-- [ ] T5.2 Abertura estilo título ao carregar o escritório (opt-in, pulável, respeita reduced-motion).
+- [x] T5.1 Modo "documentário": letterbox + legendas curtas ao seguir um agente.
+- [x] T5.2 Abertura estilo título ao carregar o escritório (opt-in, pulável, respeita reduced-motion).
 
 ## T6 — Efeitos de evento  [prioridade 4]
 

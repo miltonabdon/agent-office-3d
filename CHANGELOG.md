@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Documentary mode (opt-in)**: Settings toggle (off by default) that, while following or selecting an agent, shows
+  cinematic letterbox bars and a short nature-documentary-style caption (EN/pt-BR, original wording, derived from the
+  agent's role and state). Pure, deterministic caption picker in `src/state/documentary.ts`; DOM overlay with an
+  `aria-live="polite"` caption, no focus stealing, no slide animation under `prefers-reduced-motion`.
+- **Title-card opening (opt-in)**: Settings toggle (off by default) that shows a short "Pied Piper — a parody" title
+  card when the office loads. Skippable by click or any key (including Escape), auto-dismisses after ~4 s, shown at
+  most once per page load, and skipped under `prefers-reduced-motion` and in debug scenes. Logic in `src/state/titleCard.ts`.
 - **Per-archetype poses and reactions**: with archetypes on, each role layers its own idle posture (crossed arms,
   open chest, slumped...), work gesture (aggressive typing, pointing at an idea, clipboard...), and reactions to
   `error` (facepalm, looking up, panic; peaks during the Son of Anton window), `waiting` (impatience) and `done`
