@@ -7,6 +7,7 @@ import { Floor } from './furniture/Floor.tsx';
 import { Screens } from './furniture/Screens.tsx';
 import { SeefoodScreen } from './furniture/Seefood.tsx';
 import { StaticFurniture } from './furniture/StaticFurniture.tsx';
+import { ThemedZones } from './furniture/ThemedZones.tsx';
 import { WallDecor } from './furniture/WallDecor.tsx';
 import { MeditateCorner } from './furniture/MeditateCorner.tsx';
 import { VrCorner } from './furniture/VrCorner.tsx';
@@ -33,6 +34,7 @@ export function Scene() {
       <ServerLeds glow={config.glow} />
       <VrCorner glow={config.glow} />
       <MeditateCorner glow={config.glow} />
+      <ThemedZones glow={config.glow} />
       <Steam />
       <Door />
       <PingPongBall />

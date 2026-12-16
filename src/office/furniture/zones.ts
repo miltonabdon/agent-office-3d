@@ -6,6 +6,8 @@ import { CAFE_CHAIRS, HANGING_LAMPS, LEFT_WALL, MEETING_CHAIRS, PLACES, WALL, ty
 import { PALETTE } from '../materials.ts';
 import { mulberry32 } from '../util/random.ts';
 import { buildDatacenter } from './datacenter.ts';
+import { buildGarage } from './garage.ts';
+import { buildHooliRoom } from './hooliRoom.ts';
 import { buildFrontArea } from './frontArea.ts';
 import type { Kit } from './kit.ts';
 import { buildPizzaAndTrophy } from './pizzaTrophy.ts';
@@ -416,6 +418,8 @@ export function buildZones(kit: Kit): void {
   buildDatacenter(kit);
   buildVrCorner(kit);
   buildMeditateCorner(kit);
+  buildGarage(kit);
+  buildHooliRoom(kit);
   credenza(kit);
   buildPizzaAndTrophy(kit);
   buildSeefood(kit);

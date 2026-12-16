@@ -953,3 +953,153 @@ function drawMiddleOutBoard(ctx: CanvasRenderingContext2D) {
   ctx.font = `600 16px ${MONO}`;
   ctx.fillText('parody gauge · live tool pace', 340, 392);
 }
+
+/* ------------------------------ T4: themed zones ------------------------------ */
+
+/** Pied Piper garage floor: stained concrete with a painted yellow edge line. */
+export function garageFloorTexture(): THREE.CanvasTexture {
+  return canvasTexture('floor-garage', 512, 512, (ctx, w, h) => {
+    const rng = mulberry32(4242);
+    ctx.fillStyle = '#8d918f';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) {
+      const g = 120 + Math.floor(rng() * 60);
+      ctx.fillStyle = `rgba(${g},${g + 2},${g},0.18)`;
+      ctx.fillRect(rng() * w, rng() * h, 2 + rng() * 5, 2 + rng() * 5);
+    }
+    // oil stains
+    for (const [x, y, r] of [[120, 340, 46], [380, 150, 34], [300, 400, 26]] as const) {
+      const grad = ctx.createRadialGradient(x, y, 2, x, y, r);
+      grad.addColorStop(0, 'rgba(30,32,30,0.38)');
+      grad.addColorStop(1, 'rgba(30,32,30,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // expansion joints
+    ctx.strokeStyle = 'rgba(60,64,62,0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 0);
+    ctx.lineTo(w / 2, h);
+    ctx.moveTo(0, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+    // painted safety line along the edge
+    ctx.strokeStyle = '#d9b43a';
+    ctx.lineWidth = 8;
+    ctx.setLineDash([46, 26]);
+    ctx.strokeRect(12, 12, w - 24, h - 24);
+    ctx.setLineDash([]);
+  });
+}
+
+/** Doodles on the garage whiteboard (no text, so nothing to translate): boxes, arrows and a smiley. */
+export function garageBoardTexture(): THREE.CanvasTexture {
+  return canvasTexture('garage-board', 512, 336, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#2459c7';
+    ctx.strokeRect(36, 40, 120, 70);
+    ctx.strokeRect(196, 40, 120, 70);
+    ctx.strokeRect(356, 40, 120, 70);
+    ctx.beginPath();
+    for (const [a, b] of [[156, 196], [316, 356]] as const) {
+      ctx.moveTo(a + 4, 75);
+      ctx.lineTo(b - 6, 75);
+      ctx.moveTo(b - 22, 62);
+      ctx.lineTo(b - 6, 75);
+      ctx.lineTo(b - 22, 88);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#d84b3b';
+    ctx.beginPath();
+    ctx.moveTo(60, 270);
+    ctx.bezierCurveTo(130, 160, 200, 300, 270, 200);
+    ctx.bezierCurveTo(320, 140, 380, 230, 450, 150);
+    ctx.stroke();
+    ctx.strokeStyle = '#2f9e44';
+    ctx.beginPath();
+    ctx.arc(400, 262, 34, 0, Math.PI * 2);
+    ctx.moveTo(388, 252);
+    ctx.lineTo(388, 252.1);
+    ctx.moveTo(412, 252);
+    ctx.lineTo(412, 252.1);
+    ctx.moveTo(384, 270);
+    ctx.quadraticCurveTo(400, 288, 416, 270);
+    ctx.stroke();
+  });
+}
+
+/** Polished slate tiles for the Hooli room (repeats over the zone). */
+export function hooliFloorTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    'floor-hooli',
+    512,
+    512,
+    (ctx, w, h) => {
+      const rng = mulberry32(9090);
+      const n = 2;
+      const s = w / n;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          const grad = ctx.createLinearGradient(i * s, j * s, (i + 1) * s, (j + 1) * s);
+          grad.addColorStop(0, (i + j) % 2 ? '#323a4a' : '#3a4356');
+          grad.addColorStop(1, (i + j) % 2 ? '#2a3140' : '#313a4b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(i * s, j * s, s, s);
+        }
+      // faint veining
+      ctx.strokeStyle = 'rgba(190,210,240,0.07)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 18; i++) {
+        ctx.beginPath();
+        const x = rng() * w;
+        const y = rng() * h;
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(x + 60 * rng(), y + 80 * rng(), x + 120 * rng(), y + 40 * rng(), x + 170 * rng(), y + 160 * rng());
+        ctx.stroke();
+      }
+      // grout
+      ctx.strokeStyle = '#161a22';
+      ctx.lineWidth = 4;
+      for (let i = 0; i <= n; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * s, 0);
+        ctx.lineTo(i * s, h);
+        ctx.moveTo(0, i * s);
+        ctx.lineTo(w, i * s);
+        ctx.stroke();
+      }
+    },
+    { repeat: [2, 1.5] },
+  );
+}
+
+/** Small brass-style plaque on the Nucleus plinth (a proper noun: identical in every locale). */
+export function nucleusPlaqueTexture(): THREE.CanvasTexture {
+  return canvasTexture(
+    'nucleus-plaque',
+    384,
+    96,
+    (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      roundRect(ctx, 2, 2, w - 4, h - 4, 14);
+      ctx.fillStyle = '#1d2230';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#7fd4ff';
+      ctx.stroke();
+      ctx.fillStyle = '#e9f6ff';
+      ctx.font = `700 46px ${SANS}`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      ctx.fillText('NUCLEUS', w / 2, h / 2 + 2);
+      ctx.textAlign = 'left';
+    },
+    { text: true },
+  );
+}

@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Themed scenery (T4, original parody art, no official assets)**: a *Pied Piper garage* zone (worn couch, pallet
+  coffee table and floor with pizza boxes, two dev tables back to back, a small doodle whiteboard, string lights and a
+  warm glow) and a polished *Hooli* room (slate floor, glass wall with a doorway, the existing Hooli banner, and
+  "Nucleus", a glass cube on a plinth with a slow-spinning core that respects reduced motion). New obstacles and
+  POIs (couch, dev seats, board, Nucleus viewing spots, executive chairs) are in `layout.ts`; `nav.test.ts` checks
+  reachability and that the new furniture overlaps nothing. Debug presets:
+  `#/office?demo=1&debug=props&focus=garage` and `&focus=nucleus`.
+
 - **Per-archetype poses and reactions**: with archetypes on, each role layers its own idle posture (crossed arms,
   open chest, slumped...), work gesture (aggressive typing, pointing at an idea, clipboard...), and reactions to
   `error` (facepalm, looking up, panic; peaks during the Son of Anton window), `waiting` (impatience) and `done`

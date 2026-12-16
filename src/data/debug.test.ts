@@ -76,6 +76,8 @@ describe('eat scene', () => {
     expect(debugAgents('props', 0)).toEqual([]);
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=pizza', 'demo')).toEqual(PROP_FOCUS.pizza);
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=seefood', 'demo')).toEqual(PROP_FOCUS.seefood);
+    expect(parsePropFocus('#/office?demo=1&debug=props&focus=garage', 'demo')).toEqual(PROP_FOCUS.garage);
+    expect(parsePropFocus('#/office?demo=1&debug=props&focus=nucleus', 'demo')).toEqual(PROP_FOCUS.nucleus);
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=nope', 'demo')).toBeNull();
     expect(parsePropFocus('#/office?demo=1&debug=props&focus=constructor', 'demo')).toBeNull();
     expect(parsePropFocus('#/office?demo=1&debug=vr&focus=pizza', 'demo')).toBeNull();
@@ -151,5 +153,21 @@ describe('cast scene state override', () => {
     expect(agents).toHaveLength(ROLE_IDS.length);
     expect(agents.every((a) => a.state === 'error')).toBe(true);
     expect(debugAgents('cast', 0).every((a) => a.state === 'available')).toBe(true);
+  });
+});
+
+describe('themed zone presets (T4)', () => {
+  it('frame targets inside the floor, only in demo mode, with no agents', () => {
+    for (const name of ['garage', 'nucleus'] as const) {
+      const hash = `#/office?demo=1&debug=props&focus=${name}`;
+      const f = PROP_FOCUS[name];
+      expect(f.x).toBeGreaterThan(-13);
+      expect(f.x).toBeLessThan(13);
+      expect(f.z).toBeGreaterThan(-9);
+      expect(f.z).toBeLessThan(9);
+      expect(parseDebugCamera(hash, 'demo')).toEqual(f);
+      expect(parseDebugCamera(hash, 'live')).toBeNull();
+    }
+    expect(debugAgents('props', 0)).toEqual([]);
   });
 });

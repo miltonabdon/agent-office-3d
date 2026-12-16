@@ -72,9 +72,9 @@ Critério de aceite: cada papel é distinguível a 3 m de distância na câmera 
 
 ## T4 — Cenário temático  [prioridade 3]
 
-- [ ] T4.1 Garagem do Pied Piper como zona própria (sofá, mesas de dev, caixas de pizza, quadro).
-- [ ] T4.2 Sala Hooli corporativa polida (piso, parede de vidro, logo-paródia já existente, "Nucleus" como cubo de vidro).
-- [ ] T4.3 Atualizar `layout.ts` + obstáculos + POIs; `nav.test.ts` deve validar alcance.
+- [x] T4.1 Garagem do Pied Piper como zona própria (sofá, mesas de dev, caixas de pizza, quadro).
+- [x] T4.2 Sala Hooli corporativa polida (piso, parede de vidro, logo-paródia já existente, "Nucleus" como cubo de vidro).
+- [x] T4.3 Atualizar `layout.ts` + obstáculos + POIs; `nav.test.ts` deve validar alcance.
 
 ## T5 — Câmeras e cenas temáticas  [prioridade 4]
 
