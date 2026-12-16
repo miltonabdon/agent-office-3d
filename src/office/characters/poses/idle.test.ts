@@ -38,6 +38,8 @@ describe('poses/idle', () => {
   });
 
   it('keeps every channel within bounds over a sweep of t, seeds and calm activities', () => {
+    // Collect violations and assert once (thousands of expect() calls made this test take ~20 s).
+    const bad: string[] = [];
     for (const role of ROLE_IDS) {
       for (const activity of CALM) {
         for (let i = 0; i < 400; i++) {
@@ -45,16 +47,19 @@ describe('poses/idle', () => {
           for (const k of KEYS) {
             const v = d[k];
             if (v === undefined) continue;
-            expect(Number.isFinite(v)).toBe(true);
-            if (k === 'bodyY') expect(Math.abs(v)).toBeLessThanOrEqual(0.05);
-            else if (k === 'eyes') {
-              expect(v).toBeGreaterThanOrEqual(-0.3);
-              expect(v).toBeLessThanOrEqual(0);
-            } else expect(Math.abs(v)).toBeLessThanOrEqual(0.6);
+            const ok = !Number.isFinite(v)
+              ? false
+              : k === 'bodyY'
+                ? Math.abs(v) <= 0.05
+                : k === 'eyes'
+                  ? v >= -0.3 && v <= 0
+                  : Math.abs(v) <= 0.6;
+            if (!ok) bad.push(`${role} ${activity} ${k}`);
           }
         }
       }
     }
+    expect([...new Set(bad)]).toEqual([]);
   });
 
   it('is deterministic', () => {

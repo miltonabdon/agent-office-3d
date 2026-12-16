@@ -18,7 +18,7 @@ import { createRef, forwardRef, memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { AgentSnapshot } from '../../../shared/protocol.ts';
-import { ROLES, type Gear } from '../../state/roles.ts';
+import { ROLES } from '../../state/roles.ts';
 import { roleIdOf, useOfficeStore } from '../../state/store.ts';
 import { pingPongPhase } from '../furniture/Animated.tsx';
 import { animationsOn, animSpeed, useScene } from '../runtime.ts';
@@ -29,8 +29,7 @@ import { QuoteBubble } from './QuoteBubble.tsx';
 import { Confetti } from './Confetti.tsx';
 import type { AgentSim } from './crowd.ts';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
-import { applyArchetype, archetypeGear } from './archetypes.ts';
-import { lookFor, type Look } from './look.ts';
+import { portraitSpec } from './portrait.ts';
 import { createMats, disposeMats, GLYPH_COUNT } from './mats.ts';
 import { addDelta, archetypeDelta, neutralPose as neutral, type Pose } from './poses/index.ts';
 import { Beard, Eyewear } from './parts/Face.tsx';
@@ -79,13 +78,13 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const selected = useOfficeStore((s) => s.selectedKey === key);
   const hovered = useOfficeStore((s) => s.hoveredKey === key);
   const { crowd } = useScene();
-  const baseLook = useMemo(() => lookFor(key), [key]);
   const archetypesOn = useOfficeStore((st) => st.settings.archetypes);
   const g = charGeo();
   const roleId = useOfficeStore((st) => roleIdOf(st, key));
   const role = ROLES[roleId];
-  const look = useMemo(() => (archetypesOn ? applyArchetype(baseLook, roleId) : baseLook), [archetypesOn, baseLook, roleId]);
-  const gear = useMemo(() => new Set<Gear>(archetypesOn ? archetypeGear(role.gear, roleId) : role.gear), [archetypesOn, role, roleId]);
+  // Single source of truth for how a role dresses (shared with the cast-card portrait).
+  const spec = useMemo(() => portraitSpec(key, roleId, archetypesOn), [key, roleId, archetypesOn]);
+  const { look, gear, hairLook, accessory } = spec;
   const mats = useMemo(() => createMats(agent.color, look, role.color), [agent.color, look, role.color]);
   const body = useMemo(() => outfitBody(look, mats), [look, mats]);
   useEffect(() => () => disposeMats(mats), [mats]);
@@ -566,10 +565,6 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   });
 
   const hairCapRot: [number, number, number] = [-0.5, 0, 0];
-  // Role wearables win over the random look: hats replace beanies/caps and eyewear/headsets replace the accessory.
-  const roleHat = gear.has('beret') || gear.has('hardhat') || gear.has('cap');
-  const hairLook: Look = roleHat ? { ...look, hair: look.hair === 'long' || look.hair === 'longStraight' ? look.hair : 'short' } : look;
-  const accessory = gear.has('headset') ? 'headset' : gear.has('glasses') ? 'glasses' : gear.has('sunglasses') ? 'sunglasses' : look.accessory;
   const headY = HEAD_OFFSET;
 
   return (

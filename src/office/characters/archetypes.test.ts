@@ -48,6 +48,8 @@ describe('archetypes', () => {
   it('drops replaced role gear only', () => {
     expect(archetypeGear(ROLES.pm.gear, 'pm')).not.toContain('blazer');
     expect(archetypeGear(ROLES.pm.gear, 'pm')).toContain('tie');
-    expect(archetypeGear(ROLES.analyst.gear, 'analyst')).toEqual([...ROLES.analyst.gear]);
+    // the analyst's vest outfit replaces the lab coat (which used to cover it); glasses stay
+    expect(archetypeGear(ROLES.analyst.gear, 'analyst')).toEqual(['glasses']);
+    expect(archetypeGear(ROLES.qa.gear, 'qa')).toEqual([...ROLES.qa.gear]);
   });
 });

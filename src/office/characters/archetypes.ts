@@ -34,7 +34,7 @@ export const ARCHETYPES: Record<RoleId, ArchetypeLook> = {
   devops: { label: 'Night owl', hair: 'longStraight', hairColor: '#1f1f2e', beard: 'none', glasses: 'wire', outfit: 'tee', outfitColor: '#1d1f21', outfitColor2: '#3a3f3b', dropGear: [] },
   pm: { label: 'Organizer', hair: 'swept', beard: 'none', glasses: null, outfit: 'cardigan', outfitColor: '#8a6a4a', outfitColor2: '#e8e6df', dropGear: ['blazer'] },
   security: { label: 'Lurker', hair: 'buzz', hairColor: '#1f1f2e', beard: 'goatee', glasses: null, outfit: 'hoodie', outfitColor: '#23272e', outfitColor2: '#12151b', dropGear: [] },
-  analyst: { label: 'Numbers person', hair: 'swept', beard: 'none', glasses: 'wire', outfit: 'vest', outfitColor: '#5b6770', outfitColor2: '#e8e6df', dropGear: [] },
+  analyst: { label: 'Numbers person', hair: 'swept', beard: 'none', glasses: 'wire', outfit: 'vest', outfitColor: '#5b6770', outfitColor2: '#e8e6df', dropGear: ['labcoat'] },
   gavin: { label: 'Executive', hair: 'swept', hairColor: '#9ea3a8', beard: 'none', glasses: 'square', frameColor: '#2b2f2c', outfit: 'suit', outfitColor: '#2f3542', outfitColor2: '#e8e6df', dropGear: ['quarterzip'] },
 };
 

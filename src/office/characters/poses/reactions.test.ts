@@ -101,19 +101,22 @@ describe('poses/reactions', () => {
   });
 
   it('respects channel bounds across sweeps', () => {
+    // Collect violations and assert once: millions of individual expect() calls made this test take ~16 s.
+    const bad: string[] = [];
     for (const role of ROLE_IDS) {
       for (const [state, activity] of WITH_PUZZLED) {
         for (const seed of [0, 0.5, 0.99]) {
           for (let i = 0; i < 400; i++) {
             const d = reactionsDelta(mk(role, state, activity, { t: i * 0.05, at: i * 0.025, seed }));
-            for (const k of ROT_KEYS) expect(Math.abs(d[k] ?? 0), `${role} ${state} ${k}`).toBeLessThanOrEqual(1.2 + 1e-9);
-            expect(Math.abs(d.bodyY ?? 0)).toBeLessThanOrEqual(0.1 + 1e-9);
-            expect(d.eyes ?? 0).toBeGreaterThanOrEqual(-0.5);
-            expect(d.eyes ?? 0).toBeLessThanOrEqual(0);
+            for (const k of ROT_KEYS) if (Math.abs(d[k] ?? 0) > 1.2 + 1e-9) bad.push(`${role} ${state} ${k}`);
+            if (Math.abs(d.bodyY ?? 0) > 0.1 + 1e-9) bad.push(`${role} ${state} bodyY`);
+            const e = d.eyes ?? 0;
+            if (e < -0.5 || e > 0) bad.push(`${role} ${state} eyes`);
           }
         }
       }
     }
+    expect([...new Set(bad)]).toEqual([]);
   });
 
   it('has no frame-to-frame jumps larger than 0.2 rad at 60 fps', () => {
