@@ -34,6 +34,15 @@ describe('archetypes', () => {
     expect(applyArchetype(lookFor('agent-3'), 'dev')).toEqual(applyArchetype(lookFor('agent-3'), 'dev'));
   });
 
+  it('outfit pools start with the signature outfit and give agents of one role different clothes', () => {
+    for (const id of ROLE_IDS) {
+      const a = ARCHETYPES[id];
+      expect(a.outfitPool[0]).toEqual({ outfit: a.outfit, outfitColor: a.outfitColor, outfitColor2: a.outfitColor2 });
+    }
+    const looks = Array.from({ length: 40 }, (_, i) => applyArchetype(lookFor(`agent-${i}`), 'dev'));
+    expect(new Set(looks.map((l) => `${l.outfit}${l.outfitColor}`)).size).toBeGreaterThanOrEqual(3);
+  });
+
   it('every role is visually distinguishable (unique hair/beard/outfit/glasses combination)', () => {
     const sigs = ROLE_IDS.map((id) => {
       const a = ARCHETYPES[id];

@@ -18,7 +18,7 @@ describe('portraitSpec', () => {
 
   it('with archetypes overlays the role archetype and drops replaced gear', () => {
     const dev = portraitSpec('agent-1', 'dev', true);
-    expect(dev.look.outfit).toBe(ARCHETYPES.dev.outfit);
+    expect(ARCHETYPES.dev.outfitPool.map((o) => o.outfit)).toContain(dev.look.outfit);
     expect(ARCHETYPES.dev.hairPool).toContain(dev.look.hair);
     expect(dev.archetype).toBe(ARCHETYPES.dev.label);
     expect(dev.gear.has('hood')).toBe(false);
