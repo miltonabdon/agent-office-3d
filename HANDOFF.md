@@ -1,4 +1,4 @@
-# Handoff — 2026-12-15 (atualizado, T2 feito)
+# Handoff — 2026-12-16 (atualizado: T1–T7 feitos)
 
 ## 1. Contexto
 
@@ -8,7 +8,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/archetypes-t2` (sai de `feat/archetypes-t1`; **ainda não enviada ao fork**). Lint, typecheck e testes passam (501 passed, 2 skipped).
+Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados; enviada ao fork, HEAD `9ba3a1d`). Lint, typecheck e testes passam (539 passed, 2 skipped). Serviço local na 4317 roda este build.
 
 ### Done
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
@@ -32,6 +32,10 @@ Branch de trabalho: `feat/archetypes-t2` (sai de `feat/archetypes-t1`; **ainda n
 
 - **Roadmap T2 (poses por arquétipo)**: módulo puro `src/office/characters/poses/` (`types`, `idle`, `work`, `reactions`, `index`) somado à pose base `Q` em `Character.tsx` só com o setting `archetypes` ligado; mapa da animação documentado no topo de `Character.tsx`. Idle, gestos de trabalho e reações (`error`/`waiting`/`done`) distintos para os 9 papéis; `error` segue a janela do Son of Anton. Preset `#/office?demo=1&debug=cast&state=error|waiting|done|working|unknown` (agentes fixados derivam a atividade do estado, em `crowd.ts`). Feito com 4 subagentes em paralelo. **Falta**: olhar as poses de perto (facepalm/mãos no rosto) numa câmera mais próxima; só validei números e a silhueta geral. Checar 60 fps com 12 agentes.
 
+- **T4 cenário** (garagem Pied Piper + sala Hooli com cubo "Nucleus", `focus=garage|nucleus`), **T5 câmeras** (modo documentário e abertura estilo título, ambos opt-in), **T6 efeitos** (fumaça/brilho/faíscas no datacenter em `error` e faíscas no Weissman, opt-in "Efeitos de eventos"; presets `debug=props&focus=datacenter&state=error` e `focus=whiteboard&fx=score`) e **T7 skins** (Padrão/Pied Piper/Hooli/Raviga, `?skin=hooli`). Feitos por subagentes em worktrees e mesclados.
+- `Character.tsx` agora usa `portraitSpec` (fim da duplicação com `portrait.ts`); analista troca `labcoat` por colete (`dropGear`).
+- Validação visual feita: skin Hooli, garagem, sala Hooli/Nucleus. **Fraca**: a fumaça do datacenter é pouco legível (sobe contra o vazio preto; o brilho vermelho nos racks aparece). Não vi o modo documentário, a abertura nem as faíscas do Weissman na tela.
+
 ### In progress
 - Nada em andamento.
 
@@ -45,7 +49,7 @@ Branch de trabalho: `feat/archetypes-t2` (sai de `feat/archetypes-t1`; **ainda n
 3. Decidir o PR para o upstream (ver decisões) — ~10 min
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
 5. **Mesclar `feat/archetypes-t1` e `feat/archetypes-t2`** em `feat/pied-piper-hooli` (ou abrir PR no fork) — ~10 min
-6. **Roadmap visual**: T1 e T3 concluídas; T2 concluída; próximas são T4 (cenário) e T5 (câmeras) em `docs/visual-roadmap.md`. Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia). T4 e T5 seguem abertas
+6. **Roadmap visual**: T1–T7 concluídas (ver `docs/visual-roadmap.md`). Falta validar visualmente T5/T6 e decidir novos itens (nomes de personagens, aguardando decisão do usuário). Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia). T4 e T5 seguem abertas
 7. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes
