@@ -143,6 +143,26 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
 
         <div className={row}>
           <div className="min-w-0">
+            <label htmlFor="set-documentary" className={label}>
+              {t('app.settings.documentary')}
+            </label>
+            <p className="mt-0.5 text-xs text-ink-400">{t('app.settings.documentary.hint')}</p>
+          </div>
+          <Switch id="set-documentary" label={t('app.settings.documentary')} checked={settings.documentary} onChange={(documentary) => update({ documentary })} />
+        </div>
+
+        <div className={row}>
+          <div className="min-w-0">
+            <label htmlFor="set-titlecard" className={label}>
+              {t('app.settings.titleCard')}
+            </label>
+            <p className="mt-0.5 text-xs text-ink-400">{t('app.settings.titleCard.hint')}</p>
+          </div>
+          <Switch id="set-titlecard" label={t('app.settings.titleCard')} checked={settings.titleCard} onChange={(titleCard) => update({ titleCard })} />
+        </div>
+
+        <div className={row}>
+          <div className="min-w-0">
             <label htmlFor="set-archetypes" className={label}>
               {t('app.settings.archetypes')}
             </label>

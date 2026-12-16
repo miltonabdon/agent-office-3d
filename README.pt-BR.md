@@ -58,6 +58,9 @@ personagem num escritório isométrico, para você entender tudo num relance.
   notificações, subagentes e falhas, transmitidos por um WebSocket local.
 - **Notificações opcionais de espera** — notificação do navegador (apenas nome e pasta do projeto)
   quando um agente passa a esperar por você com a aba em segundo plano; desativada por padrão.
+- **Modo documentário e cartão de título opcionais** — barras de cinema com legendas curtas em estilo de narrador
+  ao seguir um agente, e um cartão de título "uma paródia" pulável ao carregar; ambos desativados por padrão e
+  desligados com `prefers-reduced-motion`.
 - **Um personagem por agente e subagente** — cada sessão ganha uma mesa e uma cor; subagentes
   entram ligados ao agente principal, com o título da tarefa, e saem quando terminam.
 - **Estados honestos** — disponível, trabalhando, aguardando, finalizado, erro, desconectado,

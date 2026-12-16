@@ -46,6 +46,10 @@ export interface Settings {
   sonOfAnton: boolean;
   /** Series-style cast archetypes (outfit/hair/beard/glasses per role). */
   archetypes: boolean;
+  /** Opt-in documentary mode: letterbox + narrator captions while following/selecting an agent (off by default). */
+  documentary: boolean;
+  /** Opt-in title-card opening when the office loads (off by default). */
+  titleCard: boolean;
 }
 
 export interface Filters {
@@ -153,6 +157,8 @@ export const DEFAULT_SETTINGS: Settings = {
   notifyWaiting: false,
   sonOfAnton: false,
   archetypes: true,
+  documentary: false,
+  titleCard: false,
 };
 
 function loadSettings(): Settings {
@@ -189,6 +195,8 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     notifyWaiting: bool(r.notifyWaiting, base.notifyWaiting),
     sonOfAnton: bool(r.sonOfAnton, base.sonOfAnton),
     archetypes: bool(r.archetypes, base.archetypes),
+    documentary: bool(r.documentary, base.documentary),
+    titleCard: bool(r.titleCard, base.titleCard),
   };
 }
 

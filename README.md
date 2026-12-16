@@ -54,6 +54,9 @@ isometric office, so you can tell at a glance.
   subagents and failures, streamed over a local WebSocket.
 - **Opt-in waiting notifications** — a browser notification (name and project folder only) when an
   agent starts waiting for you and the tab is in the background; off by default.
+- **Opt-in documentary mode and title card** — cinematic letterbox bars with short narrator-style captions
+  while following an agent, and a skippable "a parody" title card on load; both off by default and
+  disabled under `prefers-reduced-motion`.
 - **A character per agent and subagent** — each session gets a desk and a color; subagents join
   linked to their parent, with their task title, and leave when they finish.
 - **Honest states** — `available`, `working`, `waiting`, `done`, `error`, `disconnected`,
