@@ -4,7 +4,7 @@
  */
 import { hashString, mulberry32 } from '../util/random.ts';
 
-export type HairStyle = 'short' | 'bun' | 'beanie' | 'cap' | 'curly' | 'long' | 'bald' | 'longStraight' | 'swept' | 'buzz';
+export type HairStyle = 'short' | 'bun' | 'beanie' | 'cap' | 'curly' | 'long' | 'bald' | 'longStraight' | 'swept' | 'buzz' | 'shaggy' | 'mop' | 'crown' | 'slick';
 /** Facial hair (archetypes only; the random look never has any). */
 export type BeardStyle = 'none' | 'stubble' | 'full' | 'goatee';
 /** Frame shape used when the character wears glasses. */

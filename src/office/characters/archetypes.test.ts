@@ -17,6 +17,13 @@ describe('archetypes', () => {
     for (const id of ROLE_IDS) expect(ARCHETYPES[id]).toBeDefined();
   });
 
+  it('hair silhouettes are varied: at most two roles share a hair style', () => {
+    const counts = new Map<string, number>();
+    for (const a of Object.values(ARCHETYPES)) counts.set(a.hair, (counts.get(a.hair) ?? 0) + 1);
+    expect(counts.size).toBeGreaterThanOrEqual(7);
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
+  });
+
   it('every role is visually distinguishable (unique hair/beard/outfit/glasses combination)', () => {
     const sigs = ROLE_IDS.map((id) => {
       const a = ARCHETYPES[id];

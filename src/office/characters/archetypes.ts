@@ -27,15 +27,15 @@ export interface ArchetypeLook {
 }
 
 export const ARCHETYPES: Record<RoleId, ArchetypeLook> = {
-  dev: { label: 'Founder', hair: 'swept', beard: 'stubble', glasses: null, outfit: 'hoodie', outfitColor: '#3d4a5c', outfitColor2: '#2b3440', dropGear: ['hood'] },
-  qa: { label: 'Skeptic', hair: 'buzz', beard: 'none', glasses: 'square', outfit: 'tee', outfitColor: '#5a4b3c', outfitColor2: '#e8e6df', dropGear: [] },
+  dev: { label: 'Founder', hair: 'shaggy', beard: 'stubble', glasses: null, outfit: 'hoodie', outfitColor: '#3d4a5c', outfitColor2: '#2b3440', dropGear: ['hood'] },
+  qa: { label: 'Skeptic', hair: 'crown', beard: 'none', glasses: 'square', outfit: 'tee', outfitColor: '#5a4b3c', outfitColor2: '#e8e6df', dropGear: [] },
   architect: { label: 'Guru', hair: 'curly', beard: 'full', glasses: 'round', outfit: 'tee', outfitColor: '#4a6a55', outfitColor2: '#e8e6df', dropGear: [] },
   designer: { label: 'Optimist', hair: 'longStraight', hairColor: '#7a4a2a', beard: 'none', glasses: 'round', frameColor: '#c7714d', outfit: 'tee', outfitColor: '#d9b26a', outfitColor2: '#e8e6df', dropGear: [] },
-  devops: { label: 'Night owl', hair: 'longStraight', hairColor: '#1f1f2e', beard: 'none', glasses: 'wire', outfit: 'tee', outfitColor: '#1d1f21', outfitColor2: '#3a3f3b', dropGear: [] },
+  devops: { label: 'Night owl', hair: 'mop', hairColor: '#1f1f2e', beard: 'none', glasses: 'wire', outfit: 'tee', outfitColor: '#1d1f21', outfitColor2: '#3a3f3b', dropGear: ['hardhat'] },
   pm: { label: 'Organizer', hair: 'swept', beard: 'none', glasses: null, outfit: 'cardigan', outfitColor: '#8a6a4a', outfitColor2: '#e8e6df', dropGear: ['blazer'] },
-  security: { label: 'Lurker', hair: 'buzz', hairColor: '#1f1f2e', beard: 'goatee', glasses: null, outfit: 'hoodie', outfitColor: '#23272e', outfitColor2: '#12151b', dropGear: [] },
-  analyst: { label: 'Numbers person', hair: 'swept', beard: 'none', glasses: 'wire', outfit: 'vest', outfitColor: '#5b6770', outfitColor2: '#e8e6df', dropGear: ['labcoat'] },
-  gavin: { label: 'Executive', hair: 'swept', hairColor: '#9ea3a8', beard: 'none', glasses: 'square', frameColor: '#2b2f2c', outfit: 'suit', outfitColor: '#2f3542', outfitColor2: '#e8e6df', dropGear: ['quarterzip'] },
+  security: { label: 'Lurker', hair: 'buzz', hairColor: '#1f1f2e', beard: 'goatee', glasses: null, outfit: 'hoodie', outfitColor: '#23272e', outfitColor2: '#12151b', dropGear: ['cap'] },
+  analyst: { label: 'Numbers person', hair: 'short', beard: 'none', glasses: 'wire', outfit: 'vest', outfitColor: '#5b6770', outfitColor2: '#e8e6df', dropGear: ['labcoat'] },
+  gavin: { label: 'Executive', hair: 'slick', hairColor: '#9ea3a8', beard: 'none', glasses: 'square', frameColor: '#2b2f2c', outfit: 'suit', outfitColor: '#2f3542', outfitColor2: '#e8e6df', dropGear: ['quarterzip'] },
 };
 
 /** Overlays the role archetype on a random look. Pure; returns a new object. */

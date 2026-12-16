@@ -42,8 +42,8 @@ describe('portraitSpec', () => {
   });
 
   it('role hats replace the random hair, but long hair stays', () => {
-    // devops wears a hardhat; the night-owl archetype has long straight hair that must survive
-    expect(portraitSpec('k', 'devops', true).hairLook.hair).toBe('longStraight');
+    // the night-owl archetype drops the hardhat, so its mop hair stays visible
+    expect(portraitSpec('k', 'devops', true).hairLook.hair).toBe('mop');
     // security (cap) without archetypes: any non-long hair collapses to 'short'
     const s = portraitSpec('k', 'security', false);
     expect(['short', 'long', 'longStraight']).toContain(s.hairLook.hair);
