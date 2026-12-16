@@ -13,6 +13,7 @@ import {
   parseDebugCamera,
   parseDebugScene,
   parsePropFocus,
+  parseSkinOverride,
   PROP_FOCUS,
   parseForcedEffect,
 } from './debug.ts';
@@ -180,5 +181,24 @@ describe('forced event effects (T6)', () => {
     expect(parseForcedEffect('#/office?demo=1&debug=props&state=working', 'demo')).toBeNull();
     expect(parseForcedEffect('#/office?debug=props&state=error', 'live')).toBeNull();
     expect(parseForcedEffect('#/office?demo=1&debug=cast&state=error', 'demo')).toBeNull();
+  });
+});
+
+describe('skin preview override', () => {
+  it('accepts every known skin in demo mode, in any scene or none', () => {
+    for (const id of ['default', 'pied-piper', 'hooli', 'raviga']) {
+      expect(parseSkinOverride(`#/office?demo=1&skin=${id}`, 'demo')).toBe(id);
+      expect(parseSkinOverride(`#/office?demo=1&debug=props&skin=${id}`, 'demo')).toBe(id);
+    }
+  });
+  it('rejects unknown, empty and missing values', () => {
+    expect(parseSkinOverride('#/office?demo=1&skin=nope', 'demo')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1&skin=', 'demo')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1', 'demo')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1&skin=HOOLI', 'demo')).toBeNull();
+  });
+  it('is inert in live mode', () => {
+    expect(parseSkinOverride('#/office?skin=hooli', 'live')).toBeNull();
+    expect(parseSkinOverride('#/office?demo=1&skin=hooli', 'live')).toBeNull();
   });
 });

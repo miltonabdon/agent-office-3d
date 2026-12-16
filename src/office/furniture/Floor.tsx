@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import { DESK_CLUSTERS, FLOOR, PLACES } from '../layout.ts';
+import { useOfficeStore } from '../../state/store.ts';
+import { skinOf } from '../skins.ts';
 import { carpetTexture, doorMatTexture, loungeRugTexture, serverFloorTexture, tileTexture, woodFloorTexture, workspaceRugTexture } from '../textures.ts';
 
 interface FloorProps {
@@ -19,10 +21,11 @@ const WORKSPACE_RUGS = DESK_CLUSTERS.map((c) => {
 
 /** Wood floor + zone overlays (kitchen tiles, meeting carpet, rugs). Receives shadows. */
 export function Floor({ onEmptyClick }: FloorProps) {
-  const tex = useMemo(
-    () => ({ wood: woodFloorTexture(), tile: tileTexture(), carpet: carpetTexture(), rug: loungeRugTexture(), mat: doorMatTexture(), work: workspaceRugTexture(), dc: serverFloorTexture() }),
-    [],
-  );
+  const skinId = useOfficeStore((s) => s.settings.skin);
+  const tex = useMemo(() => {
+    const skin = skinOf(skinId);
+    return { wood: woodFloorTexture(skin), tile: tileTexture(), carpet: carpetTexture(skin), rug: loungeRugTexture(), mat: doorMatTexture(), work: workspaceRugTexture(skin), dc: serverFloorTexture() };
+  }, [skinId]);
   const w = FLOOR.maxX - FLOOR.minX;
   const d = FLOOR.maxZ - FLOOR.minZ;
   const k = PLACES.kitchenFloor;

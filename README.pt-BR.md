@@ -63,6 +63,10 @@ personagem num escritório isométrico, para você entender tudo num relance.
   desligados com `prefers-reduced-motion`.
 - **Efeitos de eventos opcionais** — fumaça e faíscas no data center enquanto um agente está em `error`, e faíscas no
   quadro do Weissman quando a pontuação sobe; desativado por padrão e reduzido a um brilho discreto com `prefers-reduced-motion`.
+- **Visuais de escritório** — Configurações > *Visual do escritório*: Padrão, Pied Piper (garagem, madeira quente),
+  Hooli (vidro frio e azuis corporativos) ou Raviga (azul-petróleo/violeta) trocam piso, paredes, LEDs de destaque,
+  divisórias, tapetes e iluminação de uma vez. Cores originais de paródia, salvas nas configurações; para ver sem salvar
+  use `#/office?demo=1&skin=hooli`.
 - **Um personagem por agente e subagente** — cada sessão ganha uma mesa e uma cor; subagentes
   entram ligados ao agente principal, com o título da tarefa, e saem quando terminam.
 - **Estados honestos** — disponível, trabalhando, aguardando, finalizado, erro, desconectado,

@@ -59,6 +59,9 @@ isometric office, so you can tell at a glance.
   disabled under `prefers-reduced-motion`.
 - **Opt-in event effects** — smoke and sparks at the data center while an agent is in `error`, and sparks on the
   Weissman board when the score rises; off by default, reduced to a faint glow under `prefers-reduced-motion`.
+- **Office skins** — Settings > *Office skin*: Default, Pied Piper (garage, warm wood), Hooli (cool glass and
+  corporate blues) or Raviga (deep teal/violet) re-colour floor, walls, accent LEDs, partitions, rugs and lighting at
+  once. Original parody colours, saved with your settings; preview one without saving via `#/office?demo=1&skin=hooli`.
 - **A character per agent and subagent** — each session gets a desk and a color; subagents join
   linked to their parent, with their task title, and leave when they finish.
 - **Honest states** — `available`, `working`, `waiting`, `done`, `error`, `disconnected`,

@@ -6,6 +6,7 @@
  */
 import { create } from 'zustand';
 import type { ActivityEntry, AgentSnapshot, OfficeSnapshot, ProviderId } from '../../shared/protocol.ts';
+import { sanitizeSkinId, type SkinId } from '../office/skins.ts';
 import { MAX_PROJECT_PROFILES, deriveRole, effectiveProfile, projectKeyOf, resolveRole, sanitizeProfile, sanitizeProfiles, type AgentProfile, type DerivedRole, type RoleId } from './roles.ts';
 
 export type DataMode = 'live' | 'demo';
@@ -52,6 +53,8 @@ export interface Settings {
   titleCard: boolean;
   /** Opt-in event effects: datacenter smoke/sparks while an agent errors, sparks on a rising Weissman score (off by default). */
   eventEffects: boolean;
+  /** Office skin (palette + lighting + a few props); unknown values sanitise to `default`. */
+  skin: SkinId;
 }
 
 export interface Filters {
@@ -162,6 +165,7 @@ export const DEFAULT_SETTINGS: Settings = {
   documentary: false,
   titleCard: false,
   eventEffects: false,
+  skin: 'default',
 };
 
 function loadSettings(): Settings {
@@ -201,6 +205,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     documentary: bool(r.documentary, base.documentary),
     titleCard: bool(r.titleCard, base.titleCard),
     eventEffects: bool(r.eventEffects, base.eventEffects),
+    skin: r.skin === undefined ? base.skin : sanitizeSkinId(r.skin),
   };
 }
 

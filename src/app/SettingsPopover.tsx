@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n/index.ts';
+import { SKIN_IDS, type SkinId } from '../office/skins.ts';
 import { DEFAULT_SETTINGS, useOfficeStore, type Locale, type Quality } from '../state/store.ts';
 import { useRestoreFocus } from './hooks.ts';
 import { IconClose } from './icons.tsx';
@@ -179,6 +180,17 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
             <p className="mt-0.5 text-xs text-ink-400">{t('app.settings.archetypes.hint')}</p>
           </div>
           <Switch id="set-archetypes" label={t('app.settings.archetypes')} checked={settings.archetypes} onChange={(archetypes) => update({ archetypes })} />
+        </div>
+
+        <div className={row}>
+          <span className={label}>{t('app.settings.skin')}</span>
+          <Segmented<SkinId>
+            size="sm"
+            label={t('app.settings.skin')}
+            value={settings.skin}
+            onChange={(skin) => update({ skin })}
+            options={SKIN_IDS.map((id) => ({ value: id, label: t(`app.settings.skin.${id}`) }))}
+          />
         </div>
 
         <NotifyRow />

@@ -88,8 +88,8 @@ Critério de aceite: cada papel é distinguível a 3 m de distância na câmera 
 
 ## T7 — Skins de escritório  [prioridade 5]
 
-- [ ] T7.1 Seletor Pied Piper (garagem) / Hooli / Raviga: paleta, iluminação e props de uma vez.
-- [ ] T7.2 Persistir escolha; não quebrar o tema claro/escuro.
+- [x] T7.1 Seletor Pied Piper (garagem) / Hooli / Raviga: paleta, iluminação e props de uma vez.
+- [x] T7.2 Persistir escolha; não quebrar o tema claro/escuro.
 
 ---
 
