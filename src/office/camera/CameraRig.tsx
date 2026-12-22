@@ -18,7 +18,12 @@ import { useReducedMotion, useScene } from '../runtime.ts';
 import { clamp, damp } from '../util/random.ts';
 
 /** Orbit target of the default framing (app: nudged back-left so the cropped tips are balanced). */
-const DEFAULT_TARGET = new THREE.Vector3(-0.6, 0.5, -0.7);
+const DEFAULT_TARGET = new THREE.Vector3(-0.3, 0.5, 0.4);
+/**
+ * Opening zoom relative to the full fit (app only): tighter and shifted towards the Pied Piper garage so the
+ * themed zone and the cast read at first glance. Zoom out (or rotate) to see the whole office; reset returns here.
+ */
+const HOME_ZOOM = 1.3;
 const PREVIEW_TARGET = new THREE.Vector3(0.4, 0.5, -0.4);
 /** A slightly lower elevation than true isometric: the wide office fits 16:9 better and characters read taller. */
 const DEFAULT_POLAR = THREE.MathUtils.degToRad(90 - 31);
@@ -80,7 +85,7 @@ export function CameraRig() {
   useLayoutEffect(() => {
     const z = fitZoom(size.width, size.height, preview);
     fit.current = z;
-    camera.zoom = z;
+    camera.zoom = preview ? z : z * HOME_ZOOM;
     camera.userData.baseZoom = z;
     camera.near = 0.1;
     camera.far = 400;
@@ -188,7 +193,7 @@ export function CameraRig() {
     switch (type) {
       case 'reset':
         useOfficeStore.getState().follow(null);
-        startTween({ target: home.clone(), az: nearestAngle(az, DEFAULT_AZIMUTH), polar: DEFAULT_POLAR, zoom: f }, 0.9);
+        startTween({ target: home.clone(), az: nearestAngle(az, DEFAULT_AZIMUTH), polar: DEFAULT_POLAR, zoom: preview ? f : f * HOME_ZOOM }, 0.9);
         break;
       case 'zoomIn':
         startTween({ zoom: clamp(camera.zoom * 1.35, zoomMin, zoomMax) }, 0.35);

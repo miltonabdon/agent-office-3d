@@ -43,14 +43,14 @@ describe('sanitizeSettings: documentary, titleCard and eventEffects (opt-in)', (
 });
 
 describe('sanitizeSettings: skin', () => {
-  it('defaults to default', () => {
-    expect(DEFAULT_SETTINGS.skin).toBe('default');
+  it('defaults to pied-piper', () => {
+    expect(DEFAULT_SETTINGS.skin).toBe('pied-piper');
   });
   it('keeps every valid persisted skin', () => {
     for (const skin of ['default', 'pied-piper', 'hooli', 'raviga']) expect(sanitizeSettings({ skin }, DEFAULT_SETTINGS).skin).toBe(skin);
   });
-  it('falls back to default on corrupted values and missing field', () => {
+  it('falls back to the plain skin on corrupted values and to the default on a missing field', () => {
     for (const bad of ['nope', '', 'HOOLI', 1, 0, true, null, {}, [], ['hooli']]) expect(sanitizeSettings({ skin: bad }, DEFAULT_SETTINGS).skin).toBe('default');
-    expect(sanitizeSettings({ quality: 'low' }, DEFAULT_SETTINGS).skin).toBe('default');
+    expect(sanitizeSettings({ quality: 'low' }, DEFAULT_SETTINGS).skin).toBe('pied-piper');
   });
 });

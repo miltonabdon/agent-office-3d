@@ -165,7 +165,7 @@ export const DEFAULT_SETTINGS: Settings = {
   documentary: false,
   titleCard: false,
   eventEffects: false,
-  skin: 'default',
+  skin: 'pied-piper',
 };
 
 function loadSettings(): Settings {
