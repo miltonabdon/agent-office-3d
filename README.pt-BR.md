@@ -210,12 +210,19 @@ Veja [docs/privacy.md](docs/privacy.md) e [SECURITY.md](SECURITY.md).
   "host": "127.0.0.1",
   "port": 4317,
   "token": "<aleatório, gerado pelo npm run setup>",
-  "shareFileNames": false
+  "shareFileNames": false,
+  "shareCommands": false
 }
 ```
 
 `shareFileNames: true` (opcional) envia também o **nome** dos arquivos usados por `Read`, `Edit`,
 `MultiEdit`, `Write` e `NotebookEdit` (ex.: `app.ts`, nunca a pasta).
+
+`shareCommands: true` (opcional, desligado por padrão) envia também a **primeira linha** de cada comando
+`Bash` / `PowerShell` (até 160 caracteres, com segredos como tokens, senhas e pares `CHAVE=valor`
+mascarados como `***`, no melhor esforço) para o terminal do painel do agente mostrar os comandos reais.
+Um comando ainda pode conter algo sensível que a máscara não reconhece: ligue só em uma máquina de
+confiança. Os dados ficam em `127.0.0.1` e na memória.
 
 | Variável de ambiente | Efeito |
 | --- | --- |

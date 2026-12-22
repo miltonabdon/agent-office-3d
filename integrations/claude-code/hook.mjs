@@ -11,7 +11,9 @@
 //   - stdin is capped at 1 MiB / 3 s, the HTTP request at 1.5 s
 //   - every error is swallowed; if the service is not running nothing happens
 //   - prompts, tool inputs/outputs, messages, transcript paths and raw error
-//     texts NEVER leave this process
+//     texts NEVER leave this process; the only opt-in exceptions are file base
+//     names (shareFileNames) and the first line of a Bash command, secrets
+//     masked and capped (shareCommands)
 //
 // Config: $AGENT_OFFICE_HOME/config.json, else <this script dir>/../config.json
 // when installed in <data dir>/bin, else ~/.agent-office-3d/config.json.
@@ -35,6 +37,8 @@ const PROVIDER = 'claude-code';
 
 const SUBAGENT_TOOLS = new Set(['Agent', 'Task']);
 const FILE_TOOLS = new Set(['Read', 'Edit', 'Write', 'NotebookEdit', 'MultiEdit']);
+const COMMAND_TOOLS = new Set(['Bash', 'PowerShell']);
+const MAX_COMMAND_CHARS = 160;
 
 const RE_EVENT = /^[A-Za-z]{1,64}$/;
 const RE_ID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -68,6 +72,45 @@ function fileBasename(p) {
   return cleanString(parts[parts.length - 1], 120);
 }
 
+const SECRET_NAME = '(?:pass(?:word|wd)?|pwd|secret|token|api[-_]?key|apikey|access[-_]?key|private[-_]?key|credential|auth|bearer|session|cookie)';
+/**
+ * Best-effort masking of secrets inside a shell command line. This is NOT a guarantee: it is one more layer
+ * on top of the opt-in (`shareCommands`), the first-line-only rule and the length cap.
+ */
+export function redactCommand(cmd) {
+  let s = String(cmd);
+  // user:password@host in URLs
+  s = s.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@:]+:[^\s/@]+@/gi, '$1***:***@');
+  // Authorization / Bearer / Basic values
+  s = s.replace(/\b(authorization\s*[:=]\s*)(?:bearer|basic|token)?\s*[^\s'"]+/gi, '$1***');
+  s = s.replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 ***');
+  // curl -u user:pass / --user user:pass
+  s = s.replace(/(\s(?:-u|--user)[\s=])(?:"[^"]*"|'[^']*'|\S+)/g, '$1***');
+  // --password=x / --token x / -p x style flags with a secret-like name
+  s = s.replace(new RegExp(`(--?[A-Za-z-]*${SECRET_NAME}[A-Za-z-]*)(?:=|\\s+)(?:"[^"]*"|'[^']*'|[^\\s]+)`, 'gi'), '$1=***');
+  // NAME=value environment assignments whose name looks secret
+  s = s.replace(new RegExp(`\\b([A-Za-z0-9_]*${SECRET_NAME}[A-Za-z0-9_]*)=(?:"[^"]*"|'[^']*'|[^\\s]+)`, 'gi'), '$1=***');
+  // well-known token shapes and long opaque strings
+  s = s.replace(/\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}\b/g, '***');
+  s = s.replace(/\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}\b/g, '***');
+  s = s.replace(/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, '***');
+  s = s.replace(/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g, '***');
+  s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*\b/g, '***');
+  s = s.replace(/\b[A-Za-z0-9+/_=-]{40,}\b/g, '***');
+  return s;
+}
+
+/** First line only, secrets masked, then cleaned and capped. Returns undefined when nothing is left. */
+function commandDetail(v) {
+  if (typeof v !== 'string') return undefined;
+  const lines = v.split(/\r?\n/);
+  const first = redactCommand(lines[0] ?? '');
+  const multi = lines.slice(1).some((l) => l.trim() !== '');
+  const cleaned = cleanString(first, MAX_COMMAND_CHARS);
+  if (!cleaned) return undefined;
+  return multi ? `${cleaned} …` : cleaned;
+}
+
 /**
  * Coarse, local classification of a tool failure. The raw error text is only
  * inspected here and never forwarded.
@@ -93,7 +136,7 @@ export function classifyToolError(error, isInterrupt) {
  * Anything not explicitly listed here is dropped.
  *
  * @param {unknown} raw  hook event JSON from Claude Code
- * @param {{ shareFileNames?: boolean }} [options]
+ * @param {{ shareFileNames?: boolean, shareCommands?: boolean }} [options]
  * @returns {Record<string, unknown> | null} null when the input is not a usable hook event
  */
 export function sanitizePayload(raw, options = {}) {
@@ -141,6 +184,9 @@ export function sanitizePayload(raw, options = {}) {
     } else if (options.shareFileNames === true && FILE_TOOLS.has(toolName)) {
       const file = fileBasename(input.file_path ?? input.notebook_path);
       if (file) detail.file = file;
+    } else if (options.shareCommands === true && COMMAND_TOOLS.has(toolName) && event === 'PreToolUse') {
+      const command = commandDetail(input.command);
+      if (command) detail.command = command;
     }
     if (Object.keys(detail).length > 0) out.tool_detail = detail;
   }
@@ -182,7 +228,7 @@ function loadConfig() {
     let port = Number.isInteger(cfg.port) && cfg.port > 0 && cfg.port < 65536 ? cfg.port : 4317;
     const envPort = Number(process.env.AGENT_OFFICE_PORT);
     if (Number.isInteger(envPort) && envPort > 0 && envPort < 65536) port = envPort;
-    return { port, token: cfg.token, shareFileNames: cfg.shareFileNames === true };
+    return { port, token: cfg.token, shareFileNames: cfg.shareFileNames === true, shareCommands: cfg.shareCommands === true };
   }
   return null;
 }
@@ -271,7 +317,7 @@ async function main() {
   }
   const cfg = loadConfig();
   if (!cfg) return debug('no valid config.json found (run "npm run setup")');
-  const payload = sanitizePayload(raw, { shareFileNames: cfg.shareFileNames });
+  const payload = sanitizePayload(raw, { shareFileNames: cfg.shareFileNames, shareCommands: cfg.shareCommands });
   if (!payload) return debug('not a recognizable hook event');
   await post(cfg.port, cfg.token, { v: 1, source: 'hook', ts: Date.now(), payload });
 }

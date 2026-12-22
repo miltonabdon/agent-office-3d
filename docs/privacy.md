@@ -31,7 +31,7 @@ characters, length) and drops everything else **before** anything leaves the pro
 ### Never sent
 
 - your prompts;
-- tool inputs: commands, file paths and contents, edits, search patterns, URLs, MCP arguments;
+- tool inputs: commands (unless you opt in, see below), file paths and contents, edits, search patterns, URLs, MCP arguments;
 - tool outputs and responses;
 - assistant messages and notification messages;
 - transcript paths;
@@ -42,6 +42,17 @@ characters, length) and drops everything else **before** anything leaves the pro
 With `"shareFileNames": true` in `~/.agent-office-3d/config.json`, the hook also sends the **base
 name** (e.g. `app.ts`, never the folder) of files used by `Read`, `Edit`, `MultiEdit`, `Write`
 and `NotebookEdit`. It is **off** by default.
+
+### Opt-in: shell commands
+
+With `"shareCommands": true` in `~/.agent-office-3d/config.json`, the hook also sends, for `Bash` and
+`PowerShell` calls before they run (`PreToolUse` only), the **first line** of the command, at most 160
+characters, with a second `…` when more lines follow. Likely secrets are masked as `***` before anything
+leaves the process: URL credentials, `Authorization`/`Bearer` values, `--password`/`--token`-style flags,
+`NAME=value` pairs whose name looks secret, `curl -u`, well-known token shapes (GitHub, Slack, AWS, JWT,
+`sk-…`) and long opaque strings. **The masking is best effort, not a guarantee**: a command can still
+contain something sensitive it does not recognise. It is **off** by default, stays on `127.0.0.1`, is kept
+in memory only (shown in the agent panel's terminal) and is never written to disk.
 
 ## What the service keeps
 

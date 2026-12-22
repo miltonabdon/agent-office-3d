@@ -337,3 +337,71 @@ describe('fixture replay: real Claude Code 2.1.336 session with 3 parallel subag
     }
   });
 });
+
+describe('opt-in command sharing (shareCommands)', () => {
+  const bash = (command: string, hook = 'PreToolUse', tool = 'Bash') => ({
+    session_id: SID,
+    hook_event_name: hook,
+    tool_name: tool,
+    tool_input: { command },
+  });
+
+  it('sends nothing by default', () => {
+    expect(sanitizePayload(bash('npm test'))?.tool_detail).toBeUndefined();
+    expect(sanitizePayload(bash('npm test'), { shareFileNames: true })?.tool_detail).toBeUndefined();
+  });
+
+  it('sends only the first line, with an ellipsis when more lines follow', () => {
+    expect(sanitizePayload(bash('npm test'), { shareCommands: true })?.tool_detail).toEqual({ command: 'npm test' });
+    expect(sanitizePayload(bash('cat <<EOF\nline2\nEOF'), { shareCommands: true })?.tool_detail).toEqual({ command: 'cat <<EOF …' });
+  });
+
+  it('caps the length', () => {
+    const d = sanitizePayload(bash(`echo ${'a'.repeat(300)}`), { shareCommands: true })?.tool_detail as { command: string };
+    expect(Array.from(d.command).length).toBeLessThanOrEqual(160);
+  });
+
+  it('only for Bash/PowerShell on PreToolUse', () => {
+    expect(sanitizePayload(bash('ls', 'PostToolUse'), { shareCommands: true })?.tool_detail).toBeUndefined();
+    expect(sanitizePayload(bash('ls', 'PreToolUse', 'Read'), { shareCommands: true })?.tool_detail).toBeUndefined();
+    expect(sanitizePayload(bash('dir', 'PreToolUse', 'PowerShell'), { shareCommands: true })?.tool_detail).toEqual({ command: 'dir' });
+  });
+
+  it.each([
+    ['curl -H "Authorization: Bearer abc123def456ghi" https://x.io', 'abc123def456ghi'],
+    ['API_KEY=supersecret npm test', 'supersecret'],
+    ['git clone https://user:hunter2@github.com/a/b', 'hunter2'],
+    ['mysql --password=hunter2 db', 'hunter2'],
+    ['echo ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'abcdefghijklmnopqrstuvwxyz0123456789'],
+    ['curl -u bob:pass123 https://a', 'pass123'],
+    ['aws s3 ls --profile x AKIAABCDEFGHIJKLMNOP', 'AKIAABCDEFGHIJKLMNOP'],
+  ])('masks secrets in %s', (cmd, secret) => {
+    const json = JSON.stringify(sanitizePayload(bash(cmd), { shareCommands: true }));
+    expect(json).not.toContain(secret);
+    expect(json).toContain('***');
+  });
+
+  it('the service keeps the command on tool.start of Bash only', () => {
+    const start = one({ session_id: SID, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_detail: { command: 'npm test' } });
+    expect(start.command).toBe('npm test');
+    const read = one({ session_id: SID, hook_event_name: 'PreToolUse', tool_name: 'Read', tool_detail: { command: 'npm test' } });
+    expect(read.command).toBeUndefined();
+    const end = one({ session_id: SID, hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_detail: { command: 'npm test' } });
+    expect(end.command).toBeUndefined();
+  });
+
+  it('a raw, unsanitized command posted directly is not read', () => {
+    const ev = one({ session_id: SID, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'echo TOPSECRET' } });
+    expect(JSON.stringify(ev)).not.toContain('TOPSECRET');
+  });
+
+  it('the engine puts the command in the tool.start activity params only', () => {
+    const engine = new OfficeEngine();
+    const base = { provider: 'claude-code' as const, sessionId: SID, ts: NOW };
+    engine.ingest({ ...base, kind: 'tool.start', toolName: 'Bash', command: 'npm test' });
+    engine.ingest({ ...base, ts: NOW + 1, kind: 'tool.end', toolName: 'Bash', command: 'npm test' });
+    const acts = engine.snapshot().activity.filter((a) => a.params?.tool === 'Bash');
+    expect(acts.some((a) => a.params?.command === 'npm test')).toBe(true);
+    expect(acts.filter((a) => a.kind === 'tool.end').every((a) => a.params?.command === undefined)).toBe(true);
+  });
+});

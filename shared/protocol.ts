@@ -80,6 +80,8 @@ export interface NormalizedEvent {
   toolUseId?: string;
   /** Short, privacy-safe, human readable detail (e.g. subagent task description). Max 120 chars. */
   detail?: string;
+  /** Opt-in (`shareCommands`): first line of a Bash/PowerShell command, secrets masked, max ~160 chars. Only on `tool.start`. */
+  command?: string;
   /** For tool.start of a subagent-launching tool (Claude Code "Agent"/"Task"): requested subagent type. */
   subagentType?: string;
   /** notification: provider notification type (Claude Code: notification_type). */

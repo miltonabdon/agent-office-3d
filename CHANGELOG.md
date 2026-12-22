@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Opt-in command sharing (`shareCommands`)**: with `"shareCommands": true` in `config.json` (off by default) the hook sends the first line of each `Bash`/`PowerShell` command (max 160 chars, likely secrets masked as `***`, best effort) on `PreToolUse`, and the agent panel's Matrix terminal shows the real commands. `redactCommand` in `hook.mjs`, `command` on `NormalizedEvent`, kept in memory only. Docs: privacy, README (EN/pt-BR), integration guide, example config.
 - **Matrix terminal in the agent panel**: a green terminal with falling glyphs and the agent's latest actions (`$ Using Bash`, errors in red), newest line typing in. Uses only activity the service already exposes (tool names, states); command lines are still never sent. Static under reduced motion or with animations off. Pure helpers + tests in `src/app/matrix.ts`.
 - **Name/look coherence**: default female series names never get a beard or a male-coded cut, male names never get a bun or long straight hair (`src/office/characters/presentation.ts`). Default agent names now come from the Silicon Valley cast.
 - **Character names (opt-in)**: Settings toggle "Character names" (off by default, persisted and sanitised, EN + pt-BR) shows a character first name per role next to the role in the cast card and in the expanded name tag. Pure table + `castNameFor` in `src/state/castNames.ts`, with tests.

@@ -98,6 +98,10 @@ Optional: set `"shareFileNames": true` in `~/.agent-office-3d/config.json` to al
 name only** (e.g. `app.ts`, never the folder) for `Read`, `Edit`, `MultiEdit`, `Write` and
 `NotebookEdit`. It is off by default.
 
+Optional: set `"shareCommands": true` to also send the **first line** of each `Bash` / `PowerShell`
+command (max 160 characters, likely secrets masked as `***`, best effort) for the terminal in the agent
+panel. Off by default; see [privacy](privacy.md).
+
 The service listens on `127.0.0.1` only. Posting events requires the random token stored in
 `~/.agent-office-3d/config.json` (created by setup, never printed); reads (`/api/state`, `/ws`) are
 limited to loopback `Host` headers and allowed origins.
@@ -182,7 +186,7 @@ backup back over the settings file.
 ## Configuration and environment
 
 `~/.agent-office-3d/config.json` (see [`examples/config.example.json`](../examples/config.example.json)):
-`port` (default 4317), `token` (generated), optional `shareFileNames`.
+`port` (default 4317), `token` (generated), optional `shareFileNames`, optional `shareCommands`.
 
 | Variable | Effect |
 | --- | --- |

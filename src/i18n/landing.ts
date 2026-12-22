@@ -193,7 +193,7 @@ export const landingMessages: Messages = {
     'landing.claude.privacy.sentBody':
       'The hook whitelists these fields, validates each one and drops everything else. The service validates them again.',
     'landing.claude.privacy.detailNote':
-      'tool_detail exists only for the Agent/Task tool: the subagent description (max 100 chars) and type. File names are never sent unless you opt in with "shareFileNames": true, and then only the base name.',
+      'tool_detail exists only for the Agent/Task tool: the subagent description (max 100 chars) and type. File names are never sent unless you opt in with "shareFileNames": true, and then only the base name. Command lines are never sent unless you opt in with "shareCommands": true, and then only the first line, capped, with likely secrets masked.',
     'landing.claude.privacy.neverTitle': 'Never sent',
     'landing.claude.privacy.never.prompts': 'Your prompts',
     'landing.claude.privacy.never.toolInputs': 'Tool inputs: commands, file contents, edits, search patterns, URLs',
@@ -479,7 +479,7 @@ export const landingMessages: Messages = {
     'landing.claude.privacy.sentBody':
       'O hook mantém só estes campos, valida cada um e descarta todo o resto. O serviço valida tudo de novo.',
     'landing.claude.privacy.detailNote':
-      'tool_detail existe apenas para a ferramenta Agent/Task: a descrição do subagente (até 100 caracteres) e o tipo. Nomes de arquivo nunca são enviados, a não ser que você ative "shareFileNames": true — e mesmo assim, só o nome, sem a pasta.',
+      'tool_detail existe apenas para a ferramenta Agent/Task: a descrição do subagente (até 100 caracteres) e o tipo. Nomes de arquivo nunca são enviados, a não ser que você ative "shareFileNames": true — e mesmo assim, só o nome, sem a pasta. Linhas de comando nunca são enviadas, a não ser que você ative "shareCommands": true — e mesmo assim, só a primeira linha, limitada, com prováveis segredos mascarados.',
     'landing.claude.privacy.neverTitle': 'Nunca enviado',
     'landing.claude.privacy.never.prompts': 'Seus prompts',
     'landing.claude.privacy.never.toolInputs': 'Entradas das ferramentas: comandos, conteúdo de arquivos, edições, buscas, URLs',

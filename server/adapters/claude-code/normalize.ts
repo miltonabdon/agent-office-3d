@@ -147,6 +147,10 @@ export function normalizeClaudeCode(body: unknown, receivedAt: number): Normaliz
         const subagentType = cleanString(d.subagent_type, 64);
         if (subagentType) ev.subagentType = subagentType;
       }
+      if (kind === 'tool.start' && (toolName === 'Bash' || toolName === 'PowerShell') && typeof d.command === 'string') {
+        const command = cleanString(d.command, 200);
+        if (command) ev.command = command;
+      }
       if (!ev.detail && typeof d.file === 'string') {
         const file = cleanString(basename(d.file), 120);
         if (file) ev.detail = file;

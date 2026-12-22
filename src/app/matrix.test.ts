@@ -16,6 +16,17 @@ describe('terminalLines', () => {
   });
 });
 
+describe('terminalLines: shared commands', () => {
+  it('shows the command text when the entry carries one, the rendered text otherwise', () => {
+    const lines = terminalLines(
+      [{ ...e('2', 'tool.start'), params: { tool: 'Bash', command: 'npm test' } }, { ...e('1', 'tool.start'), params: { tool: 'Read' } }],
+      () => 'Using Read',
+    );
+    expect(lines.map((l) => l.text)).toEqual(['Using Read', 'npm test']);
+    expect(lines[1].prefix).toBe('$');
+  });
+});
+
 describe('stepDrops', () => {
   it('moves drops down and restarts a fallen drop only on a low roll', () => {
     expect(stepDrops([0, 5], 10, () => 0)).toEqual([1, 6]);

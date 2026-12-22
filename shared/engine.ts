@@ -226,6 +226,7 @@ export class OfficeEngine {
     const params: Record<string, string | number> = {};
     if (e.toolName) params.tool = e.toolName;
     if (e.detail) params.detail = e.detail;
+    if (e.command && e.kind === 'tool.start') params.command = e.command;
     if (e.agentType) params.type = e.agentType;
     let logIt = true;
 

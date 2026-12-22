@@ -10,14 +10,17 @@ export interface TerminalLine {
   level: ActivityEntry['level'];
 }
 
+type TerminalSource = Pick<ActivityEntry, 'id' | 'ts' | 'kind' | 'level'> & { params?: ActivityEntry['params'] };
+
 /**
  * Terminal lines from an agent's recent activity. `recent` is newest-first (as in the detail panel);
  * the result is oldest-first so the newest line sits at the bottom, like a real terminal.
- * Only what the service already exposes is shown (tool names, states): never command lines or arguments.
+ * Shows tool names and states; the real command line appears only when the user opted in
+ * (`shareCommands`), in which case `params.command` is already masked and capped by the hook.
  */
 export function terminalLines(
-  recent: readonly Pick<ActivityEntry, 'id' | 'ts' | 'kind' | 'level'>[],
-  render: (entry: Pick<ActivityEntry, 'id' | 'ts' | 'kind' | 'level'>) => string,
+  recent: readonly TerminalSource[],
+  render: (entry: TerminalSource) => string,
   max = 10,
 ): TerminalLine[] {
   return recent
@@ -26,7 +29,7 @@ export function terminalLines(
       id: e.id,
       ts: e.ts,
       prefix: e.level === 'error' || e.level === 'warning' ? '!' : e.kind === 'tool.start' ? '$' : '>',
-      text: render(e),
+      text: typeof e.params?.command === 'string' ? e.params.command : render(e),
       level: e.level,
     }))
     .reverse();

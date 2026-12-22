@@ -14,7 +14,7 @@ const GREEN = '#3dff7a';
 /**
  * Matrix-style terminal: falling glyphs behind a live feed of the agent's latest actions
  * (tool starts, errors, state changes), newest line typing in at the bottom.
- * Shows only the activity the service already exposes; command lines never reach the browser.
+ * Shows tool names and states; real command lines appear only with the opt-in `shareCommands` (masked by the hook).
  * Static when animations are off or the user prefers reduced motion.
  */
 export function MatrixTerminal({ recent }: { recent: readonly ActivityEntry[] }) {
