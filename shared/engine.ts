@@ -87,7 +87,7 @@ const WAITING_NOTIFICATIONS = new Set([
 export const FRIENDLY_NAMES = [
   'Richard', 'Erlich', 'Gilfoyle', 'Dinesh', 'Jared', 'Monica', 'Gavin', 'Jian-Yang', 'Big Head', 'Laurie',
   'Russ', 'Peter', 'Jack', 'Bachman', 'Ron', 'Carla', 'Denpok', 'Keenan', 'Nelson', 'Fiona',
-  'Cyrus', 'Winnie', 'Ed', 'Doug', 'Hoover', 'Colin', 'Pete', 'Jan', 'Yang', 'Amir',
+  'Cyrus', 'Winnie', 'Ed', 'Doug', 'Hoover', 'Colin', 'Pete', 'Jan', 'Aly', 'Dan',
 ];
 
 /** FNV-1a 32-bit hash. */
