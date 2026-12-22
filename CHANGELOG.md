@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Second place to work: the incubator house (Settings → Place). Agents walk, sit, wander (house and front yard)
+  and are selectable as in the office. Original parody scenery.
+
+### Added
+
 - **Summary mode (`"shareCommands": "summary"`)**: sends only the program and up to two subcommand words (`git commit …`, `npm run test …`), never arguments, so it does not rely on masking secrets. `commandSummary` in `hook.mjs`.
 - **Opt-in command sharing (`shareCommands`)**: with `"shareCommands": true` in `config.json` (off by default) the hook sends the first line of each `Bash`/`PowerShell` command (max 160 chars, likely secrets masked as `***`, best effort) on `PreToolUse`, and the agent panel's Matrix terminal shows the real commands. `redactCommand` in `hook.mjs`, `command` on `NormalizedEvent`, kept in memory only. Docs: privacy, README (EN/pt-BR), integration guide, example config.
 - **Matrix terminal in the agent panel**: a green terminal with falling glyphs and the agent's latest actions (`$ Using Bash`, errors in red), newest line typing in. Uses only activity the service already exposes (tool names, states); command lines are still never sent. Static under reduced motion or with animations off. Pure helpers + tests in `src/app/matrix.ts`.

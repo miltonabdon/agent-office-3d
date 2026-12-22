@@ -7,7 +7,7 @@
  *   runs, then leaves the camera free; never touches followKey)
  * - preview variant: gentle auto-rotation, no wheel zoom / pan (doesn't hijack page scroll)
  */
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -62,10 +62,28 @@ interface Tween {
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function CameraRig() {
+/** How a map is framed. Absent = the office defaults. */
+export interface Framing {
+  target: [number, number, number];
+  azimuth: number;
+  /** Degrees above the floor. */
+  elevation: number;
+  /** Projected size of the diorama in meters. */
+  fitWidth: number;
+  fitHeight: number;
+  homeZoom: number;
+  pan: typeof PAN_BOUNDS;
+}
+
+export function CameraRig({ framing }: { framing?: Framing }) {
   const { crowd, variant } = useScene();
   const preview = variant === 'preview';
-  const home = preview ? PREVIEW_TARGET : DEFAULT_TARGET;
+  const home = useMemo(() => (framing ? new THREE.Vector3(...framing.target) : preview ? PREVIEW_TARGET : DEFAULT_TARGET), [framing, preview]);
+  const homeAzimuth = framing?.azimuth ?? DEFAULT_AZIMUTH;
+  const homePolar = framing ? THREE.MathUtils.degToRad(90 - framing.elevation) : DEFAULT_POLAR;
+  const homeZoom = framing?.homeZoom ?? HOME_ZOOM;
+  const panBounds = framing?.pan ?? PAN_BOUNDS;
+  const fitFor = (w: number, h: number) => (framing ? Math.max(4, Math.min(w / framing.fitWidth, h / framing.fitHeight)) : fitZoom(w, h, preview));
   const controls = useRef<OrbitControlsImpl>(null);
   const camera = useThree((s) => s.camera) as THREE.OrthographicCamera;
   const size = useThree((s) => s.size);
@@ -75,7 +93,7 @@ export function CameraRig() {
   const cameraCommand = useOfficeStore((s) => s.cameraCommand);
   const reduced = useReducedMotion();
 
-  const fit = useRef(fitZoom(size.width, size.height, preview));
+  const fit = useRef(fitFor(size.width, size.height));
   const tween = useRef<Tween | null>(null);
   const handledNonce = useRef(useOfficeStore.getState().cameraCommand?.nonce ?? 0);
   const tmp = useRef({ v: new THREE.Vector3(), s: new THREE.Spherical(), desired: new THREE.Vector3() });
@@ -83,13 +101,13 @@ export function CameraRig() {
 
   // Initial placement.
   useLayoutEffect(() => {
-    const z = fitZoom(size.width, size.height, preview);
+    const z = fitFor(size.width, size.height);
     fit.current = z;
-    camera.zoom = preview ? z : z * HOME_ZOOM;
+    camera.zoom = preview ? z : z * homeZoom;
     camera.userData.baseZoom = z;
     camera.near = 0.1;
     camera.far = 400;
-    placeCamera(camera, home, DEFAULT_AZIMUTH, DEFAULT_POLAR);
+    placeCamera(camera, home, homeAzimuth, homePolar);
     camera.updateProjectionMatrix();
     controls.current?.target.copy(home);
     controls.current?.update();
@@ -99,7 +117,7 @@ export function CameraRig() {
 
   // Debug scenes (demo only): frame a prop (`#/office?demo=1&debug=props&focus=pizza`) or the cast row (`&debug=cast`) once.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || framing) return; // debug focus coordinates are office-only
     const focus = parseDebugCamera(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
     if (!focus) return;
     // OrbitControls may not be attached on the first effect pass: retry for a few frames.
@@ -121,7 +139,7 @@ export function CameraRig() {
 
   // Keep framing proportional on resize.
   useEffect(() => {
-    const next = fitZoom(size.width, size.height, preview);
+    const next = fitFor(size.width, size.height);
     const prev = fit.current;
     if (Math.abs(next - prev) < 1e-3) return;
     fit.current = next;
@@ -129,6 +147,7 @@ export function CameraRig() {
     camera.zoom = clamp(camera.zoom * (next / prev), next * 0.6, next * 5);
     camera.updateProjectionMatrix();
     invalidate();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fitFor derives from framing and preview
   }, [size.width, size.height, preview, camera, invalidate]);
 
   // Bounded pan: clamp the orbit target (and shift the camera with it).
@@ -137,8 +156,8 @@ export function CameraRig() {
     if (!c) return;
     const onChange = () => {
       const t = c.target;
-      const cx = clamp(t.x, PAN_BOUNDS.minX, PAN_BOUNDS.maxX);
-      const cz = clamp(t.z, PAN_BOUNDS.minZ, PAN_BOUNDS.maxZ);
+      const cx = clamp(t.x, panBounds.minX, panBounds.maxX);
+      const cz = clamp(t.z, panBounds.minZ, panBounds.maxZ);
       const cy = clamp(t.y, 0, 2);
       if (cx !== t.x || cy !== t.y || cz !== t.z) {
         camera.position.x += cx - t.x;
@@ -149,7 +168,7 @@ export function CameraRig() {
     };
     c.addEventListener('change', onChange);
     return () => c.removeEventListener('change', onChange);
-  }, [camera]);
+  }, [camera, panBounds]);
 
   const startTween = (to: Partial<Tween['to']>, dur = 0.7, track?: string) => {
     const c = controls.current;
@@ -193,7 +212,7 @@ export function CameraRig() {
     switch (type) {
       case 'reset':
         useOfficeStore.getState().follow(null);
-        startTween({ target: home.clone(), az: nearestAngle(az, DEFAULT_AZIMUTH), polar: DEFAULT_POLAR, zoom: preview ? f : f * HOME_ZOOM }, 0.9);
+        startTween({ target: home.clone(), az: nearestAngle(az, homeAzimuth), polar: homePolar, zoom: preview ? f : f * homeZoom }, 0.9);
         break;
       case 'zoomIn':
         startTween({ zoom: clamp(camera.zoom * 1.35, zoomMin, zoomMax) }, 0.35);
@@ -254,8 +273,8 @@ export function CameraRig() {
       if (tracked) tw.to.target.set(tracked.x, 0.6, tracked.z);
       const { desired } = tmp.current;
       desired.lerpVectors(tw.from.target, tw.to.target, k);
-      desired.x = clamp(desired.x, PAN_BOUNDS.minX, PAN_BOUNDS.maxX);
-      desired.z = clamp(desired.z, PAN_BOUNDS.minZ, PAN_BOUNDS.maxZ);
+      desired.x = clamp(desired.x, panBounds.minX, panBounds.maxX);
+      desired.z = clamp(desired.z, panBounds.minZ, panBounds.maxZ);
       c.target.copy(desired);
       placeCamera(camera, desired, tw.from.az + (tw.to.az - tw.from.az) * k, tw.from.polar + (tw.to.polar - tw.from.polar) * k);
       camera.zoom = tw.from.zoom + (tw.to.zoom - tw.from.zoom) * k;
@@ -268,7 +287,7 @@ export function CameraRig() {
     const sim = fk ? crowd.get(fk) : undefined;
     if (sim) {
       const { desired } = tmp.current;
-      desired.set(clamp(sim.x, PAN_BOUNDS.minX, PAN_BOUNDS.maxX), 0.6, clamp(sim.z, PAN_BOUNDS.minZ, PAN_BOUNDS.maxZ));
+      desired.set(clamp(sim.x, panBounds.minX, panBounds.maxX), 0.6, clamp(sim.z, panBounds.minZ, panBounds.maxZ));
       const nx = damp(c.target.x, desired.x, 4, delta);
       const ny = damp(c.target.y, desired.y, 4, delta);
       const nz = damp(c.target.z, desired.z, 4, delta);

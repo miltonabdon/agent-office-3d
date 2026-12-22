@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useOfficeStore } from '../state/store.ts';
 import { CameraRig } from './camera/CameraRig.tsx';
 import { Characters } from './characters/Characters.tsx';
@@ -17,10 +18,19 @@ import { Lights } from './Lights.tsx';
 import { BACKGROUND } from './materials.ts';
 import { useScene } from './runtime.ts';
 
+// Loaded only when the house map is chosen.
+const HouseScene = lazy(() => import('./house/HouseScene.tsx').then((m) => ({ default: m.HouseScene })));
+
 /** The whole office diorama. Must be rendered inside <Canvas> with a SceneContext provider. */
 export function Scene() {
-  const { config, variant } = useScene();
+  const { crowd, config, variant } = useScene();
   const deselect = () => useOfficeStore.getState().select(null);
+  if (crowd.map.id === 'house')
+    return (
+      <Suspense fallback={null}>
+        <HouseScene />
+      </Suspense>
+    );
   return (
     <>
       <color attach="background" args={[BACKGROUND]} />

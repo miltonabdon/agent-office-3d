@@ -1,0 +1,169 @@
+/**
+ * The incubator-house map: its own scenery, lights and post effects, with the same walking characters, camera
+ * controls and selection as the office. Chosen in Settings (or `#/office?demo=1&map=house`).
+ */
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
+import * as THREE from 'three';
+import { useOfficeStore } from '../../state/store.ts';
+import { CameraRig, type Framing } from '../camera/CameraRig.tsx';
+import { Characters } from '../characters/Characters.tsx';
+import { Kit } from '../furniture/kit.ts';
+import { useScene } from '../runtime.ts';
+import { SKINS } from '../skins.ts';
+import { tileTexture, woodFloorTexture } from '../textures.ts';
+import { buildHouse, cableCurves, SCREENS } from './build.ts';
+import { HOUSE, PLACES, SPLIT_X, SPLIT_Z } from './layout.ts';
+import { codeTexture, concreteTexture, signTexture, whiteboardTexture } from './textures.ts';
+
+const FRAMING: Framing = {
+  target: [-0.2, 0.3, 1.4],
+  azimuth: Math.PI / 6,
+  elevation: 35,
+  fitWidth: 21,
+  fitHeight: 15,
+  homeZoom: 1.05,
+  pan: { minX: -8, maxX: 8, minZ: -6, maxZ: 9 },
+};
+
+const TONE: Record<string, string> = { working: '#2ea043', waiting: '#d29922', error: '#f85149' };
+
+/** Monitor faces; the title bar follows the state of whoever owns the desk. */
+function Screens() {
+  const { crowd } = useScene();
+  const meshes = useRef<(THREE.Mesh | null)[]>([]);
+  useFrame(() => {
+    SCREENS.forEach((s, i) => {
+      const material = meshes.current[i]?.material as THREE.MeshBasicMaterial | undefined;
+      if (!material) return;
+      const tone = TONE[crowd.deskOwner(s.index)?.state ?? ''] ?? '#30363d';
+      const map = codeTexture(s.index, tone);
+      if (material.map !== map) material.map = map;
+    });
+  });
+  return (
+    <>
+      {SCREENS.map((s, i) => (
+        <mesh key={s.index} ref={(m) => void (meshes.current[i] = m)} position={[s.x, s.y, s.z]} rotation={[0, s.yaw, 0]}>
+          <planeGeometry args={[0.62, 0.38]} />
+          <meshBasicMaterial map={codeTexture(s.index, '#30363d')} toneMapped={false} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+function Panel({ map, w, h, position, yaw = 0 }: { map: THREE.Texture; w: number; h: number; position: [number, number, number]; yaw?: number }) {
+  return (
+    <mesh position={position} rotation={[0, yaw, 0]}>
+      <planeGeometry args={[w, h]} />
+      <meshStandardMaterial map={map} roughness={0.6} />
+    </mesh>
+  );
+}
+
+function FloorPlane({ map, x0, x1, z0, z1, y, repeat }: { map: THREE.Texture; x0: number; x1: number; z0: number; z1: number; y: number; repeat: [number, number] }) {
+  const tex = useMemo(() => {
+    const t = map.clone();
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(...repeat);
+    t.needsUpdate = true;
+    return t;
+  }, [map, repeat]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  // Click on empty floor (not after a drag) clears the selection.
+  const onClick = (e: ThreeEvent<MouseEvent>) => {
+    if (e.delta <= 6) useOfficeStore.getState().select(null);
+  };
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(x0 + x1) / 2, y, (z0 + z1) / 2]} receiveShadow onClick={onClick}>
+      <planeGeometry args={[x1 - x0, z1 - z0]} />
+      <meshStandardMaterial map={tex} roughness={0.75} />
+    </mesh>
+  );
+}
+
+const ONE: [number, number] = [1, 1];
+const TWO: [number, number] = [2, 2];
+
+export function HouseScene() {
+  const { config, variant } = useScene();
+
+  const meshes = useMemo(() => {
+    const kit = new Kit({ detail: config.detail, glow: config.glow });
+    buildHouse(kit);
+    return kit.build();
+  }, [config.detail, config.glow]);
+  useEffect(() => () => meshes.forEach((m) => m.dispose()), [meshes]);
+
+  const cables = useMemo(() => cableCurves().map((c) => ({ color: c.color, geometry: new THREE.TubeGeometry(c.curve, 80, 0.022, 6) })), []);
+  useEffect(() => () => cables.forEach((c) => c.geometry.dispose()), [cables]);
+
+  const floors = useMemo(() => ({ wood: woodFloorTexture(SKINS['pied-piper']), tile: tileTexture(), concrete: concreteTexture() }), []);
+  const rack = PLACES.racks[0];
+  const board = PLACES.whiteboard;
+
+  return (
+    <>
+      <color attach="background" args={['#a9cbe6']} />
+      <CameraRig framing={FRAMING} />
+
+      <hemisphereLight args={['#dcecff', '#6b4a32', 0.85]} />
+      <directionalLight
+        position={[-14, 10, -5]}
+        intensity={3.4}
+        color="#ffc27a"
+        castShadow={config.shadows}
+        shadow-mapSize={[config.shadowMapSize, config.shadowMapSize]}
+        shadow-camera-left={-16}
+        shadow-camera-right={16}
+        shadow-camera-top={16}
+        shadow-camera-bottom={-16}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+      />
+      <directionalLight position={[9, 12, 12]} intensity={1.0} color="#e4eeff" />
+      {config.pointLights && (
+        <>
+          <pointLight position={[PLACES.floorLamp.x + 0.3, 1.55, PLACES.floorLamp.z - 0.3]} intensity={5} distance={5} color="#ffb35c" />
+          <pointLight position={[-4.3, 1.9, -4.6]} intensity={3} distance={4.5} color="#8fc0ff" />
+          <pointLight position={[6.2, 1.4, 0.2]} intensity={5} distance={4.5} color="#4dffa0" />
+          <pointLight position={[PLACES.table.x, 2.3, PLACES.table.z]} intensity={5} distance={5} color="#ffd9a0" />
+        </>
+      )}
+
+      {meshes.map((m) => (
+        <primitive key={m.uuid} object={m} />
+      ))}
+      <FloorPlane map={floors.wood} x0={HOUSE.minX} x1={SPLIT_X} z0={HOUSE.minZ} z1={HOUSE.maxZ} y={0} repeat={ONE} />
+      <FloorPlane map={floors.tile} x0={SPLIT_X} x1={HOUSE.maxX} z0={HOUSE.minZ} z1={SPLIT_Z} y={0.001} repeat={TWO} />
+      <FloorPlane map={floors.concrete} x0={SPLIT_X} x1={HOUSE.maxX} z0={SPLIT_Z} z1={HOUSE.maxZ} y={0.001} repeat={ONE} />
+      {cables.map((c, i) => (
+        <mesh key={i} geometry={c.geometry} castShadow>
+          <meshStandardMaterial color={c.color} roughness={0.5} />
+        </mesh>
+      ))}
+
+      <Screens />
+      <Panel map={whiteboardTexture()} w={board.w - 0.1} h={1.14} position={[board.x, 1.25, board.z + 0.03]} />
+      <Panel map={signTexture('PIED PIPER', '#14301f', '#9df0a8')} w={2.4} h={0.9} position={[1.0, 2.05, HOUSE.minZ + 0.02]} />
+      <Panel map={signTexture('MIDDLE-OUT', '#f4eee2', '#2458b8')} w={1.5} h={0.56} position={[-3.4, 2.15, HOUSE.minZ + 0.02]} />
+      <Panel map={signTexture('INCUBADORA', '#7a2e24', '#ffe2b0')} w={1.8} h={0.68} position={[HOUSE.minX + 0.03, 2.3, -0.2]} yaw={Math.PI / 2} />
+      <Panel map={signTexture('ANTON', '#f4eee2', '#8a2f2a')} w={0.38} h={0.13} position={[rack.x + 0.18, 1.96, rack.z + 0.33]} />
+
+      <Characters />
+
+      {config.postFx && (
+        <EffectComposer multisampling={0}>
+          <N8AO halfRes aoRadius={0.7} intensity={3} distanceFalloff={0.8} />
+          <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={0.6} radius={0.7} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+          <Vignette offset={0.3} darkness={variant === 'app' ? 0.45 : 0} />
+          <SMAA />
+        </EffectComposer>
+      )}
+    </>
+  );
+}

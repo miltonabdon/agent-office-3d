@@ -57,6 +57,8 @@ export interface Settings {
   eventEffects: boolean;
   /** Office skin (palette + lighting + a few props); unknown values sanitise to `default`. */
   skin: SkinId;
+  /** Which place the agents work in; unknown values sanitise to `office`. */
+  map: 'office' | 'house';
 }
 
 export interface Filters {
@@ -169,6 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
   titleCard: false,
   eventEffects: false,
   skin: 'pied-piper',
+  map: 'office',
 };
 
 function loadSettings(): Settings {
@@ -210,6 +213,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     titleCard: bool(r.titleCard, base.titleCard),
     eventEffects: bool(r.eventEffects, base.eventEffects),
     skin: r.skin === undefined ? base.skin : sanitizeSkinId(r.skin),
+    map: r.map === undefined ? base.map : r.map === 'house' ? 'house' : 'office',
   };
 }
 

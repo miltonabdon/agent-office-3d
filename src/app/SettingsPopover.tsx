@@ -193,6 +193,20 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className={row}>
+          <span className={label}>{t('app.settings.map')}</span>
+          <Segmented<'office' | 'house'>
+            size="sm"
+            label={t('app.settings.map')}
+            value={settings.map}
+            onChange={(map) => update({ map })}
+            options={[
+              { value: 'office', label: t('app.settings.map.office') },
+              { value: 'house', label: t('app.settings.map.house') },
+            ]}
+          />
+        </div>
+
+        <div className={row}>
           <span className={label}>{t('app.settings.skin')}</span>
           <Segmented<SkinId>
             size="sm"

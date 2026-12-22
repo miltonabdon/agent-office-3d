@@ -89,6 +89,9 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const body = useMemo(() => outfitBody(look, mats), [look, mats]);
   useEffect(() => () => disposeMats(mats), [mats]);
   const baseScale = CHARACTER_SCALE * look.height * (agent.kind === 'subagent' ? SUBAGENT_SCALE : 1);
+  const build = crowd.map.builds?.[roleId];
+  const wide = build?.w ?? 1;
+  const tall = build?.h ?? 1;
 
   const rig = useMemo(
     () => ({
@@ -194,7 +197,8 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     root.position.set(s.x, 0, s.z);
     root.rotation.y = s.yaw;
     const ap = animate ? easeOutBack(clamp(s.appear, 0, 1)) : 1;
-    figure.scale.setScalar(baseScale * (0.55 + 0.45 * ap));
+    const grow = baseScale * (0.55 + 0.45 * ap);
+    figure.scale.set(grow * wide, grow * tall, grow * wide);
 
     // ---- walk pose (P) ---------------------------------------------------------
     const P = neutral(st.p);
@@ -405,7 +409,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
 
     // ---- sitting ----------------------------------------------------------------
     const sit = smooth(clamp(s.sit, 0, 1));
-    const seatOffset = (s.seatY + 0.05) / baseScale - HIP_Y;
+    const seatOffset = (s.seatY + 0.05) / (baseScale * tall) - HIP_Y;
     P.legL = lerp(P.legL, -1.45, sit);
     P.legR = lerp(P.legR, -1.45, sit);
     P.bodyY += sit * seatOffset;
@@ -643,7 +647,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             </group>
           </group>
           {/* head */}
-          <group ref={rig.head} position={[0, NECK_Y, 0]}>
+          <group ref={rig.head} position={[0, NECK_Y, 0]} scale={build ? [build.head / build.w, build.head / build.h, build.head / build.w] : 1}>
             <mesh geometry={g.head} material={mats.skin} position={[0, headY, 0]} scale={[1, 0.95, 0.96]} castShadow={shadows} />
             {/* face */}
             <group ref={rig.eyeL} position={[0.09, headY + 0.035, HEAD_R * 0.93]}>
@@ -656,6 +660,13 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             </group>
             <mesh geometry={g.sphere} material={mats.cheek} position={[0.15, headY - 0.04, HEAD_R * 0.84]} scale={[0.04, 0.024, 0.012]} />
             <mesh geometry={g.sphere} material={mats.cheek} position={[-0.15, headY - 0.04, HEAD_R * 0.84]} scale={[0.04, 0.024, 0.012]} />
+            {build && (
+              <>
+                <mesh geometry={g.box} material={mats.dark} position={[0.09, headY + 0.11, HEAD_R * 0.9]} rotation={[0, 0.3, 0.1]} scale={[0.085, 0.018, 0.02]} />
+                <mesh geometry={g.box} material={mats.dark} position={[-0.09, headY + 0.11, HEAD_R * 0.9]} rotation={[0, -0.3, -0.1]} scale={[0.085, 0.018, 0.02]} />
+                <mesh geometry={g.sphere} material={mats.skin} position={[0, headY - 0.015, HEAD_R * 0.98]} scale={[0.032, 0.045, 0.035]} />
+              </>
+            )}
             <mesh geometry={g.smile} material={mats.dark} position={[0, headY - 0.06, HEAD_R * 0.95]} rotation={[0, 0, Math.PI]} />
             <Hair look={hairLook} mats={mats} headY={headY} capRot={hairCapRot} />
             {gear.has('earpiece') && (
@@ -697,9 +708,9 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
           ))}
         </group>
       </group>
-      <Confetti sim={sim} height={1.5 * baseScale} />
-      <QuoteBubble agentKey={agent.key} y={2.0 * baseScale + 0.04} />
-      {showLabels && <AgentLabel agent={agent} sim={sim} selected={selected} hovered={hovered} y={2.0 * baseScale + 0.04} />}
+      <Confetti sim={sim} height={1.5 * baseScale * tall} />
+      <QuoteBubble agentKey={agent.key} y={2.0 * baseScale * tall + 0.04} />
+      {showLabels && <AgentLabel agent={agent} sim={sim} selected={selected} hovered={hovered} y={2.0 * baseScale * tall + 0.04} />}
     </group>
   );
 });

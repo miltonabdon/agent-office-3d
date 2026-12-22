@@ -16,10 +16,37 @@
  *   (removed)    -> walk out through the door and fade away
  */
 import type { AgentState } from '../../../shared/protocol.ts';
-import { DESKS, DOOR, EXIT_SPOTS, POIS, PING_PONG_POIS, yawDir, type Poi, type PoiActivity, type Vec2 } from '../layout.ts';
+import { DESKS, DOOR, EXIT_SPOTS, FLOOR, OBSTACLES, POIS, PING_PONG_POIS, yawDir, type DeskLayout, type Poi, type PoiActivity, type Rect, type Vec2 } from '../layout.ts';
+import type { RoleId } from '../../state/roles.ts';
 import { findPath } from '../nav/astar.ts';
 import type { NavGrid } from '../nav/grid.ts';
 import { angleDelta, approach, clamp, hashString, mulberry32, pickWeighted, randRange } from '../util/random.ts';
+
+/** Everything the simulation (and the camera / characters) needs to know about a map. */
+export interface CrowdLayout {
+  id: 'office' | 'house';
+  bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
+  obstacles: Rect[];
+  desks: DeskLayout[];
+  door: { spawn: Vec2; outside: Vec2 };
+  exitSpots: Vec2[];
+  /** Fallback standing area when every exit spot is taken. */
+  exitAnchor: Vec2;
+  pois: Poi[];
+  /** Per-role silhouette multipliers; absent = default proportions. */
+  builds?: Record<RoleId, { w: number; h: number; head: number }>;
+}
+
+export const OFFICE_MAP: CrowdLayout = {
+  id: 'office',
+  bounds: FLOOR,
+  obstacles: OBSTACLES,
+  desks: DESKS,
+  door: DOOR,
+  exitSpots: EXIT_SPOTS,
+  exitAnchor: { x: -10.5, z: -1.6 },
+  pois: POIS,
+};
 
 export type Activity =
   | 'idle'
@@ -83,8 +110,8 @@ export class AgentSim<T extends CrowdAgent = CrowdAgent> {
   readonly seed: number;
 
   // Public pose data consumed by the renderer ---------------------------------
-  x = DOOR.outside.x;
-  z = DOOR.outside.z;
+  x = 0;
+  z = 0;
   yaw = Math.PI / 2;
   speed = 0;
   /** 0 standing .. 1 seated. */
@@ -176,7 +203,10 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
   /** Debug only: agents pinned to a fixed standing spot (key -> spot); they never walk, sit or wander. */
   pinned: ReadonlyMap<string, { x: number; z: number; yaw: number }> | null = null;
 
-  constructor(private readonly grid: NavGrid) {}
+  constructor(
+    private readonly grid: NavGrid,
+    readonly map: CrowdLayout = OFFICE_MAP,
+  ) {}
 
   get size(): number {
     return this.sims.size;
@@ -225,6 +255,8 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
       let s = this.sims.get(a.key);
       if (!s) {
         s = new AgentSim(a);
+        s.x = this.map.door.outside.x;
+        s.z = this.map.door.outside.z;
         this.sims.set(a.key, s);
         changed = true;
         this.spawn(s);
@@ -316,8 +348,8 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
     const at = Math.max(this.time, this.nextSpawnAt);
     s.spawnDelay = at - this.time;
     this.nextSpawnAt = at + 0.8;
-    s.x = DOOR.outside.x;
-    s.z = DOOR.outside.z;
+    s.x = this.map.door.outside.x;
+    s.z = this.map.door.outside.z;
     s.yaw = Math.PI / 2;
     s.pending = this.desiredSpot(s);
     this.reserve(s.pending.res, s.key);
@@ -327,7 +359,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
     s.leaving = true;
     s.leaveTime = 0;
     this.releaseHome(s);
-    const door: Spot = { id: 'door', x: DOOR.spawn.x, z: DOOR.spawn.z, yaw: -Math.PI / 2, seat: null, activity: 'idle', res: null };
+    const door: Spot = { id: 'door', x: this.map.door.spawn.x, z: this.map.door.spawn.z, yaw: -Math.PI / 2, seat: null, activity: 'idle', res: null };
     if (!this.animate) {
       s.phase = 'gone';
       return;
@@ -345,8 +377,8 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
   /* ------------------------------ goal choice ------------------------------ */
 
   private home(s: AgentSim<T>): { seat: Spot; side: Spot; desk: boolean } {
-    if (s.deskIndex >= 0 && s.deskIndex < DESKS.length) {
-      const d = DESKS[s.deskIndex];
+    if (s.deskIndex >= 0 && s.deskIndex < this.map.desks.length) {
+      const d = this.map.desks[s.deskIndex];
       const f = yawDir(d.yaw);
       return {
         desk: true,
@@ -363,13 +395,13 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
       };
     }
     // No desk: reserve an overflow seat (meeting room), else any free seat, else a loiter spot.
-    let poi = s.homeRes ? POIS.find((p) => `poi:${p.id}` === s.homeRes) : undefined;
+    let poi = s.homeRes ? this.map.pois.find((p) => `poi:${p.id}` === s.homeRes) : undefined;
     if (!poi) {
       poi =
-        POIS.find((p) => p.overflow && !this.isReserved(`poi:${p.id}`)) ??
-        POIS.find((p) => p.seat && p.wander && !this.isReserved(`poi:${p.id}`)) ??
-        POIS.find((p) => !this.isReserved(`poi:${p.id}`)) ??
-        POIS[0];
+        this.map.pois.find((p) => p.overflow && !this.isReserved(`poi:${p.id}`)) ??
+        this.map.pois.find((p) => p.seat && p.wander && !this.isReserved(`poi:${p.id}`)) ??
+        this.map.pois.find((p) => !this.isReserved(`poi:${p.id}`)) ??
+        this.map.pois[0];
       s.homeRes = `poi:${poi.id}`;
       this.reservations.set(s.homeRes, s.key);
     }
@@ -447,21 +479,21 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
   private exitSpot(s: AgentSim<T>): Spot {
     const yaw = -Math.PI / 2;
     if (s.spot?.res?.startsWith('exit:') && this.reservedBy(s.spot.res) === s.key) return s.spot;
-    for (let i = 0; i < EXIT_SPOTS.length; i++) {
+    for (let i = 0; i < this.map.exitSpots.length; i++) {
       const res = `exit:${i}`;
       if (!this.isReserved(res)) {
-        const e = EXIT_SPOTS[i];
+        const e = this.map.exitSpots[i];
         return { id: res, x: e.x, z: e.z, yaw, seat: null, activity: 'idle', res };
       }
     }
     // All exit spots taken: stand somewhere free near the door.
     const ang = s.rng() * Math.PI * 2;
-    const p = this.grid.nearestFree(-10.5 + Math.cos(ang) * 1.2, -1.6 + Math.sin(ang) * 1.6) ?? DOOR.spawn;
+    const p = this.grid.nearestFree(this.map.exitAnchor.x + Math.cos(ang) * 1.2, this.map.exitAnchor.z + Math.sin(ang) * 1.6) ?? this.map.door.spawn;
     return { id: `exit:extra:${s.key}`, x: p.x, z: p.z, yaw, seat: null, activity: 'idle', res: null };
   }
 
   private wanderSpot(s: AgentSim<T>): Spot {
-    const candidates = POIS.filter(
+    const candidates = this.map.pois.filter(
       (p) => p.wander && (p.id !== s.lastPoi || !!this.forcePoiPrefix) && !this.isReserved(`poi:${p.id}`) && (!this.forcePoiPrefix || p.id.startsWith(this.forcePoiPrefix)),
     );
     const partnerWaiting = (id: string) => {
@@ -629,7 +661,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
     let moving = false;
     if (s.leaving && s.phase !== 'exiting' && s.phase !== 'gone') {
       s.leaveTime += dt;
-      const nearDoor = Math.hypot(DOOR.spawn.x - s.x, DOOR.spawn.z - s.z) < 0.8;
+      const nearDoor = Math.hypot(this.map.door.spawn.x - s.x, this.map.door.spawn.z - s.z) < 0.8;
       if (nearDoor || s.leaveTime > LEAVE_TIMEOUT) {
         s.sit = 0;
         s.phase = 'exiting';
@@ -644,7 +676,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
           s.appear = 0;
           break;
         }
-        moving = this.moveTowards(s, DOOR.spawn.x, DOOR.spawn.z, dt, false);
+        moving = this.moveTowards(s, this.map.door.spawn.x, this.map.door.spawn.z, dt, false);
         if (!moving) {
           s.phase = 'walking';
           const next = s.pending ?? this.desiredSpot(s);
@@ -758,7 +790,7 @@ export class Crowd<T extends CrowdAgent = CrowdAgent> {
         break;
       }
       case 'exiting': {
-        moving = this.moveTowards(s, DOOR.outside.x, DOOR.outside.z, dt, false);
+        moving = this.moveTowards(s, this.map.door.outside.x, this.map.door.outside.z, dt, false);
         if (!moving || s.fade <= 0.001) s.phase = 'gone';
         break;
       }

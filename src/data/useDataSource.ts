@@ -6,7 +6,7 @@
  */
 import { useEffect } from 'react';
 import { useOfficeStore, type DataMode } from '../state/store.ts';
-import { debugAgents, parseArchetypesOverride, parseCastState, parseDebugScene, parseSkinOverride } from './debug.ts';
+import { debugAgents, parseArchetypesOverride, parseCastState, parseDebugScene, parseMapOverride, parseSkinOverride } from './debug.ts';
 import { DemoSimulator } from './demo.ts';
 import { LiveConnection, liveSocketUrl, setActiveConnection } from './live.ts';
 
@@ -40,10 +40,15 @@ export function useDataSource(mode: DataMode): void {
       const skin = parseSkinOverride(window.location.hash, mode);
       const prevSkin = useOfficeStore.getState().settings.skin;
       if (skin !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, skin } }));
+      // `map=house`: same again.
+      const map = parseMapOverride(window.location.hash, mode);
+      const prevMap = useOfficeStore.getState().settings.map;
+      if (map !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, map } }));
       if (scene) for (const a of debugAgents(scene, Date.now(), parseCastState(window.location.hash, mode))) store.upsertAgent(a);
       return () => {
         if (archetypes !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, archetypes: prevArchetypes } }));
         if (skin !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, skin: prevSkin } }));
+        if (map !== null) useOfficeStore.setState((s) => ({ settings: { ...s.settings, map: prevMap } }));
         sim.dispose();
         useOfficeStore.getState().clearAll();
       };

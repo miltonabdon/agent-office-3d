@@ -185,3 +185,10 @@ export function parseForcedEffect(hash: string, mode: 'demo' | 'live'): 'error' 
   if (params.get('fx') === 'score') return 'score';
   return null;
 }
+
+/** Demo-only map preview: `#/office?demo=1&map=house`. */
+export function parseMapOverride(hash: string, mode: 'demo' | 'live'): 'office' | 'house' | null {
+  if (mode !== 'demo') return null;
+  const value = new URLSearchParams(hash.split('?')[1] ?? '').get('map');
+  return value === 'office' || value === 'house' ? value : null;
+}

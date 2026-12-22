@@ -9,10 +9,11 @@ import * as THREE from 'three';
 import type { AgentSnapshot } from '../../shared/protocol.ts';
 import { useLocale } from '../i18n/index.ts';
 import { useOfficeStore } from '../state/store.ts';
-import { Crowd } from './characters/crowd.ts';
+import { Crowd, OFFICE_MAP, type CrowdLayout } from './characters/crowd.ts';
 import { castPins, hashIsDemo, parseDebugScene } from '../data/debug.ts';
 import { FrameLimiter } from './FrameLimiter.tsx';
 import { BACKGROUND } from './materials.ts';
+import { HOUSE_MAP } from './house/layout.ts';
 import { getNavGrid } from './nav/index.ts';
 import { qualityConfig, SceneContext, type SceneCtx, type Variant } from './runtime.ts';
 import { Scene } from './Scene.tsx';
@@ -79,14 +80,23 @@ class SceneErrorBoundary extends Component<BoundaryProps, { error: Error | null 
   }
 }
 
-export default function OfficeCanvas({ variant, className }: OfficeCanvasProps) {
+/** The map in effect comes from the settings; the landing preview always shows the office. */
+export default function OfficeCanvas(props: OfficeCanvasProps) {
+  const setting = useOfficeStore((s) => s.settings.map);
+  const map = props.variant === 'app' && setting === 'house' ? HOUSE_MAP : OFFICE_MAP;
+  // Keyed so that switching maps rebuilds the crowd, the navigation grid and the canvas.
+  return <MapCanvas key={map.id} map={map} {...props} />;
+}
+
+function MapCanvas({ variant, className, map }: OfficeCanvasProps & { map: CrowdLayout }) {
   const quality = useOfficeStore((s) => s.settings.quality);
   const locale = useLocale();
   const config = useMemo(() => qualityConfig(quality), [quality]);
   // One crowd per OfficeCanvas: survives quality changes (canvas remount) and store updates.
   const [crowd] = useState(() => {
-    const c = new Crowd<AgentSnapshot>(getNavGrid());
-    const scene = parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
+    const c = new Crowd<AgentSnapshot>(getNavGrid(map), map);
+    // Debug scenes use office coordinates.
+    const scene = map.id === 'office' ? parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live') : null;
     c.forcePoiPrefix = scene === 'vr' ? 'vr-' : scene === 'meditate' ? 'meditate' : scene === 'eat' ? 'pizza' : null;
     c.pinned = castPins(scene);
     return c;

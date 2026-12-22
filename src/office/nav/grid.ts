@@ -10,6 +10,7 @@ export interface NavGridOptions {
   cellSize?: number;
   radius?: number;
   obstacles?: Rect[];
+  bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
 }
 
 export class NavGrid {
@@ -25,17 +26,18 @@ export class NavGrid {
     this.cell = opts.cellSize ?? 0.2;
     const radius = opts.radius ?? AGENT_RADIUS;
     const obstacles = opts.obstacles ?? OBSTACLES;
-    this.originX = FLOOR.minX;
-    this.originZ = FLOOR.minZ;
-    this.cols = Math.round((FLOOR.maxX - FLOOR.minX) / this.cell);
-    this.rows = Math.round((FLOOR.maxZ - FLOOR.minZ) / this.cell);
+    const floor = opts.bounds ?? FLOOR;
+    this.originX = floor.minX;
+    this.originZ = floor.minZ;
+    this.cols = Math.round((floor.maxX - floor.minX) / this.cell);
+    this.rows = Math.round((floor.maxZ - floor.minZ) / this.cell);
     this.blocked = new Uint8Array(this.cols * this.rows);
 
     // Walls are on the min sides (inner faces at FLOOR.minX / FLOOR.minZ); front sides are open.
-    const minX = FLOOR.minX + radius;
-    const minZ = FLOOR.minZ + radius;
-    const maxX = FLOOR.maxX - FRONT_EDGE_MARGIN;
-    const maxZ = FLOOR.maxZ - FRONT_EDGE_MARGIN;
+    const minX = floor.minX + radius;
+    const minZ = floor.minZ + radius;
+    const maxX = floor.maxX - FRONT_EDGE_MARGIN;
+    const maxZ = floor.maxZ - FRONT_EDGE_MARGIN;
 
     for (let r = 0; r < this.rows; r++) {
       const z = this.originZ + (r + 0.5) * this.cell;

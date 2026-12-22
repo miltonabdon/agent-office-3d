@@ -81,6 +81,9 @@ export const appMessages: Messages = {
     'app.settings.castNames': 'Character names',
     'app.settings.castNames.hint': 'Show a character first name next to each role (parody easter egg).',
     // --- /archetypes (T1.5) ---
+    'app.settings.map': 'Place',
+    'app.settings.map.office': 'Office',
+    'app.settings.map.house': 'Incubator house',
     'app.settings.skin': 'Office skin',
     'app.settings.skin.default': 'Default',
     'app.settings.skin.pied-piper': 'Pied Piper',
@@ -409,6 +412,9 @@ export const appMessages: Messages = {
     'app.settings.castNames': 'Nomes de personagens',
     'app.settings.castNames.hint': 'Mostra o primeiro nome de um personagem ao lado de cada papel (easter egg de paródia).',
     // --- /archetypes (T1.5) ---
+    'app.settings.map': 'Cenário',
+    'app.settings.map.office': 'Escritório',
+    'app.settings.map.house': 'Casa-incubadora',
     'app.settings.skin': 'Visual do escritório',
     'app.settings.skin.default': 'Padrão',
     'app.settings.skin.pied-piper': 'Pied Piper',
