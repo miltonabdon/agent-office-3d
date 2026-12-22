@@ -394,6 +394,11 @@ describe('opt-in command sharing (shareCommands)', () => {
     ['redis-cli -asecret99x get k', 'secret99x'],
     ['redis-cli -a secret99x get k', 'secret99x'],
     ['tool --token "my secret value" run', 'secret value'],
+    ["sshpass -p 'a;bsecret9' ssh h", 'bsecret9'],
+    ["mysql -p'a&bsecret8' db", 'bsecret8'],
+    ['mysql -u root -p"x|ysecret7" db', 'ysecret7'],
+    ['curl -d "{\\"cookie\\":\\"abc123xyz\\"}" https://a', 'abc123xyz'],
+    ['curl -d "{\\"authorization\\":\\"Bearer tok12345678\\"}" https://a', 'tok12345678'],
     ['API_KEY="two words here" npm test', 'words here'],
   ])('masks secrets in %s', (cmd, secret) => {
     const json = JSON.stringify(sanitizePayload(bash(cmd), { shareCommands: true }));

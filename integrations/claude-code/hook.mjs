@@ -87,13 +87,13 @@ export function redactCommand(cmd) {
   // Whole URL userinfo: user:pass@, :pass@, token@
   s = s.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@]*@/gi, '$1***@');
   // Authorization / Cookie / Set-Cookie headers: everything up to the closing quote or end of line
-  s = s.replace(/(\b(?:proxy-)?authorization\\*["']?\s*[:=]\s*)(?:"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
-  s = s.replace(/(\b(?:set-)?cookie\\*["']?\s*[:=]\s*)(?:"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
+  s = s.replace(/(\b(?:proxy-)?authorization\\*["']?\s*[:=]\s*)(?:\\+"(?:[^"\\]|\\(?!"))*\\*"?|"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
+  s = s.replace(/(\b(?:set-)?cookie\\*["']?\s*[:=]\s*)(?:\\+"(?:[^"\\]|\\(?!"))*\\*"?|"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
   s = s.replace(/\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 ***');
   // curl -u / --user, attached (-uuser:pass) or separate
   s = s.replace(new RegExp(String.raw`(\s--user[\s=]|\s-u\s*)${WORD}`, 'g'), '$1***');
   // DB / ssh clients: mask EVERY password-like flag inside the command segment (attached or separate value)
-  s = s.replace(/\b(?:sshpass|mysql|mysqldump|mariadb|psql|pg_dump|redis-cli)\b[^|;&\n]*/gi, (seg) =>
+  s = s.replace(/\b(?:sshpass|mysql|mysqldump|mariadb|psql|pg_dump|redis-cli)\b(?:"(?:[^"\\]|\\.)*"?|'[^']*'?|\\.|[^|;&\n"'\\])*/gi, (seg) =>
     seg.replace(new RegExp(String.raw`(\s-[pPaw])\s*${WORD}`, 'g'), '$1 ***'),
   );
   // -p with an attached value for any other tool
