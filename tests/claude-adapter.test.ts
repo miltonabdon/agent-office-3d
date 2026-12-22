@@ -386,6 +386,15 @@ describe('opt-in command sharing (shareCommands)', () => {
     ['sshpass -p hunter2 ssh h', 'hunter2'],
     ['curl -H "Authorization: Basic dXNlcjpwYXNz" https://a', 'dXNlcjpwYXNz'],
     ['psql --password hunter2 db', 'hunter2'],
+    ['curl -H "Cookie: session=abc123xyz; other=zzz999qq" https://a', 'abc123xyz'],
+    ['curl -H "Cookie: session=abc123xyz; other=zzz999qq" https://a', 'zzz999qq'],
+    ['curl -d "{\\"password\\":\\"hunter2\\"}" https://a', 'hunter2'],
+    ['mysql -p firstsecret --foo -p secondsecret db', 'firstsecret'],
+    ['mysql -p firstsecret --foo -p secondsecret db', 'secondsecret'],
+    ['redis-cli -asecret99x get k', 'secret99x'],
+    ['redis-cli -a secret99x get k', 'secret99x'],
+    ['tool --token "my secret value" run', 'secret value'],
+    ['API_KEY="two words here" npm test', 'words here'],
   ])('masks secrets in %s', (cmd, secret) => {
     const json = JSON.stringify(sanitizePayload(bash(cmd), { shareCommands: true }));
     expect(json).not.toContain(secret);

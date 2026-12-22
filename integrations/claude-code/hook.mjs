@@ -79,23 +79,35 @@ const SECRET_NAME = '(?:pass(?:word|wd)?|pwd|secret|token|api[-_]?key|apikey|acc
  */
 export function redactCommand(cmd) {
   let s = String(cmd);
-  const VAL = `(?:"[^"]*"?|'[^']*'?|[^\\s"',;}&|)]+)`;
+  // One full shell word: quoted segments (with backslash escapes), escapes and bare characters, glued together.
+  const WORD = String.raw`(?:"(?:[^"\\]|\\.)*"?|'[^']*'?|\\.|[^\s"'\\;&|)])+`;
+  // A JSON-ish value, including the escaped form \"value\" found inside a double-quoted -d '...' / "..." body.
+  const JSONV = String.raw`(?:\\*"(?:[^"\\]|\\.)*\\*"?|'[^']*'?|[^\s"',}\]\\]+)`;
+  const NAME_OPEN = String.raw`(?:\\*["'])?`;
   // Whole URL userinfo: user:pass@, :pass@, token@
   s = s.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@]*@/gi, '$1***@');
-  // Authorization header/value, quoted or not, up to the closing quote or end of line
-  s = s.replace(/(\bauthorization["']?\s*[:=]\s*)(?:"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
+  // Authorization / Cookie / Set-Cookie headers: everything up to the closing quote or end of line
+  s = s.replace(/(\b(?:proxy-)?authorization\\*["']?\s*[:=]\s*)(?:"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
+  s = s.replace(/(\b(?:set-)?cookie\\*["']?\s*[:=]\s*)(?:"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
   s = s.replace(/\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 ***');
   // curl -u / --user, attached (-uuser:pass) or separate
-  s = s.replace(new RegExp(`(\\s--user[\\s=]|\\s-u\\s*)${VAL}`, 'g'), '$1***');
-  // -p / -P / --password style with attached value (-psecret) or separate value (mysql, sshpass, ...)
-  s = s.replace(new RegExp(`(\\s-p)(?=\\S)${VAL}`, 'g'), '$1***');
-  s = s.replace(new RegExp(`(\\b(?:sshpass|mysql|mysqldump|mariadb|psql|pg_dump|redis-cli)\\b[^|;&\\n]*?\\s-[pPaw])\\s+${VAL}`, 'gi'), '$1 ***');
+  s = s.replace(new RegExp(String.raw`(\s--user[\s=]|\s-u\s*)${WORD}`, 'g'), '$1***');
+  // DB / ssh clients: mask EVERY password-like flag inside the command segment (attached or separate value)
+  s = s.replace(/\b(?:sshpass|mysql|mysqldump|mariadb|psql|pg_dump|redis-cli)\b[^|;&\n]*/gi, (seg) =>
+    seg.replace(new RegExp(String.raw`(\s-[pPaw])\s*${WORD}`, 'g'), '$1 ***'),
+  );
+  // -p with an attached value for any other tool
+  s = s.replace(new RegExp(String.raw`(\s-p)(?=\S)${WORD}`, 'g'), '$1***');
   // --password=x / --token x / --api-key "x" (flag name looks secret)
-  s = s.replace(new RegExp(`(--?[A-Za-z-]*${SECRET_NAME}[A-Za-z-]*)(?:["']?\\s*[=:]\\s*|\\s+)${VAL}`, 'gi'), '$1=***');
-  // NAME=value / NAME: value / "NAME": "value" / $env:NAME = "value" when the name looks secret
-  s = s.replace(new RegExp(`(["']?\\b[A-Za-z0-9_.-]*${SECRET_NAME}[A-Za-z0-9_.-]*["']?\\s*[:=]\\s*)${VAL}`, 'gi'), '$1***');
+  s = s.replace(new RegExp(String.raw`(--?[A-Za-z-]*${SECRET_NAME}[A-Za-z-]*)(?:["']?\s*[=:]\s*|\s+)${WORD}`, 'gi'), '$1=***');
+  // NAME=value / NAME: value / "NAME": "value" / \"NAME\":\"value\" / $env:NAME = "value" when the name looks secret
+  s = s.replace(
+    new RegExp(String.raw`(${NAME_OPEN}\b[A-Za-z0-9_.-]*${SECRET_NAME}[A-Za-z0-9_.-]*\\*["']?\s*[:=]\s*)${JSONV}`, 'gi'),
+    '$1***',
+  );
+  s = s.replace(new RegExp(String.raw`(\b[A-Za-z0-9_.-]*${SECRET_NAME}[A-Za-z0-9_.-]*=)${WORD}`, 'gi'), '$1***');
   // HTTP headers carrying credentials: -H "X-Api-Key: abc"
-  s = s.replace(/(["']?\bx-[A-Za-z-]*(?:key|token|secret|auth)[A-Za-z-]*["']?\s*:\s*)(?:"[^"]*"?|'[^']*'?|[^\s"']+)/gi, '$1***');
+  s = s.replace(/(\bx-[A-Za-z-]*(?:key|token|secret|auth)[A-Za-z-]*\\*["']?\s*:\s*)(?:"[^"]*"?|'[^']*'?|[^\s"']+)/gi, '$1***');
   // well-known token shapes and long opaque strings
   s = s.replace(/\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}\b/g, '***');
   s = s.replace(/\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}\b/g, '***');
