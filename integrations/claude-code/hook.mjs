@@ -79,24 +79,30 @@ const SECRET_NAME = '(?:pass(?:word|wd)?|pwd|secret|token|api[-_]?key|apikey|acc
  */
 export function redactCommand(cmd) {
   let s = String(cmd);
-  // user:password@host in URLs
-  s = s.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@:]+:[^\s/@]+@/gi, '$1***:***@');
-  // Authorization / Bearer / Basic values
-  s = s.replace(/\b(authorization\s*[:=]\s*)(?:bearer|basic|token)?\s*[^\s'"]+/gi, '$1***');
-  s = s.replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 ***');
-  // curl -u user:pass / --user user:pass
-  s = s.replace(/(\s(?:-u|--user)[\s=])(?:"[^"]*"|'[^']*'|\S+)/g, '$1***');
-  // --password=x / --token x / -p x style flags with a secret-like name
-  s = s.replace(new RegExp(`(--?[A-Za-z-]*${SECRET_NAME}[A-Za-z-]*)(?:=|\\s+)(?:"[^"]*"|'[^']*'|[^\\s]+)`, 'gi'), '$1=***');
-  // NAME=value environment assignments whose name looks secret
-  s = s.replace(new RegExp(`\\b([A-Za-z0-9_]*${SECRET_NAME}[A-Za-z0-9_]*)=(?:"[^"]*"|'[^']*'|[^\\s]+)`, 'gi'), '$1=***');
+  const VAL = `(?:"[^"]*"?|'[^']*'?|[^\\s"',;}&|)]+)`;
+  // Whole URL userinfo: user:pass@, :pass@, token@
+  s = s.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@]*@/gi, '$1***@');
+  // Authorization header/value, quoted or not, up to the closing quote or end of line
+  s = s.replace(/(\bauthorization["']?\s*[:=]\s*)(?:"[^"]*"?|'[^']*'?|[^\n"']*)/gi, '$1***');
+  s = s.replace(/\b(bearer|basic|token)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 ***');
+  // curl -u / --user, attached (-uuser:pass) or separate
+  s = s.replace(new RegExp(`(\\s--user[\\s=]|\\s-u\\s*)${VAL}`, 'g'), '$1***');
+  // -p / -P / --password style with attached value (-psecret) or separate value (mysql, sshpass, ...)
+  s = s.replace(new RegExp(`(\\s-p)(?=\\S)${VAL}`, 'g'), '$1***');
+  s = s.replace(new RegExp(`(\\b(?:sshpass|mysql|mysqldump|mariadb|psql|pg_dump|redis-cli)\\b[^|;&\\n]*?\\s-[pPaw])\\s+${VAL}`, 'gi'), '$1 ***');
+  // --password=x / --token x / --api-key "x" (flag name looks secret)
+  s = s.replace(new RegExp(`(--?[A-Za-z-]*${SECRET_NAME}[A-Za-z-]*)(?:["']?\\s*[=:]\\s*|\\s+)${VAL}`, 'gi'), '$1=***');
+  // NAME=value / NAME: value / "NAME": "value" / $env:NAME = "value" when the name looks secret
+  s = s.replace(new RegExp(`(["']?\\b[A-Za-z0-9_.-]*${SECRET_NAME}[A-Za-z0-9_.-]*["']?\\s*[:=]\\s*)${VAL}`, 'gi'), '$1***');
+  // HTTP headers carrying credentials: -H "X-Api-Key: abc"
+  s = s.replace(/(["']?\bx-[A-Za-z-]*(?:key|token|secret|auth)[A-Za-z-]*["']?\s*:\s*)(?:"[^"]*"?|'[^']*'?|[^\s"']+)/gi, '$1***');
   // well-known token shapes and long opaque strings
   s = s.replace(/\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}\b/g, '***');
   s = s.replace(/\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}\b/g, '***');
   s = s.replace(/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g, '***');
   s = s.replace(/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g, '***');
   s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*\b/g, '***');
-  s = s.replace(/\b[A-Za-z0-9+/_=-]{40,}\b/g, '***');
+  s = s.replace(/\b[A-Za-z0-9+/_=-]{32,}\b/g, '***');
   return s;
 }
 

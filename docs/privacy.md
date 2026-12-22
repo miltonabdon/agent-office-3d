@@ -52,7 +52,10 @@ leaves the process: URL credentials, `Authorization`/`Bearer` values, `--passwor
 `NAME=value` pairs whose name looks secret, `curl -u`, well-known token shapes (GitHub, Slack, AWS, JWT,
 `sk-…`) and long opaque strings. **The masking is best effort, not a guarantee**: a command can still
 contain something sensitive it does not recognise. It is **off** by default, stays on `127.0.0.1`, is kept
-in memory only (shown in the agent panel's terminal) and is never written to disk.
+in memory only (shown in the agent panel's terminal) and is never written to disk. With `--allow-remote` the
+service drops commands on ingest, so other devices on the network never receive them. On a normal loopback
+setup, any process of your own user can still read `/api/state` (as with agent names and tool names), so
+enable this only on a machine you trust.
 
 ## What the service keeps
 

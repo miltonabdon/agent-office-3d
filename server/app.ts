@@ -228,7 +228,9 @@ export async function startServer(opts: StartServerOptions): Promise<RunningServ
     const kinds: string[] = [];
     for (const ev of events.slice(0, MAX_EVENTS_PER_REQUEST)) {
       try {
-        engine.ingest(ev);
+        // Command lines (opt-in `shareCommands`) never leave loopback-only deployments: with --allow-remote
+        // other devices could read them from /api/state or /ws, so they are dropped on ingest.
+        engine.ingest(allowRemote && ev.command !== undefined ? { ...ev, command: undefined } : ev);
         accepted += 1;
         kinds.push(ev.kind);
       } catch {

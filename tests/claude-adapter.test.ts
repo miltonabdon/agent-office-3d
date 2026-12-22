@@ -375,6 +375,17 @@ describe('opt-in command sharing (shareCommands)', () => {
     ['echo ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'abcdefghijklmnopqrstuvwxyz0123456789'],
     ['curl -u bob:pass123 https://a', 'pass123'],
     ['aws s3 ls --profile x AKIAABCDEFGHIJKLMNOP', 'AKIAABCDEFGHIJKLMNOP'],
+    ['curl -H "X-Api-Key: abc123xyz" https://a', 'abc123xyz'],
+    ['curl -d \'{"password":"hunter2","user":"bob"}\' https://a', 'hunter2'],
+    ['$env:API_TOKEN = "abc123xyz"; run', 'abc123xyz'],
+    ['git clone https://token123abc@github.com/a/b', 'token123abc'],
+    ['git clone https://:onlypass99@host/x', 'onlypass99'],
+    ['curl -uuser:pass4567 https://a', 'pass4567'],
+    ['mysql -u root -phunter2 db', 'hunter2'],
+    ['mysql -u root -p hunter2 db', 'hunter2'],
+    ['sshpass -p hunter2 ssh h', 'hunter2'],
+    ['curl -H "Authorization: Basic dXNlcjpwYXNz" https://a', 'dXNlcjpwYXNz'],
+    ['psql --password hunter2 db', 'hunter2'],
   ])('masks secrets in %s', (cmd, secret) => {
     const json = JSON.stringify(sanitizePayload(bash(cmd), { shareCommands: true }));
     expect(json).not.toContain(secret);

@@ -641,3 +641,41 @@ describe('rate limiting', () => {
     }
   });
 });
+
+describe('opt-in command lines and --allow-remote', () => {
+  const bashStart = JSON.stringify({
+    v: 1,
+    source: 'hook',
+    ts: Date.now(),
+    payload: {
+      hook_event_name: 'PreToolUse',
+      session_id: 'cmd-session-1',
+      tool_name: 'Bash',
+      tool_detail: { command: 'npm test' },
+    },
+  });
+
+  async function stateAfterBash(allowRemote: boolean): Promise<string> {
+    const s = await startServer({ port: 0, token: TOKEN, staticDir: null, quiet: true, allowRemote });
+    try {
+      const post = await rawRequest(s.port, {
+        method: 'POST',
+        path: '/api/events/claude-code',
+        headers: { 'content-type': 'application/json', [TOKEN_HEADER]: TOKEN },
+        body: bashStart,
+      });
+      expect(post.status).toBe(202);
+      return (await rawRequest(s.port, { path: '/api/state' })).body;
+    } finally {
+      await s.close();
+    }
+  }
+
+  it('keeps the command in the snapshot on a loopback-only server', async () => {
+    expect(await stateAfterBash(false)).toContain('npm test');
+  });
+
+  it('drops the command when the server runs with allowRemote', async () => {
+    expect(await stateAfterBash(true)).not.toContain('npm test');
+  });
+});
