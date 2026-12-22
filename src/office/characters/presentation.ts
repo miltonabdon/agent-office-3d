@@ -7,11 +7,11 @@ import { hashString } from '../util/random.ts';
 import type { HairStyle, Look } from './look.ts';
 
 /** Female first names in the default cast (see FRIENDLY_NAMES in shared/engine.ts). */
-export const FEMALE_NAMES: ReadonlySet<string> = new Set(['monica', 'laurie', 'carla', 'fiona', 'winnie', 'jan']);
+export const FEMALE_NAMES: ReadonlySet<string> = new Set(['monica', 'laurie', 'carla', 'patrice', 'tara', 'c.j.']);
 /** Male first names in the default cast. */
 export const MALE_NAMES: ReadonlySet<string> = new Set([
-  'richard', 'erlich', 'gilfoyle', 'dinesh', 'jared', 'gavin', 'jian-yang', 'big head', 'russ', 'peter', 'jack', 'bachman', 'ron',
-  'denpok', 'keenan', 'nelson', 'cyrus', 'ed', 'doug', 'hoover', 'colin', 'pete', 'aly', 'dan',
+  'richard', 'erlich', 'gilfoyle', 'dinesh', 'jared', 'gavin', 'jian-yang', 'big head', 'russ', 'peter', 'jack', 'ron',
+  'denpok', 'keenan', 'ed', 'hoover', 'pete', 'aly', 'dan', 'jason', 'arthur', 'maximo',
 ]);
 
 export type Presentation = 'f' | 'm' | null;

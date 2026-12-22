@@ -83,11 +83,11 @@ const WAITING_NOTIFICATIONS = new Set([
   'agent_needs_input',
 ]);
 
-/** Friendly character names (Silicon Valley parody cast, first names only). Deterministic per agent key. */
+/** Friendly character names (Silicon Valley parody cast, first names or nicknames only; checked against Wikipedia's character list). Deterministic per agent key. */
 export const FRIENDLY_NAMES = [
   'Richard', 'Erlich', 'Gilfoyle', 'Dinesh', 'Jared', 'Monica', 'Gavin', 'Jian-Yang', 'Big Head', 'Laurie',
-  'Russ', 'Peter', 'Jack', 'Bachman', 'Ron', 'Carla', 'Denpok', 'Keenan', 'Nelson', 'Fiona',
-  'Cyrus', 'Winnie', 'Ed', 'Doug', 'Hoover', 'Colin', 'Pete', 'Jan', 'Aly', 'Dan',
+  'Russ', 'Peter', 'Jack', 'Ron', 'Carla', 'Denpok', 'Keenan', 'Ed', 'Hoover', 'Pete',
+  'Aly', 'Dan', 'Jason', 'Patrice', 'Arthur', 'Maximo', 'Tara', 'C.J.',
 ];
 
 /** FNV-1a 32-bit hash. */
