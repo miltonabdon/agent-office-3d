@@ -183,6 +183,16 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className={row}>
+          <div className="min-w-0">
+            <label htmlFor="set-castnames" className={label}>
+              {t('app.settings.castNames')}
+            </label>
+            <p className="mt-0.5 text-xs text-ink-400">{t('app.settings.castNames.hint')}</p>
+          </div>
+          <Switch id="set-castnames" label={t('app.settings.castNames')} checked={settings.castNames} onChange={(castNames) => update({ castNames })} />
+        </div>
+
+        <div className={row}>
           <span className={label}>{t('app.settings.skin')}</span>
           <Segmented<SkinId>
             size="sm"

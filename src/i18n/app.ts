@@ -78,6 +78,8 @@ export const appMessages: Messages = {
     'app.documentary.region': 'Documentary caption',
     'app.settings.archetypes': 'Series cast archetypes',
     'app.settings.archetypes.hint': 'Each role gets its own outfit, hair, beard and glasses.',
+    'app.settings.castNames': 'Character names',
+    'app.settings.castNames.hint': 'Show a character first name next to each role (parody easter egg).',
     // --- /archetypes (T1.5) ---
     'app.settings.skin': 'Office skin',
     'app.settings.skin.default': 'Default',
@@ -403,6 +405,8 @@ export const appMessages: Messages = {
     'app.documentary.region': 'Legenda do documentário',
     'app.settings.archetypes': 'Arquétipos de série',
     'app.settings.archetypes.hint': 'Cada papel ganha figurino, cabelo, barba e óculos próprios.',
+    'app.settings.castNames': 'Nomes de personagens',
+    'app.settings.castNames.hint': 'Mostra o primeiro nome de um personagem ao lado de cada papel (easter egg de paródia).',
     // --- /archetypes (T1.5) ---
     'app.settings.skin': 'Visual do escritório',
     'app.settings.skin.default': 'Padrão',

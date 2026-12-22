@@ -6,8 +6,8 @@ checkboxes ao concluir cada tarefa e atualize o `HANDOFF.md`.
 
 Regras gerais:
 
-- **Paródia original**: nada de logos, rostos, roteiros ou assets oficiais; nomes de personagens **não** aparecem na UI
-  (usar "arquétipos": Fundador, Guru, Cético, Otimista, Executivo...). Manter o disclaimer em `ATTRIBUTIONS.md` e nos READMEs.
+- **Paródia original**: nada de logos, rostos, roteiros ou assets oficiais; nomes de personagens **não** aparecem na UI por padrão
+  (usar "arquétipos": Fundador, Guru, Cético, Otimista, Executivo...). Exceção opt-in: o setting `castNames` (desligado por padrão) mostra só o primeiro nome (`src/state/castNames.ts`) no cartão de elenco e na etiqueta expandida. Manter o disclaimer em `ATTRIBUTIONS.md` e nos READMEs.
 - Easter eggs ficam **só no fork**; o PR ao upstream (`feat/roles-vr-datacenter`) não inclui nada daqui.
 - `layout.ts` é a fonte única de coordenadas; testar com `npx vitest run --no-file-parallelism`.
 - Validação visual por debug scenes (`#/office?demo=1&debug=roles|props&focus=...`). Cada tarefa nova de visual

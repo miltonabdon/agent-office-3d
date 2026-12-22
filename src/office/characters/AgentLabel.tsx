@@ -6,6 +6,7 @@ import type { AgentSnapshot, AgentState } from '../../../shared/protocol.ts';
 import { useT } from '../../i18n/index.ts';
 import { useIdentity } from '../../app/identity.ts';
 import { useOfficeStore } from '../../state/store.ts';
+import { castNameFor } from '../../state/castNames.ts';
 import type { AgentSim } from './crowd.ts';
 import { ANTON_DURATION_MS, pickAntonLine, shouldTriggerAnton } from './anton.ts';
 import { hashIsDemo, parseDebugScene } from '../../data/debug.ts';
@@ -83,7 +84,8 @@ export function AgentLabel({ agent, sim, selected, hovered, y }: Props) {
   const showTool = expanded && agent.state === 'working' && !!agent.currentTool;
   const name = agent.name.length > 22 ? `${agent.name.slice(0, 21)}…` : agent.name;
   const stateText = t(`state.${agent.state}`);
-  const roleText = expanded ? identity.label : identity.short;
+  const castName = castNameFor(identity.roleId, useOfficeStore((st) => st.settings.castNames));
+  const roleText = expanded ? (castName ? `${castName} · ${identity.label}` : identity.label) : identity.short;
 
   // Content changed → re-measure on the next frame.
   useEffect(() => {

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Character names (opt-in)**: Settings toggle "Character names" (off by default, persisted and sanitised, EN + pt-BR) shows a character first name per role next to the role in the cast card and in the expanded name tag. Pure table + `castNameFor` in `src/state/castNames.ts`, with tests.
 - **Event effects (T6, opt-in)**: one Settings toggle "Event effects" (off by default, persisted and sanitised like the
   others, EN + pt-BR). Dark smoke puffs and a few sparks above the data center racks while at least one agent is in
   `error`, fading out when none is (a faint static glow only under reduced motion / animations off); and a small

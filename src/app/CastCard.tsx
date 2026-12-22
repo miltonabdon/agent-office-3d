@@ -3,6 +3,7 @@ import { useLocale, useT } from '../i18n/index.ts';
 import { portraitSpec, signatureQuote } from '../office/characters/portrait.ts';
 import { detectWebGL } from '../office/webgl.ts';
 import { ROLES, type RoleId } from '../state/roles.ts';
+import { castNameFor } from '../state/castNames.ts';
 import { useOfficeStore } from '../state/store.ts';
 
 const CastPortrait = lazy(() => import('./CastPortrait.tsx'));
@@ -32,6 +33,7 @@ export function CastCard({ agentKey, roleId, color }: { agentKey: string; roleId
   const locale = useLocale();
   const uid = useId();
   const archetypes = useOfficeStore((s) => s.settings.archetypes);
+  const castName = castNameFor(roleId, useOfficeStore((s) => s.settings.castNames));
   const spec = useMemo(() => portraitSpec(agentKey, roleId, archetypes), [agentKey, roleId, archetypes]);
   const [webgl, setWebgl] = useState(() => detectWebGL());
   const onUnavailable = useCallback(() => setWebgl(false), []);
@@ -58,7 +60,7 @@ export function CastCard({ agentKey, roleId, color }: { agentKey: string; roleId
       <figcaption id={`${uid}-cap`} className="flex min-w-0 flex-1 flex-col justify-center gap-1">
         <span className="text-[10px] font-medium uppercase tracking-wide text-ink-500">{t('app.cast.title')}</span>
         <span className="text-sm font-medium text-ink-100">
-          {roleLabel}
+          {castName ? `${castName} · ${roleLabel}` : roleLabel}
           {archetype && <span className="ml-1.5 text-[11px] font-normal text-ink-400">· {archetype}</span>}
         </span>
         <q className="text-[12px] italic leading-snug text-ink-300">{quote}</q>

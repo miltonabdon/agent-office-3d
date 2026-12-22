@@ -54,3 +54,11 @@ describe('sanitizeSettings: skin', () => {
     expect(sanitizeSettings({ quality: 'low' }, DEFAULT_SETTINGS).skin).toBe('pied-piper');
   });
 });
+
+describe('sanitizeSettings: castNames', () => {
+  it('is off by default and accepts booleans only', () => {
+    expect(DEFAULT_SETTINGS.castNames).toBe(false);
+    expect(sanitizeSettings({ castNames: true }, DEFAULT_SETTINGS).castNames).toBe(true);
+    expect(sanitizeSettings({ castNames: 'yes' }, DEFAULT_SETTINGS).castNames).toBe(false);
+  });
+});
