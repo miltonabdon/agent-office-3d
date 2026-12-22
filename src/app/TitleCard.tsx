@@ -35,7 +35,7 @@ export function TitleCard({ mode }: { mode: DataMode }) {
     <div
       role="presentation"
       onClick={() => setVisible(false)}
-      className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center bg-black text-center"
+      className="fixed inset-0 z-[60] flex cursor-pointer flex-col items-center justify-center bg-black text-center"
       data-testid="title-card"
     >
       <p role="status" className="sr-only">
