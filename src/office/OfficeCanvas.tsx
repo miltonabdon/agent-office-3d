@@ -11,6 +11,7 @@ import { useLocale } from '../i18n/index.ts';
 import { useOfficeStore } from '../state/store.ts';
 import { Crowd } from './characters/crowd.ts';
 import { castPins, hashIsDemo, parseDebugScene } from '../data/debug.ts';
+import { FrameLimiter } from './FrameLimiter.tsx';
 import { BACKGROUND } from './materials.ts';
 import { getNavGrid } from './nav/index.ts';
 import { qualityConfig, SceneContext, type SceneCtx, type Variant } from './runtime.ts';
@@ -156,7 +157,7 @@ export default function OfficeCanvas({ variant, className }: OfficeCanvasProps) 
             orthographic
             dpr={config.dpr}
             shadows={config.shadows ? { enabled: true, type: THREE.PCFShadowMap } : false}
-            frameloop={inView ? 'always' : 'never'}
+            frameloop="never"
             camera={{ position: [30, 30, 30], zoom: 30, near: 0.1, far: 400 }}
             gl={{ antialias: !config.postFx, powerPreference: 'high-performance', alpha: false, stencil: false }}
             ref={watchCanvas}
@@ -167,6 +168,7 @@ export default function OfficeCanvas({ variant, className }: OfficeCanvasProps) 
               gl.setClearColor(BACKGROUND, 1);
             }}
           >
+            <FrameLimiter active={inView} />
             <SceneContext.Provider value={ctx}>
               <Scene />
             </SceneContext.Provider>

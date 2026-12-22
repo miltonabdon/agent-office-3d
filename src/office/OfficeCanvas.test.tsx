@@ -65,6 +65,8 @@ vi.mock('./Scene.tsx', () => ({
     return null;
   },
 }));
+// Needs the real R3F store; the cap itself is covered by frameRate.test.ts.
+vi.mock('./FrameLimiter.tsx', () => ({ FrameLimiter: () => null }));
 vi.mock('./webgl.ts', () => ({ detectWebGL: () => true }));
 
 const { default: OfficeCanvas } = await import('./OfficeCanvas.tsx');
