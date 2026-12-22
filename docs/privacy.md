@@ -45,7 +45,12 @@ and `NotebookEdit`. It is **off** by default.
 
 ### Opt-in: shell commands
 
-With `"shareCommands": true` in `~/.agent-office-3d/config.json`, the hook also sends, for `Bash` and
+**Summary mode (recommended).** With `"shareCommands": "summary"` the hook sends only the program name and, for
+well-known tools (git, npm, docker, kubectl, cargo...), up to two plain subcommand words, followed by `…` when
+arguments existed: `git commit …`, `npm run test …`, `curl …`. It never sends an argument, flag, path, URL or
+value, and only the first simple command of the first line, so it does not depend on recognising secrets.
+
+**Full mode.** With `"shareCommands": true` in `~/.agent-office-3d/config.json`, the hook also sends, for `Bash` and
 `PowerShell` calls before they run (`PreToolUse` only), the **first line** of the command, at most 160
 characters, with a second `…` when more lines follow. Likely secrets are masked as `***` before anything
 leaves the process: URL credentials, `Authorization`/`Bearer` values, `--password`/`--token`-style flags,

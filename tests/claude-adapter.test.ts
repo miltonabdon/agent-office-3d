@@ -430,3 +430,50 @@ describe('opt-in command sharing (shareCommands)', () => {
     expect(acts.filter((a) => a.kind === 'tool.end').every((a) => a.params?.command === undefined)).toBe(true);
   });
 });
+
+describe('shareCommands: "summary" (program and subcommand only)', () => {
+  const sum = (command: string, tool = 'Bash', hook = 'PreToolUse') =>
+    (sanitizePayload({ session_id: SID, hook_event_name: hook, tool_name: tool, tool_input: { command } }, { shareCommands: 'summary' })
+      ?.tool_detail as { command?: string } | undefined)?.command;
+
+  it.each([
+    ['git commit -m "fix: secret text"', 'git commit …'],
+    ['npm run test -- --watch', 'npm run test …'],
+    ['npm test', 'npm test'],
+    ['API_KEY=abc123xyz npm test', 'npm test'],
+    ['sudo -u root docker compose up -d', 'docker compose up …'],
+    ['cd /tmp/secretdir && rm -rf x', 'cd …'],
+    ['./scripts/deploy.sh --token abc123xyz', 'deploy.sh …'],
+    ['mytool supersecret123', 'mytool …'],
+    ['/usr/local/bin/git status', 'git status'],
+    ['ls', 'ls'],
+    ['curl -H "Authorization: Bearer abc123xyz" https://a', 'curl …'],
+    ['mysql -p hunter2 db', 'mysql …'],
+    ['cat <<EOF\nsecret body', 'cat …'],
+  ])('summarises %s', (cmd, expected) => {
+    expect(sum(cmd)).toBe(expected);
+  });
+
+  it('never contains an argument, whatever the command', () => {
+    const nasty = [
+      'curl -u bob:pass123 https://x', 'echo ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'git clone https://u:pw@host/r',
+      "sshpass -p 'a;b' ssh h", 'export TOKEN=abc123xyz && npm test', 'mysql -pSECRETPW db',
+    ];
+    for (const c of nasty) {
+      const out = sum(c) ?? '';
+      expect(out).not.toMatch(/pass123|ghp_|pw@|a;b|abc123xyz|SECRETPW|bob|https?:/);
+    }
+  });
+
+  it('omits commands whose first word is not a plain program name, and non-Bash tools', () => {
+    expect(sum('"quoted" arg')).toBeUndefined();
+    expect(sum('ls', 'Read')).toBeUndefined();
+    expect(sum('ls', 'Bash', 'PostToolUse')).toBeUndefined();
+  });
+
+  it('true keeps the full masked line; false/unknown values send nothing', () => {
+    const p = { session_id: SID, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm test --silent' } };
+    expect(sanitizePayload(p, { shareCommands: true })?.tool_detail).toEqual({ command: 'npm test --silent' });
+    expect(sanitizePayload(p, { shareCommands: false })?.tool_detail).toBeUndefined();
+  });
+});

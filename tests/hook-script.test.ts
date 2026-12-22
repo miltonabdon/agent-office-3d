@@ -171,6 +171,26 @@ describe('integrations/claude-code/hook.mjs (spawned)', () => {
     expect(JSON.stringify(p)).not.toContain('does not exist');
   });
 
+  it('shareCommands "summary" in config.json sends only program and subcommand', async () => {
+    writeConfig(1, { shareCommands: 'summary' });
+    received.length = 0;
+    const r = await runHook(
+      JSON.stringify({
+        session_id: SID,
+        hook_event_name: 'PreToolUse',
+        tool_name: 'Bash',
+        tool_input: { command: 'git commit -m "TOPSECRET message" --token abc123xyz' },
+      }),
+      { AGENT_OFFICE_PORT: String(port) },
+    );
+    expect(r.code).toBe(0);
+    await waitFor(() => received.length === 1);
+    const p = received[0].body.payload as Record<string, unknown>;
+    expect(p.tool_detail).toEqual({ command: 'git commit …' });
+    expect(JSON.stringify(p)).not.toContain('TOPSECRET');
+    expect(JSON.stringify(p)).not.toContain('abc123xyz');
+  });
+
   it('does nothing when AGENT_OFFICE_DISABLED=1', async () => {
     writeConfig(port);
     received.length = 0;

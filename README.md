@@ -207,7 +207,9 @@ See [docs/privacy.md](docs/privacy.md) and [SECURITY.md](SECURITY.md).
 `shareFileNames: true` (opt-in) also sends the **base name** of files touched by `Read`, `Edit`,
 `MultiEdit`, `Write` and `NotebookEdit` (e.g. `app.ts`, never the folder).
 
-`shareCommands: true` (opt-in, off by default) also sends the **first line** of each `Bash` / `PowerShell`
+`shareCommands: "summary"` (opt-in, **recommended**) sends only the **program and subcommand** of each `Bash` / `PowerShell`
+command, e.g. `git commit …` or `npm run test …`: never an argument, flag, path or URL, so there is nothing secret-looking
+to recognise. `shareCommands: true` (opt-in, off by default) instead sends the **first line** of each `Bash` / `PowerShell`
 command (max 160 characters, secrets such as tokens, passwords and `KEY=value` pairs masked as `***`, best
 effort) so the agent panel's terminal can show the real commands. Commands can still contain sensitive
 things the masking does not recognise: turn it on only on a machine you trust. Data stays on `127.0.0.1`

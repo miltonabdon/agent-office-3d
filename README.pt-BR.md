@@ -218,7 +218,9 @@ Veja [docs/privacy.md](docs/privacy.md) e [SECURITY.md](SECURITY.md).
 `shareFileNames: true` (opcional) envia também o **nome** dos arquivos usados por `Read`, `Edit`,
 `MultiEdit`, `Write` e `NotebookEdit` (ex.: `app.ts`, nunca a pasta).
 
-`shareCommands: true` (opcional, desligado por padrão) envia também a **primeira linha** de cada comando
+`shareCommands: "summary"` (opcional, **recomendado**) envia só o **programa e o subcomando** de cada comando `Bash` /
+`PowerShell`, por exemplo `git commit …` ou `npm run test …`: nunca um argumento, flag, caminho ou URL, então não há
+nada parecido com segredo para reconhecer. `shareCommands: true` (opcional, desligado por padrão) envia a **primeira linha** de cada comando
 `Bash` / `PowerShell` (até 160 caracteres, com segredos como tokens, senhas e pares `CHAVE=valor`
 mascarados como `***`, no melhor esforço) para o terminal do painel do agente mostrar os comandos reais.
 Um comando ainda pode conter algo sensível que a máscara não reconhece: ligue só em uma máquina de

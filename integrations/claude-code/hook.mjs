@@ -12,8 +12,8 @@
 //   - every error is swallowed; if the service is not running nothing happens
 //   - prompts, tool inputs/outputs, messages, transcript paths and raw error
 //     texts NEVER leave this process; the only opt-in exceptions are file base
-//     names (shareFileNames) and the first line of a Bash command, secrets
-//     masked and capped (shareCommands)
+//     names (shareFileNames) and Bash commands (shareCommands: "summary" =
+//     program + subcommand only; true = first line, secrets masked and capped)
 //
 // Config: $AGENT_OFFICE_HOME/config.json, else <this script dir>/../config.json
 // when installed in <data dir>/bin, else ~/.agent-office-3d/config.json.
@@ -118,6 +118,55 @@ export function redactCommand(cmd) {
   return s;
 }
 
+const SUMMARY_WRAPPERS = new Set(['sudo', 'env', 'time', 'nohup', 'command', 'exec', 'nice', 'doas']);
+/** Tools whose first one or two plain words are a subcommand (git commit, docker compose up, npm run test...). */
+const SUMMARY_SUBCOMMAND_TOOLS = new Set([
+  'git', 'npm', 'npx', 'pnpm', 'yarn', 'bun', 'deno', 'node', 'docker', 'podman', 'kubectl', 'helm', 'cargo', 'go', 'pip', 'pip3',
+  'poetry', 'uv', 'brew', 'gh', 'make', 'systemctl', 'terraform', 'aws', 'gcloud', 'az', 'vercel', 'netlify', 'firebase',
+  'apt', 'apt-get', 'dnf', 'yum', 'pacman', 'composer', 'dotnet', 'mvn', 'gradle', 'rails', 'bundle', 'gem', 'flutter',
+  'xcodebuild', 'swift', 'pytest', 'python', 'python3', 'vitest', 'jest', 'tsc', 'eslint', 'prettier',
+]);
+const RE_SUMMARY_PROGRAM = /^[A-Za-z0-9._+-]{1,40}$/;
+const RE_SUMMARY_WORD = /^[a-z][a-z0-9:_-]{0,23}$/;
+
+/**
+ * Summary mode: ONLY the program name (basename) and, for well-known tools, up to two plain subcommand words,
+ * e.g. "git commit …" or "npm run test …". Never any argument, flag, path, URL or value, so there is nothing
+ * secret-looking to recognise. A trailing "…" tells that arguments exist and were hidden.
+ * Unknown programs show just their name. Returns undefined when the first word is not a plain program name.
+ */
+export function commandSummary(cmd) {
+  if (typeof cmd !== 'string') return undefined;
+  // first simple command of the first line
+  const first = (cmd.split(/\r?\n/)[0] ?? '').split(/&&|\|\||[;|&]/)[0] ?? '';
+  const tokens = first.trim().split(/\s+/).filter(Boolean);
+  let i = 0;
+  while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i])) i += 1; // leading NAME=value
+  while (i < tokens.length && SUMMARY_WRAPPERS.has(tokens[i])) {
+    const wrapper = tokens[i];
+    i += 1;
+    while (i < tokens.length && tokens[i].startsWith('-')) {
+      // sudo/doas flags that take a separate value (user, group, host, prompt...)
+      const takesValue = (wrapper === 'sudo' || wrapper === 'doas') && /^-[ugUhpCDRT]$/.test(tokens[i]);
+      i += takesValue ? 2 : 1;
+    }
+    while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i])) i += 1;
+  }
+  const rawProgram = tokens[i];
+  if (!rawProgram) return undefined;
+  const program = rawProgram.split(/[\\/]/).pop() ?? '';
+  if (!RE_SUMMARY_PROGRAM.test(program)) return undefined;
+  const words = [program];
+  i += 1;
+  if (SUMMARY_SUBCOMMAND_TOOLS.has(program)) {
+    while (words.length < 3 && i < tokens.length && RE_SUMMARY_WORD.test(tokens[i])) {
+      words.push(tokens[i]);
+      i += 1;
+    }
+  }
+  return i < tokens.length ? `${words.join(' ')} …` : words.join(' ');
+}
+
 /** First line only, secrets masked, then cleaned and capped. Returns undefined when nothing is left. */
 function commandDetail(v) {
   if (typeof v !== 'string') return undefined;
@@ -154,7 +203,7 @@ export function classifyToolError(error, isInterrupt) {
  * Anything not explicitly listed here is dropped.
  *
  * @param {unknown} raw  hook event JSON from Claude Code
- * @param {{ shareFileNames?: boolean, shareCommands?: boolean }} [options]
+ * @param {{ shareFileNames?: boolean, shareCommands?: boolean | 'summary' }} [options]
  * @returns {Record<string, unknown> | null} null when the input is not a usable hook event
  */
 export function sanitizePayload(raw, options = {}) {
@@ -202,8 +251,8 @@ export function sanitizePayload(raw, options = {}) {
     } else if (options.shareFileNames === true && FILE_TOOLS.has(toolName)) {
       const file = fileBasename(input.file_path ?? input.notebook_path);
       if (file) detail.file = file;
-    } else if (options.shareCommands === true && COMMAND_TOOLS.has(toolName) && event === 'PreToolUse') {
-      const command = commandDetail(input.command);
+    } else if (options.shareCommands && COMMAND_TOOLS.has(toolName) && event === 'PreToolUse') {
+      const command = options.shareCommands === 'summary' ? commandSummary(input.command) : options.shareCommands === true ? commandDetail(input.command) : undefined;
       if (command) detail.command = command;
     }
     if (Object.keys(detail).length > 0) out.tool_detail = detail;
@@ -246,7 +295,7 @@ function loadConfig() {
     let port = Number.isInteger(cfg.port) && cfg.port > 0 && cfg.port < 65536 ? cfg.port : 4317;
     const envPort = Number(process.env.AGENT_OFFICE_PORT);
     if (Number.isInteger(envPort) && envPort > 0 && envPort < 65536) port = envPort;
-    return { port, token: cfg.token, shareFileNames: cfg.shareFileNames === true, shareCommands: cfg.shareCommands === true };
+    return { port, token: cfg.token, shareFileNames: cfg.shareFileNames === true, shareCommands: cfg.shareCommands === true ? true : cfg.shareCommands === 'summary' ? 'summary' : false };
   }
   return null;
 }
