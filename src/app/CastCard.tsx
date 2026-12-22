@@ -34,7 +34,7 @@ export function CastCard({ agentKey, roleId, color }: { agentKey: string; roleId
   const uid = useId();
   const archetypes = useOfficeStore((s) => s.settings.archetypes);
   const castName = castNameFor(roleId, useOfficeStore((s) => s.settings.castNames));
-  const spec = useMemo(() => portraitSpec(agentKey, roleId, archetypes), [agentKey, roleId, archetypes]);
+  const spec = useMemo(() => portraitSpec(agentKey, roleId, archetypes, castName ?? undefined), [agentKey, roleId, archetypes, castName]);
   const [webgl, setWebgl] = useState(() => detectWebGL());
   const onUnavailable = useCallback(() => setWebgl(false), []);
 

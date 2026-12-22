@@ -83,7 +83,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const roleId = useOfficeStore((st) => roleIdOf(st, key));
   const role = ROLES[roleId];
   // Single source of truth for how a role dresses (shared with the cast-card portrait).
-  const spec = useMemo(() => portraitSpec(key, roleId, archetypesOn), [key, roleId, archetypesOn]);
+  const spec = useMemo(() => portraitSpec(key, roleId, archetypesOn, agent.name), [key, roleId, archetypesOn, agent.name]);
   const { look, gear, hairLook, accessory } = spec;
   const mats = useMemo(() => createMats(agent.color, look, role.color), [agent.color, look, role.color]);
   const body = useMemo(() => outfitBody(look, mats), [look, mats]);

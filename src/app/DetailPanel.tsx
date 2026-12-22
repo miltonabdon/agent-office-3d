@@ -9,6 +9,7 @@ import { lookupMessage } from './messages.ts';
 import { AgentEditor } from './AgentEditor.tsx';
 import { IconClose, IconEdit, IconFocus, IconFollow } from './icons.tsx';
 import { useIdentity } from './identity.ts';
+import { MatrixTerminal } from './MatrixTerminal.tsx';
 import { Avatar, CopyButton, cx, StaleHint, StateBadge, StateDot, Tag } from './ui.tsx';
 
 export function DetailPanel({ onClose }: { onClose: () => void }) {
@@ -258,6 +259,8 @@ export function DetailPanel({ onClose }: { onClose: () => void }) {
             )}
           </section>
         )}
+
+        <MatrixTerminal recent={agent.recent} />
 
         <section className="mt-5 pb-2">
           <h3 className="mb-2 font-mono text-[10px] tracking-wide text-ink-400 uppercase">{t('app.detail.recent')}</h3>

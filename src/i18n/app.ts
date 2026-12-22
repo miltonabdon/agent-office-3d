@@ -220,6 +220,7 @@ export const appMessages: Messages = {
     'app.detail.subagents': 'Subagents',
     'app.detail.noSubagents': 'No active subagents.',
     'app.detail.recent': 'Recent activity',
+    'app.detail.terminal': 'Terminal',
 
     /* camera */
     'app.camera.label': 'Camera controls',
@@ -547,6 +548,7 @@ export const appMessages: Messages = {
     'app.detail.subagents': 'Subagentes',
     'app.detail.noSubagents': 'Nenhum subagente ativo.',
     'app.detail.recent': 'Atividade recente',
+    'app.detail.terminal': 'Terminal',
 
     /* camera */
     'app.camera.label': 'Controles da câmera',
