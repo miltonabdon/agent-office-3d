@@ -454,6 +454,51 @@ describe('shareCommands: "summary" (program and subcommand only)', () => {
     expect(sum(cmd)).toBe(expected);
   });
 
+  it.each([
+    ['git add secrets.env', 'git add …'],
+    ['git checkout hunter2-branch', 'git checkout …'],
+    ['git stash pop', 'git stash pop'],
+    ['docker run myprivateimage', 'docker run …'],
+    ['docker compose up -d', 'docker compose up …'],
+    ['npm run deploy-prod', 'npm run …'],
+    ['npm run test', 'npm run test'],
+    ['node server.js', 'node …'],
+    ['python3 app.py --key abc123xyz', 'python3 …'],
+    ['make deploy', 'make …'],
+    ['kubectl rollout status deploy/x', 'kubectl rollout status …'],
+    ['toString', 'toString'],
+    ['constructor foo', 'constructor …'],
+    ['A=1 B=2 npm test', 'npm test'],
+  ])('shows only known subcommands: %s', (cmd, expected) => {
+    expect(sum(cmd)).toBe(expected);
+  });
+
+  it.each([
+    ['sudo --user root ls', 'sudo …'],
+    ['sudo -nu root ls', 'sudo …'],
+    ['env -x ls', 'env …'],
+    ['sudo -u root ls', 'ls'],
+    ['sudo -u root docker compose up', 'docker compose up'],
+    ['env -u HOME -C /tmp ls', 'ls'],
+    ['nice -n 5 ls', 'ls'],
+    ['time -o out.txt ls', 'ls'],
+    ['exec -a myname ls', 'ls'],
+  ])('looks through wrappers only for options it knows: %s', (cmd, expected) => {
+    expect(sum(cmd)).toBe(expected);
+  });
+
+  it.each([
+    ['DB_PASSWORD="correct horse battery staple" psql mydb'],
+    ["TOKEN='abc def ghi' npm test"],
+    ['X="a;b c" npm test'],
+    ['sudo -p "my pass word" ls'],
+    ['KEY=$(cat secret.txt) make deploy'],
+    ['KEY=`cat secret.txt` make deploy'],
+    ['KEY=a\\ b\\ c make deploy'],
+  ])('fails closed when a skipped value holds quotes or escapes: %s', (cmd) => {
+    expect(sum(cmd)).toBeUndefined();
+  });
+
   it('never contains an argument, whatever the command', () => {
     const nasty = [
       'curl -u bob:pass123 https://x', 'echo ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'git clone https://u:pw@host/r',

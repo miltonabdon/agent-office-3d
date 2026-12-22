@@ -118,22 +118,83 @@ export function redactCommand(cmd) {
   return s;
 }
 
-const SUMMARY_WRAPPERS = new Set(['sudo', 'env', 'time', 'nohup', 'command', 'exec', 'nice', 'doas']);
-/** Tools whose first one or two plain words are a subcommand (git commit, docker compose up, npm run test...). */
-const SUMMARY_SUBCOMMAND_TOOLS = new Set([
-  'git', 'npm', 'npx', 'pnpm', 'yarn', 'bun', 'deno', 'node', 'docker', 'podman', 'kubectl', 'helm', 'cargo', 'go', 'pip', 'pip3',
-  'poetry', 'uv', 'brew', 'gh', 'make', 'systemctl', 'terraform', 'aws', 'gcloud', 'az', 'vercel', 'netlify', 'firebase',
-  'apt', 'apt-get', 'dnf', 'yum', 'pacman', 'composer', 'dotnet', 'mvn', 'gradle', 'rails', 'bundle', 'gem', 'flutter',
-  'xcodebuild', 'swift', 'pytest', 'python', 'python3', 'vitest', 'jest', 'tsc', 'eslint', 'prettier',
-]);
+const w = (str) => new Set(str.split(' '));
+/**
+ * Wrapper programs we look through, with the options we know. `no` take no value, `val` take one separate value.
+ * Any other option (long forms, clusters like -nu) makes the summary stop at the wrapper name: fail closed.
+ */
+const SUMMARY_WRAPPERS = {
+  sudo: { no: w('-E -H -n -S -b -i -s -k -K -A -B -P -v'), val: w('-u -g -U -h -p -C -D -R -T -r -t') },
+  doas: { no: w('-n -s'), val: w('-u -C') },
+  env: { no: w('-i -0'), val: w('-u -C -S') },
+  time: { no: w('-p -l -v -a'), val: w('-o -f') },
+  nice: { no: w(''), val: w('-n') },
+  exec: { no: w('-c -l'), val: w('-a') },
+  nohup: { no: w(''), val: w('') },
+  command: { no: w('-p -v -V'), val: w('') },
+};
+/**
+ * Known first-level subcommands per tool (anything else, e.g. a file, image, branch or package name, is hidden).
+ * Tools with only positional arguments (node, python, make, curl, pytest...) are absent: they show just their name.
+ */
+const SUMMARY_SUBCOMMANDS = {
+  git: w('add commit push pull fetch clone checkout switch branch merge rebase status diff log stash reset restore tag remote show init cherry-pick bisect blame rm mv clean config submodule worktree apply revert'),
+  npm: w('install i ci test t run start build publish pack update uninstall audit ls outdated init version exec link rebuild view'),
+  pnpm: w('install i add remove run test build dev start publish update exec dlx audit'),
+  yarn: w('install add remove run test build dev start publish upgrade'),
+  bun: w('install add remove run test build dev start x'),
+  deno: w('run test fmt lint check task compile'),
+  docker: w('build run ps images pull push exec logs stop start restart rm rmi compose network volume system login'),
+  podman: w('build run ps images pull push exec logs stop start restart rm rmi compose'),
+  kubectl: w('get apply delete describe logs exec rollout scale config port-forward create patch top'),
+  helm: w('install upgrade uninstall list repo template lint'),
+  cargo: w('build run test check fmt clippy publish install add clean doc bench update'),
+  go: w('build run test fmt vet mod get install generate clean'),
+  pip: w('install uninstall list freeze show download'),
+  pip3: w('install uninstall list freeze show download'),
+  poetry: w('install add run build publish lock update shell'),
+  uv: w('sync run pip add lock venv build publish'),
+  brew: w('install update upgrade uninstall list search info services tap'),
+  gh: w('pr issue repo run workflow auth api release gist'),
+  systemctl: w('start stop restart status enable disable reload'),
+  terraform: w('init plan apply destroy validate fmt output state'),
+  apt: w('install update upgrade remove purge list search'),
+  'apt-get': w('install update upgrade remove purge'),
+  dnf: w('install update upgrade remove list search'),
+  yum: w('install update upgrade remove list search'),
+  composer: w('install update require dump-autoload test'),
+  dotnet: w('build run test publish restore new'),
+  mvn: w('clean test package install verify compile'),
+  gradle: w('clean test build assemble check'),
+  bundle: w('install exec update'),
+  rails: w('server console generate test routes db:migrate'),
+  flutter: w('run build test pub doctor clean'),
+  swift: w('build run test package'),
+};
+/** Known second-level words for a few nested commands ("docker compose up", "npm run test"). Others stop at the first level. */
+const SUMMARY_NESTED = {
+  'docker compose': w('up down build logs ps run exec pull restart stop'),
+  'npm run': w('test build dev start lint format typecheck watch serve preview check clean bench coverage e2e storybook'),
+  'pnpm run': w('test build dev start lint format typecheck watch serve preview check clean bench coverage e2e storybook'),
+  'yarn run': w('test build dev start lint format typecheck watch serve preview check clean bench coverage e2e storybook'),
+  'bun run': w('test build dev start lint format typecheck watch serve preview check clean bench coverage e2e storybook'),
+  'kubectl rollout': w('status restart undo history'),
+  'terraform state': w('list show'),
+  'git stash': w('pop list push apply drop'),
+  'git submodule': w('update add init status'),
+  'gh pr': w('create view list merge checkout status'),
+  'gh issue': w('create view list close'),
+  'gh run': w('list view watch'),
+};
 const RE_SUMMARY_PROGRAM = /^[A-Za-z0-9._+-]{1,40}$/;
-const RE_SUMMARY_WORD = /^[a-z][a-z0-9:_-]{0,23}$/;
+const RE_ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 
 /**
- * Summary mode: ONLY the program name (basename) and, for well-known tools, up to two plain subcommand words,
- * e.g. "git commit …" or "npm run test …". Never any argument, flag, path, URL or value, so there is nothing
- * secret-looking to recognise. A trailing "…" tells that arguments exist and were hidden.
- * Unknown programs show just their name. Returns undefined when the first word is not a plain program name.
+ * Summary mode: ONLY the program name (basename) and, for well-known tools, a known subcommand (and a known second
+ * word for a few nested ones), e.g. "git commit …" or "docker compose up …". Never an argument, flag, path, URL or
+ * value, so there is nothing secret-looking to recognise. A trailing "…" tells that more existed and was hidden.
+ * Unknown programs show just their name. Fails closed (undefined) when the first word is not a plain program name,
+ * or when anything skipped before it holds a quote, an escape or a substitution (the tokenizer is not quote-aware).
  */
 export function commandSummary(cmd) {
   if (typeof cmd !== 'string') return undefined;
@@ -141,25 +202,40 @@ export function commandSummary(cmd) {
   const first = (cmd.split(/\r?\n/)[0] ?? '').split(/&&|\|\||[;|&]/)[0] ?? '';
   const tokens = first.trim().split(/\s+/).filter(Boolean);
   let i = 0;
-  while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i])) i += 1; // leading NAME=value
-  while (i < tokens.length && SUMMARY_WRAPPERS.has(tokens[i])) {
+  const skipAssignments = () => {
+    while (i < tokens.length && RE_ASSIGN.test(tokens[i])) i += 1;
+  };
+  skipAssignments();
+  let stoppedAt; // wrapper name when an option we do not know is met
+  while (i < tokens.length && Object.hasOwn(SUMMARY_WRAPPERS, tokens[i])) {
     const wrapper = tokens[i];
+    const spec = SUMMARY_WRAPPERS[wrapper];
     i += 1;
     while (i < tokens.length && tokens[i].startsWith('-')) {
-      // sudo/doas flags that take a separate value (user, group, host, prompt...)
-      const takesValue = (wrapper === 'sudo' || wrapper === 'doas') && /^-[ugUhpCDRT]$/.test(tokens[i]);
-      i += takesValue ? 2 : 1;
+      if (spec.no.has(tokens[i])) i += 1;
+      else if (spec.val.has(tokens[i])) i += 2;
+      else {
+        stoppedAt = wrapper;
+        break;
+      }
     }
-    while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i])) i += 1;
+    if (stoppedAt) break;
+    skipAssignments();
   }
+  if (tokens.slice(0, i).some((t) => /["'\\$`]/.test(t))) return undefined;
+  if (stoppedAt) return `${stoppedAt} …`;
   const rawProgram = tokens[i];
   if (!rawProgram) return undefined;
   const program = rawProgram.split(/[\\/]/).pop() ?? '';
   if (!RE_SUMMARY_PROGRAM.test(program)) return undefined;
   const words = [program];
   i += 1;
-  if (SUMMARY_SUBCOMMAND_TOOLS.has(program)) {
-    while (words.length < 3 && i < tokens.length && RE_SUMMARY_WORD.test(tokens[i])) {
+  const known = Object.hasOwn(SUMMARY_SUBCOMMANDS, program) ? SUMMARY_SUBCOMMANDS[program] : undefined;
+  if (known && i < tokens.length && known.has(tokens[i])) {
+    words.push(tokens[i]);
+    i += 1;
+    const nested = Object.hasOwn(SUMMARY_NESTED, words.join(' ')) ? SUMMARY_NESTED[words.join(' ')] : undefined;
+    if (nested && i < tokens.length && nested.has(tokens[i])) {
       words.push(tokens[i]);
       i += 1;
     }
