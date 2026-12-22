@@ -126,7 +126,8 @@ const w = (str) => new Set(str.split(' '));
 const SUMMARY_WRAPPERS = {
   sudo: { no: w('-E -H -n -S -b -i -s -k -K -A -B -P -v'), val: w('-u -g -U -h -p -C -D -R -T -r -t') },
   doas: { no: w('-n -s'), val: w('-u -C') },
-  env: { no: w('-i -0'), val: w('-u -C -S') },
+  // -S is deliberately absent: it runs a whole command string, so it counts as an unknown option (fail closed).
+  env: { no: w('-i -0'), val: w('-u -C') },
   time: { no: w('-p -l -v -a'), val: w('-o -f') },
   nice: { no: w(''), val: w('-n') },
   exec: { no: w('-c -l'), val: w('-a') },
@@ -187,7 +188,13 @@ const SUMMARY_NESTED = {
   'gh run': w('list view watch'),
 };
 const RE_SUMMARY_PROGRAM = /^[A-Za-z0-9._+-]{1,40}$/;
-const RE_ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
+// NAME=, NAME+=, NAME[idx]=
+const RE_ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=/;
+// Skipped tokens (assignments, wrapper options and their values) may only hold these characters: anything else
+// (quotes, $, `, parentheses, redirections, braces, spaces inside quotes...) fails closed.
+const RE_SKIPPED_SAFE = /^[A-Za-z0-9_.+\-/:~=,@%[\]]+$/;
+// The raw program word, before taking the basename: a plain path, nothing else.
+const RE_RAW_PROGRAM = /^[A-Za-z0-9._+\-/\\:~]+$/;
 
 /**
  * Summary mode: ONLY the program name (basename) and, for well-known tools, a known subcommand (and a known second
@@ -222,10 +229,11 @@ export function commandSummary(cmd) {
     if (stoppedAt) break;
     skipAssignments();
   }
-  if (tokens.slice(0, i).some((t) => /["'\\$`]/.test(t))) return undefined;
+  if (!tokens.slice(0, i).every((t) => RE_SKIPPED_SAFE.test(t))) return undefined;
   if (stoppedAt) return `${stoppedAt} …`;
   const rawProgram = tokens[i];
   if (!rawProgram) return undefined;
+  if (!RE_RAW_PROGRAM.test(rawProgram)) return undefined;
   const program = rawProgram.split(/[\\/]/).pop() ?? '';
   if (!RE_SUMMARY_PROGRAM.test(program)) return undefined;
   const words = [program];

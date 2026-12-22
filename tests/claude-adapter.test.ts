@@ -499,6 +499,28 @@ describe('shareCommands: "summary" (program and subcommand only)', () => {
     expect(sum(cmd)).toBeUndefined();
   });
 
+  it.each([
+    ['TOKENS=(a hunter2secret c) ls'],
+    ['"/path with spaces/tool" hunter2secret'],
+    ['$env:X="a/b c" tool'],
+    ['>out.txt ls'],
+    ['2>/dev/null ls'],
+    ['X={a,hunter2secret} ls'],
+    ['(cd x && ls)'],
+  ])('fails closed on shell syntax before the program: %s', (cmd) => {
+    expect(sum(cmd)).toBeUndefined();
+  });
+
+  it.each([
+    ['env -S mytool hunter2secret', 'env …'],
+    ['env -S "mytool hunter2secret"', 'env …'],
+    ['X+=a/b ls', 'ls'],
+    ['X[0]=a ls', 'ls'],
+    ['PATH=/usr/bin:$PATH ls', undefined],
+  ])('handles assignments and env -S: %s', (cmd, expected) => {
+    expect(sum(cmd)).toBe(expected);
+  });
+
   it('never contains an argument, whatever the command', () => {
     const nasty = [
       'curl -u bob:pass123 https://x', 'echo ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'git clone https://u:pw@host/r',
