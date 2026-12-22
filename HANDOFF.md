@@ -1,4 +1,4 @@
-# Handoff — 2026-12-16 (atualizado: variedade de cabelo e roupa)
+# Handoff — 2026-12-22 (atualizado: nomes da série, terminal Matrix, shareCommands)
 
 ## 1. Contexto
 
@@ -8,9 +8,13 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados). `feat/pied-piper-hooli` foi avançada por fast-forward até o mesmo ponto e enviada a `origin` (= fork miltonabdon). `feat/archetypes-t2` e `feat/pied-piper-hooli` estão em `eba553a` e enviadas ao `origin`, assim como `feat/t4-scenery`, `t5-cameras`, `t6-effects` e `t7-skins` (só histórico, já incluídas no t2). Lint, typecheck e testes passam (542 passed, 2 skipped). Serviço local na 4317 serve `dist/` do disco: após `npm run build` basta recarregar a página (sem reiniciar).
+Branch de trabalho: `feat/pied-piper-hooli` (contém T1–T7 e o trabalho de 2026-12-22; enviada a `origin` = fork miltonabdon). `feat/archetypes-t2` ficou para trás. `feat/archetypes-t2` e `feat/pied-piper-hooli` estão em `eba553a` e enviadas ao `origin`, assim como `feat/t4-scenery`, `t5-cameras`, `t6-effects` e `t7-skins` (só histórico, já incluídas no t2). Lint, typecheck e testes passam (542 passed, 2 skipped). Serviço local na 4317 serve `dist/` do disco: após `npm run build` basta recarregar a página (sem reiniciar).
 
 ### Done
+- **2026-12-22 — nomes da série**: `FRIENDLY_NAMES` (`shared/engine.ts`) agora vem do elenco de Silicon Valley (só primeiros nomes; Yang/Amir trocados por Aly/Dan, **conferir se são mesmo da série**). Setting opt-in `castNames` (desligado) mostra um nome por papel no cartão de elenco e na etiqueta expandida (`src/state/castNames.ts`). `presentation.ts` mantém o visual coerente com o nome (nome feminino sem barba/corte masculino; masculino sem coque/cabelo longo e liso). (`c09f4b8`, `52a5ee0`, `f5eae8c`, `6e99a05`)
+- **2026-12-22 — terminal Matrix** no painel do agente (`src/app/MatrixTerminal.tsx`, `matrix.ts`): chuva de glifos + últimas ações, linha nova digitada; parado com reduced-motion/animações off. Funciona para qualquer agente. (`6e99a05`)
+- **2026-12-22 — `shareCommands` (opt-in, privacidade)**: no `~/.agent-office-3d/config.json`, `"summary"` (recomendado; só programa + subcomando de lista fixa, ex. `git commit …`) ou `true` (primeira linha, 160 chars, segredos mascarados no melhor esforço). Só em `PreToolUse` de Bash/PowerShell; fica em memória; descartado no servidor com `--allow-remote`. Passou por 5 rodadas de revisão de segurança; a máscara por regex **nunca será completa**, por isso o modo resumo. **Ativo na máquina do usuário em `"summary"`**; hook reinstalado em escopo de usuário (`npm run hooks:install -- --scope user --yes` após qualquer mudança em `hook.mjs`). (`e532341`…`0462059`)
+- **2026-12-22 — validação visual parcial**: fumaça do datacenter visível mas sutil (faíscas não distinguíveis); skins Hooli e Raviga coerentes; reações de erro por papel distintas. FPS no painel embutido: ~41 (cena `cast`) e ~25 (`cast&state=error`) com 9 agentes (pode ser GL por software); 60 fps com 12 agentes **não confirmado**. Franja/óculos de `mop`/`shaggy`/`crown` **não** conferidos.
 - Editor de agente (nome, papel, cargo) e 8 papéis com cor e acessórios; papel automático pela ferramenta em uso (histerese 4 s) ou fixado à mão. (`ccc0e78`)
 - Canto PS5/VR (atividade `vr`) e datacenter de vidro com 2 fileiras de racks. (`ccc0e78`)
 - Letreiro "Pied Piper", banner "Hooli" e whiteboard "middle-out" + curva Weissman. (`9328807`)
@@ -52,7 +56,8 @@ Branch de trabalho: `feat/archetypes-t2` (contém T1–T7 mesclados). `feat/pied
 4. Opcional: afastar o quadro rolante ~0,3 m se incomodar — ~5 min (presets `trophy`, `datacenter`, `whiteboard`, `banner` já checados)
 5. ~~Mesclar `feat/archetypes-t1` e `feat/archetypes-t2` em `feat/pied-piper-hooli`~~ — feito (fast-forward, lint/typecheck/539 testes OK)
 6. **Roadmap visual** (cabelo/roupa já variam por agente; ver bullet acima): T1–T7 concluídas (ver `docs/visual-roadmap.md`). Falta validar visualmente T5/T6 e novos itens. **Nomes de personagens feitos** como setting opt-in `castNames` (desligado por padrão; `src/state/castNames.ts`). Analista: `dropGear: ['labcoat']` já aplicado, retrato mostra colete sem jaleco. Medi FPS no painel embutido (pode ser GL por software): ~41 fps na cena `cast` e ~25 fps em `cast&state=error` com 9 agentes; 60 fps com 12 agentes **não confirmado**. Franja/óculos de `mop`/`shaggy`/`crown` **não** conferidos de perto (câmera/retrato pequenos demais). Pendente de T1: afinar visual (analista: `labcoat` cobre o colete, talvez `dropGear`), checar 60 fps com 12 agentes e animações com cabelo longo; `portrait.ts` duplica a lógica de vestir de `Character.tsx` (manter em sincronia). T4 e T5 seguem abertas
-7. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
+7. Ver o terminal com comandos reais numa **sessão nova** do Claude Code (ainda não visto de ponta a ponta; só testes) — ~2 min
+8. Opcional: validação visual das 4 novidades acima (Seefood, Weissman, Anton, balões) e novos easter eggs — ~1 h
 
 ## 4. Decisões pendentes
 
