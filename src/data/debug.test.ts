@@ -241,9 +241,11 @@ describe('house debug scenes', () => {
 
   it('a forced POI prefix with no matching POI in the house leaves agents standing by their desks', () => {
     const crowd = new Crowd(getNavGrid(HOUSE_MAP), HOUSE_MAP);
-    crowd.forcePoiPrefix = 'vr-';
-    crowd.sync(debugAgents('vr', 0));
+    crowd.forcePoiPrefix = 'nope-';
+    // With a desk each: a desk-less agent would take an overflow POI as its home.
+    crowd.sync(debugAgents('vr', 0).map((a, i) => ({ ...a, deskIndex: i })));
     for (let i = 0; i < 200; i++) crowd.update(0.05, { animate: true, speed: 1 });
     expect(crowd.size).toBe(3);
+    expect(crowd.list().filter((s) => s.spot?.id.startsWith('poi:'))).toEqual([]);
   });
 });

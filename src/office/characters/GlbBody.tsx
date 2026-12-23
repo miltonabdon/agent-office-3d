@@ -13,6 +13,7 @@ import { pingPongPhase } from '../furniture/Animated.tsx';
 import { animationsOn, animSpeed, useScene } from '../runtime.ts';
 import { approach, clamp } from '../util/random.ts';
 import type { AgentSim } from './crowd.ts';
+import { armBlend, typingWeight } from './armBlend.ts';
 import { acquireGeometry, buildGeometry, characterMaterial, dress, readBase, releaseGeometry } from './cast/build.ts';
 import { COSTUMES, type ModelName } from './cast/costumes.ts';
 import { hitPhase, paddleSwing, PLAY_LEFT_ARM_X, playArm, vrArms } from './gamePoses.ts';
@@ -144,7 +145,7 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
   const lapRef = useRef<THREE.Group>(null);
   const padLRef = useRef<THREE.Group>(null);
   const padRRef = useRef<THREE.Group>(null);
-  const st = useRef({ walk: 0, wave: 0, hold: 0, held: '', t: 0, fade: -1, grey: -1, saved: null as null | { q: THREE.Quaternion; p: THREE.Vector3 }[] });
+  const st = useRef({ walk: 0, wave: 0, hold: 0, typing: 0, held: '', t: 0, fade: -1, grey: -1, saved: null as null | { q: THREE.Quaternion; p: THREE.Vector3 }[] });
 
   useEffect(() => {
     // A new model starts from scratch: no saved pose, and the fade/grey pass must run again.
@@ -223,12 +224,13 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
     const arcade = typing && !!sim.spot?.id.startsWith('poi:arcade-');
     const holding = ['mug', 'drink', 'eat', 'read', 'play', 'vr'].includes(activity) || arcade;
     // Keep the last arm pose while it eases out, so the arms do not snap when the activity changes.
-    if (holding) s.held = arcade ? 'arcade' : activity;
+    if (holding && sim.phase === 'idle') s.held = arcade ? 'arcade' : activity;
     const { held } = s;
     const sipping = held === 'mug' || held === 'drink' || held === 'eat';
     const reading = held === 'read';
     const playing = held === 'play';
-    s.hold = approach(s.hold, holding && sim.walk < 0.2 ? 1 : 0, animate ? delta * 4 : 1);
+    Object.assign(s, armBlend(s, { phase: sim.phase, walk: sim.walk, holding, typing }, animate ? delta * 4 : 1));
+    const seatedTyping = typingWeight(s) * sit;
     const swing = activity === 'play' && animate ? paddleSwing(pingPongPhase(crowd.time), hitPhase(sim.spot?.id)) : null;
     const vrPose = held === 'vr' ? vrArms(s.t, animate ? 1 : 0) : null;
     sides.forEach((side, i) => {
@@ -239,10 +241,10 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
         side.lower.localToWorld(v);
         side.foot.parent!.worldToLocal(v);
         side.foot.position.lerp(v, sit);
-        if (typing) {
+        if (seatedTyping > 0) {
           const tap = animate ? Math.sin(s.t * 17 + i * 1.7) * 0.08 : 0;
-          turn(side.arm, axis, -0.2 * sit);
-          turn(side.fore, axis, (-0.9 + tap) * sit);
+          turn(side.arm, axis, -0.2 * seatedTyping);
+          turn(side.fore, axis, (-0.9 + tap) * seatedTyping);
         }
       }
       if (s.hold < 0.01) return;
