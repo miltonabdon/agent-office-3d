@@ -25,7 +25,7 @@ export function presentationOf(name: string | undefined): Presentation {
   return null;
 }
 
-const FEMALE_HAIR: readonly HairStyle[] = ['long', 'longStraight', 'bun', 'curly', 'swept', 'short'];
+const FEMALE_HAIR: readonly HairStyle[] = ['long', 'longStraight', 'bun'];
 const MALE_BLOCKED: ReadonlySet<HairStyle> = new Set(['bun', 'longStraight']);
 const MALE_FALLBACK: readonly HairStyle[] = ['short', 'swept', 'slick'];
 
@@ -34,8 +34,8 @@ export function harmonizeLook(look: Look, name: string | undefined): Look {
   if (!p) return look;
   const h = hashString(`${look.skin}${look.pants}${look.height}`);
   if (p === 'f') {
-    const hairOk = look.hair === 'beanie' || look.hair === 'cap' || FEMALE_HAIR.includes(look.hair);
-    return { ...look, beard: 'none', hair: hairOk ? look.hair : FEMALE_HAIR[h % FEMALE_HAIR.length] };
+    const hairOk = FEMALE_HAIR.includes(look.hair);
+    return { ...look, feminine: true, beard: 'none', hair: hairOk ? look.hair : FEMALE_HAIR[h % FEMALE_HAIR.length] };
   }
   return MALE_BLOCKED.has(look.hair) ? { ...look, hair: MALE_FALLBACK[h % MALE_FALLBACK.length] } : look;
 }

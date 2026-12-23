@@ -30,6 +30,8 @@ export interface Look {
   /** Main garment color / secondary (collar, shirt under a suit, trim). Ignored when outfit is 'none'. */
   outfitColor: string;
   outfitColor2: string;
+  /** Set for female names: draws lashes, lips and earrings. */
+  feminine?: boolean;
   /** Slight per-character height variation. */
   height: number;
 }

@@ -7,7 +7,7 @@
  */
 import { QUOTES, type QuoteLocale } from '../../state/quotes.ts';
 import { ROLES, type Gear, type RoleId } from '../../state/roles.ts';
-import { applyArchetype, archetypeGear, ARCHETYPES } from './archetypes.ts';
+import { applyArchetype, archetypeGear, ARCHETYPES, varyLook } from './archetypes.ts';
 import { lookFor, type Accessory, type Look } from './look.ts';
 import { harmonizeLook } from './presentation.ts';
 
@@ -24,10 +24,12 @@ export interface PortraitSpec {
   archetype: string | null;
 }
 
-export function portraitSpec(agentKey: string, roleId: RoleId, archetypes: boolean, name?: string): PortraitSpec {
+export function portraitSpec(agentKey: string, roleId: RoleId, archetypes: boolean, name?: string, slot?: number): PortraitSpec {
   const role = ROLES[roleId];
   const base = lookFor(agentKey);
-  const look = harmonizeLook(archetypes ? applyArchetype(base, roleId) : base, name);
+  let dressed = archetypes ? applyArchetype(base, roleId) : base;
+  if (archetypes && slot !== undefined) dressed = varyLook(dressed, roleId, slot);
+  const look = harmonizeLook(dressed, name);
   const gear = new Set<Gear>(archetypes ? archetypeGear(role.gear, roleId) : role.gear);
   const roleHat = gear.has('beret') || gear.has('hardhat') || gear.has('cap');
   const hairLook: Look = roleHat ? { ...look, hair: look.hair === 'long' || look.hair === 'longStraight' ? look.hair : 'short' } : look;

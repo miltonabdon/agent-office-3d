@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useId, useMemo, useState } from 'react';
 import { useLocale, useT } from '../i18n/index.ts';
+import { slotOf } from '../office/characters/cast/variants.ts';
 import { portraitSpec, signatureQuote } from '../office/characters/portrait.ts';
 import { detectWebGL } from '../office/webgl.ts';
 import { ROLES, type RoleId } from '../state/roles.ts';
@@ -33,8 +34,10 @@ export function CastCard({ agentKey, roleId, color }: { agentKey: string; roleId
   const locale = useLocale();
   const uid = useId();
   const archetypes = useOfficeStore((s) => s.settings.archetypes);
+  const agentName = useOfficeStore((s) => s.agents[agentKey]?.name);
+  const slot = slotOf(agentKey);
   const castName = castNameFor(roleId, useOfficeStore((s) => s.settings.castNames));
-  const spec = useMemo(() => portraitSpec(agentKey, roleId, archetypes, castName ?? undefined), [agentKey, roleId, archetypes, castName]);
+  const spec = useMemo(() => portraitSpec(agentKey, roleId, archetypes, castName ?? agentName, slot), [agentKey, roleId, archetypes, castName, agentName, slot]);
   const [webgl, setWebgl] = useState(() => detectWebGL());
   const onUnavailable = useCallback(() => setWebgl(false), []);
 

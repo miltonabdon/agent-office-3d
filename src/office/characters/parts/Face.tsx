@@ -156,3 +156,20 @@ export function Beard({ look, mats, headY }: { look: Look; mats: CharMats; headY
     </group>
   );
 }
+
+/** Lashes, lips and earrings for characters with a female name (head group space). */
+export function Feminine({ look, mats, headY }: { look: Look; mats: CharMats; headY: number }) {
+  const g = charGeo();
+  if (!look.feminine) return null;
+  return (
+    <group position={[0, headY, 0]}>
+      <mesh geometry={g.sphere} material={mats.cheek} position={[0, -0.092, 0.236]} scale={[0.042, 0.016, 0.014]} />
+      {[1, -1].map((side) => (
+        <group key={side}>
+          <mesh geometry={g.box} material={mats.dark} position={[side * 0.118, 0.072, HEAD_R * 0.935]} rotation={[0, 0, side * 0.55]} scale={[0.045, 0.01, 0.01]} />
+          <mesh geometry={g.sphere} material={mats.roleAccent} position={[side * (HEAD_R + 0.012), -0.075, 0.03]} scale={[0.024, 0.032, 0.024]} />
+        </group>
+      ))}
+    </group>
+  );
+}

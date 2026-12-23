@@ -15,7 +15,10 @@ import { approach, clamp } from '../util/random.ts';
 import type { AgentSim } from './crowd.ts';
 import { armBlend, typingWeight } from './armBlend.ts';
 import { acquireGeometry, buildGeometry, characterMaterial, dress, readBase, releaseGeometry } from './cast/build.ts';
-import { COSTUMES, type ModelName } from './cast/costumes.ts';
+import type { ModelName } from './cast/costumes.ts';
+import { costumeFor, slotFor, variantKey } from './cast/variants.ts';
+import { presentationOf } from './presentation.ts';
+import { useOfficeStore } from '../../state/store.ts';
 import { hitPhase, paddleSwing, PLAY_LEFT_ARM_X, playArm, vrArms } from './gamePoses.ts';
 import { MeshoptDecoder } from '../../vendor/meshoptDecoder.js';
 import { HEAD_OFFSET, HEAD_R } from './geometry.ts';
@@ -112,6 +115,9 @@ interface Props {
   sim: AgentSim<AgentSnapshot>;
   role: RoleId;
   state: AgentSnapshot['state'];
+  /** Agent identity: the name sets the gender of the costume, the key its variation. */
+  agentKey: string;
+  name: string;
   /** Agent color, used for the selection glow. */
   color: string;
   selected: boolean;
@@ -132,9 +138,10 @@ function toMouth(activity: string, at: number): number {
   return p < length ? Math.sin((Math.PI * p) / length) : 0;
 }
 
-export function GlbBody({ sim, role, state, color, selected, hand, book, lap, headGear, padL, padR }: Props) {
+export function GlbBody({ sim, role, state, agentKey, name, color, selected, hand, book, lap, headGear, padL, padR }: Props) {
   const { crowd } = useScene();
-  const costume = COSTUMES[role];
+  const slot = slotFor(agentKey, role, name, new Set(Object.keys(useOfficeStore.getState().agents)));
+  const costume = costumeFor(role, name, slot);
   // The models are meshopt-compressed (scripts/optimize-models.mjs). drei's own decoder is WebAssembly, which the
   // service's Content-Security-Policy blocks, so it is off and the plain-JavaScript one is plugged in.
   const gltf = useGLTF(url(costume.model), false, false, (loader) => loader.setMeshoptDecoder(MeshoptDecoder));
@@ -156,13 +163,13 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
     };
   }, [model]);
 
-  // Outfit, hair and face are baked into one geometry, shared by agents in the same role and mood.
+  // Outfit, hair and face are baked into one geometry, shared by agents in the same costume and mood.
   useLayoutEffect(() => {
     const mood = expressionOf(role, state);
-    const key = `${role}|${mood.mouth}|${mood.lift}|${mood.tilt}`;
-    dress(model.scene, model.base, acquireGeometry(key, () => buildGeometry(model.base, COSTUMES[role], mood)), model.material);
+    const key = `${variantKey(role, presentationOf(name), slot)}|${mood.mouth}|${mood.lift}|${mood.tilt}`;
+    dress(model.scene, model.base, acquireGeometry(key, () => buildGeometry(model.base, costume, mood)), model.material);
     return () => releaseGeometry(key);
-  }, [model, role, state]);
+  }, [model, costume, role, state, name, slot]);
 
   // Selection glow on the clothes, as on the procedural shirt.
   useEffect(() => {

@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from 'react';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
 import { createMats, disposeMats } from './mats.ts';
-import { Beard, Eyewear } from './parts/Face.tsx';
+import { Beard, Eyewear, Feminine } from './parts/Face.tsx';
 import { Hair } from './parts/Hair.tsx';
 import { HeadGear } from './parts/HeadGear.tsx';
 import { Outfit, outfitBody } from './parts/Outfit.tsx';
@@ -83,6 +83,7 @@ export function PortraitFigure({ spec, color }: { spec: PortraitSpec; color: str
         <HeadGear gear={gear} mats={mats} headY={headY} />
         <Eyewear accessory={accessory} look={look} mats={mats} headY={headY} />
         <Beard look={look} mats={mats} headY={headY} />
+        <Feminine look={look} mats={mats} headY={headY} />
       </group>
     </group>
   );

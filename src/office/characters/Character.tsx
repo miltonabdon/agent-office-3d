@@ -33,9 +33,10 @@ import { Confetti } from './Confetti.tsx';
 import type { AgentSim } from './crowd.ts';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
 import { portraitSpec } from './portrait.ts';
+import { slotFor } from './cast/variants.ts';
 import { createMats, disposeMats, GLYPH_COUNT } from './mats.ts';
 import { addDelta, archetypeDelta, neutralPose as neutral, type Pose } from './poses/index.ts';
-import { Beard, Eyewear } from './parts/Face.tsx';
+import { Beard, Eyewear, Feminine } from './parts/Face.tsx';
 import { Outfit, outfitBody } from './parts/Outfit.tsx';
 import { Hair } from './parts/Hair.tsx';
 import { HeadGear } from './parts/HeadGear.tsx';
@@ -86,7 +87,9 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const roleId = useOfficeStore((st) => roleIdOf(st, key));
   const role = ROLES[roleId];
   // Single source of truth for how a role dresses (shared with the cast-card portrait).
-  const spec = useMemo(() => portraitSpec(key, roleId, archetypesOn, agent.name), [key, roleId, archetypesOn, agent.name]);
+  // Tells apart agents that share a role, so they never look like clones.
+  const slot = slotFor(key, roleId, agent.name, new Set(Object.keys(useOfficeStore.getState().agents)));
+  const spec = useMemo(() => portraitSpec(key, roleId, archetypesOn, agent.name, slot), [key, roleId, archetypesOn, agent.name, slot]);
   const { look, gear, hairLook, accessory } = spec;
   const mats = useMemo(() => createMats(agent.color, look, role.color), [agent.color, look, role.color]);
   const body = useMemo(() => outfitBody(look, mats), [look, mats]);
@@ -664,7 +667,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
       <group ref={rig.figure}>
         {glb && (
           <Suspense fallback={null}>
-            <GlbBody sim={sim} role={roleId} state={agent.state} color={agent.color} selected={selected} hand={handProps} book={bookProp} lap={laptopProp} headGear={vrHeadset}
+            <GlbBody sim={sim} role={roleId} state={agent.state} agentKey={key} name={agent.name} color={agent.color} selected={selected} hand={handProps} book={bookProp} lap={laptopProp} headGear={vrHeadset}
               padL={<group position={[0, ARM_LEN, 0]}><VrPad ref={rig.vrPadL} mats={mats} /></group>} padR={<group position={[0, ARM_LEN, 0]}><VrPad ref={rig.vrPadR} mats={mats} /></group>} />
           </Suspense>
         )}
@@ -750,6 +753,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             {headProps}
             <Eyewear accessory={accessory} look={look} mats={mats} headY={headY} />
             <Beard look={look} mats={mats} headY={headY} />
+            <Feminine look={look} mats={mats} headY={headY} />
           </group>
             </>
           )}

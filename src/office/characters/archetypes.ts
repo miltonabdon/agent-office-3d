@@ -70,6 +70,22 @@ export function applyArchetype(look: Look, role: RoleId): Look {
   };
 }
 
+const VARIANT_HAIR = ['#1b1512', '#b5562b', '#d9b26a', '#3d2418', '#8c6a45', '#9ea3a8'];
+const VARIANT_SKIN = ['#f6d3b3', '#d39a6f', '#8a5a3b', '#eab894', '#b07650'];
+
+/**
+ * Sets agents of one role apart: each variant number takes the next hair and outfit of the role, and from the
+ * second agent on also its own hair color and skin. Slot 0 is the signature look. Pure.
+ */
+export function varyLook(look: Look, role: RoleId, slot: number): Look {
+  const a = ARCHETYPES[role];
+  const wardrobe = a.outfitPool[slot % a.outfitPool.length];
+  const varied = { ...look, hair: a.hairPool[slot % a.hairPool.length], ...wardrobe };
+  if (slot === 0) return varied;
+  const hairColor = VARIANT_HAIR[(slot - 1) % VARIANT_HAIR.length];
+  return { ...varied, hairColor, beardColor: hairColor, skin: VARIANT_SKIN[(slot - 1) % VARIANT_SKIN.length] };
+}
+
 /** Role gear after the archetype replaced some of it. */
 export function archetypeGear(gear: readonly Gear[], role: RoleId): Gear[] {
   const drop = ARCHETYPES[role].dropGear;
