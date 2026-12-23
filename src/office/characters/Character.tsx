@@ -593,7 +593,8 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         <mesh geometry={g.box} material={mats.vest} scale={[0.07, 0.015, 0.09]} />
         <mesh geometry={g.sphere} material={mats.prop} position={[0, 0.011, 0.01]} scale={0.014} />
       </group>
-      <group ref={rig.paddle} position={[0, -0.08, 0.02]} visible={false}>
+      {/* The models' props already hang from the palm; the procedural hand is at the wrist. */}
+      <group ref={rig.paddle} position={glb ? [0, -0.02, 0] : [0, -0.08, 0.02]} visible={false}>
         <mesh geometry={g.paddle} material={mats.paddle} rotation={[0, 0, Math.PI / 2]} position={[0, -0.06, 0]} />
         <mesh geometry={g.box} material={mats.book} scale={[0.02, 0.08, 0.03]} />
       </group>

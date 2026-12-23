@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { Kit } from '../furniture/kit.ts';
 import { officeChair } from '../furniture/workspace.ts';
 import { PALETTE } from '../materials.ts';
+import type { WallSide } from './cutaway.ts';
 import { DESK_SIZE, DESKS, HOUSE, PLACES, SPLIT_X, SPLIT_Z, type HouseDesk } from './layout.ts';
 
 const DESK_H = DESK_SIZE.h;
@@ -60,16 +61,34 @@ function windowWall(kit: Kit, axis: 'x' | 'z', at: number, from: number, to: num
   wallRun(kit, axis, at, cursor, to, sill, head, color);
 }
 
-function shell(kit: Kit): void {
+const BACK_PAINT = '#d9c6a0';
+const LEFT_PAINT = '#b98b5c';
+
+/** One of the two full-height walls, kept apart so the scene can cut it away (see cutaway.ts). */
+export function buildWall(kit: Kit, side: WallSide): void {
   const { minX, maxX, minZ, maxZ } = HOUSE;
-  // wood panelling on the living room, pale paint on the kitchen
-  windowWall(kit, 'x', minZ - 0.09, minX - 0.18, SPLIT_X, [[-5.9, -4.3], [-2.3, -0.7]], '#d9c6a0');
-  windowWall(kit, 'x', minZ - 0.09, SPLIT_X, maxX, [[3.9, 5.3]], '#dfe3d3');
-  windowWall(kit, 'z', minX - 0.09, minZ, maxZ, [[-3.6, -1.6], [1.2, 4.0]], '#b98b5c');
+  if (side === 'back') {
+    // wood panelling on the living room, pale paint on the kitchen
+    windowWall(kit, 'x', minZ - 0.09, minX - 0.18, SPLIT_X, [[-5.9, -4.3], [-2.3, -0.7]], BACK_PAINT);
+    windowWall(kit, 'x', minZ - 0.09, SPLIT_X, maxX, [[3.9, 5.3]], '#dfe3d3');
+    return;
+  }
+  windowWall(kit, 'z', minX - 0.09, minZ, maxZ, [[-3.6, -1.6], [1.2, 4.0]], LEFT_PAINT);
   for (let z = minZ + 0.3; z < maxZ; z += 0.32) {
     const inWindow = (z > -3.7 && z < -1.5) || (z > 1.1 && z < 4.1);
     kit.box('matte', '#9c7148', 0.02, inWindow ? 0.8 : HOUSE.wall - 0.1, 0.03, minX + 0.005, (inWindow ? 0.8 : HOUSE.wall - 0.1) / 2, z, { cast: false, detail: true });
   }
+}
+
+/** What is left standing of a cut-away wall. */
+export function buildStub(kit: Kit, side: WallSide): void {
+  const { minX, maxX, minZ, maxZ } = HOUSE;
+  if (side === 'back') wallRun(kit, 'x', minZ - 0.09, minX - 0.18, maxX, 0, 0.32, BACK_PAINT);
+  else wallRun(kit, 'z', minX - 0.09, minZ, maxZ, 0, 0.32, LEFT_PAINT);
+}
+
+function shell(kit: Kit): void {
+  const { minX, maxX, minZ, maxZ } = HOUSE;
   // low cut-away walls on the camera side, with the front door gap
   wallRun(kit, 'x', maxZ + 0.09, minX - 0.18, PLACES.door.from, 0, 0.32, '#c9b08a');
   wallRun(kit, 'x', maxZ + 0.09, PLACES.door.to, SPLIT_X, 0, 0.32, '#c9b08a');

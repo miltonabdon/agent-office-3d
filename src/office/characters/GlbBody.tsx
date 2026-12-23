@@ -24,6 +24,8 @@ const url = (name: ModelName) => `${import.meta.env.BASE_URL}models/${name}.glb`
 const HEIGHT = 1.55;
 /** How far thighs fold to sit (same angle as the procedural legs). */
 const FOLD = 1.45;
+/** The pack has no finger bones: the palm is this far past the wrist, as a fraction of the forearm. */
+const PALM = 0.4;
 
 const X = new THREE.Vector3(1, 0, 0);
 const axis = new THREE.Vector3();
@@ -31,6 +33,14 @@ const qParent = new THREE.Quaternion();
 const qDelta = new THREE.Quaternion();
 const qFigure = new THREE.Quaternion();
 const v = new THREE.Vector3();
+const elbow = new THREE.Vector3();
+
+/** World position of the palm, where a held prop sits. */
+function palm(fore: THREE.Object3D, wrist: THREE.Object3D, out: THREE.Vector3): THREE.Vector3 {
+  wrist.getWorldPosition(out);
+  fore.getWorldPosition(elbow);
+  return out.addScaledVector(elbow.sub(out), -PALM);
+}
 
 /** Turn a bone around a world-space axis, whatever its own local axes are. */
 function turn(bone: THREE.Object3D, worldAxis: THREE.Vector3, angle: number) {
@@ -237,12 +247,13 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
     // Props follow the bones, upright, in the body's own frame.
     group.updateWorldMatrix(true, true);
     const [left, right] = sides;
-    if (handRef.current) group.worldToLocal(right.wrist.getWorldPosition(handRef.current.position));
+    if (handRef.current) group.worldToLocal(palm(right.fore, right.wrist, handRef.current.position));
     if (padLRef.current) group.worldToLocal(left.wrist.getWorldPosition(padLRef.current.position));
     if (padRRef.current) group.worldToLocal(right.wrist.getWorldPosition(padRRef.current.position));
     if (bookRef.current) {
       const at = bookRef.current.position;
-      group.worldToLocal(at.copy(left.wrist.getWorldPosition(v).add(right.wrist.getWorldPosition(at)).multiplyScalar(0.5)));
+      group.worldToLocal(palm(left.fore, left.wrist, v).add(palm(right.fore, right.wrist, at)).multiplyScalar(0.5));
+      at.copy(v);
       at.y += 0.05;
     }
     if (lapRef.current) {

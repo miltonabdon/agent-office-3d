@@ -6,11 +6,11 @@ Fork local do Agent Office 3D (escritório 3D que mostra sessões do Claude Code
 
 Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, datacenter e, depois, deixar a versão local parecida com a série *Silicon Valley* (paródia, sem assets oficiais).
 
-**Foco atual:** o usuário achou o escritório muito distante do que espera da série ("referências muito inferiores"). Diagnóstico: era um coworking genérico e as skins só trocam cores. Resposta: um segundo cenário, a casa-incubadora (paródia original), aprovado como protótipo ("sim, pode evoluir"). Depois da casa, pediu câmera mais próxima, rostos e modelos 3D prontos, e mandou levar os modelos a todos os papéis. **Ainda não deu avaliação visual do resultado** nem mandou imagens de referência do nível esperado.
+**Foco atual:** o usuário achou o escritório muito distante do que espera da série ("referências muito inferiores"). Diagnóstico: era um coworking genérico e as skins só trocam cores. Resposta: um segundo cenário, a casa-incubadora (paródia original), aprovado como protótipo ("sim, pode evoluir"). Depois da casa, pediu câmera mais próxima, rostos e modelos 3D prontos, e mandou levar os modelos a todos os papéis. Em 2026-12-23 **aprovou o visual da casa** ("está bom, seguir").
 
 ## 2. Estado atual
 
-### Sessão de 2026-12-22 (noite) — bonecos como personagens + desempenho (NÃO commitado)
+### Sessão de 2026-12-22 (noite) — bonecos como personagens + desempenho (commit `ded6dc1`)
 - Cada papel tem visual próprio (cabelo, barba, óculos, roupa, porte): `src/office/characters/cast/` (`costumes.ts`, `build.ts`). `glbLook.ts` foi removido. São paródias: sem rostos de atores.
 - Modelos comprimidos ~10x (`npm run models`; originais em `assets-src/models/`). `adventurer.glb` removido.
 - **Armadilha**: a CSP do serviço (`script-src 'self'`) bloqueia WebAssembly. Por isso o app usa o decodificador meshopt em JavaScript (`src/vendor/meshoptDecoder.js`). Não voltar para `useGLTF(url, false, true)`: só quebra no serviço, não no Vite.
@@ -18,7 +18,7 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 - Não visto: pizza, livro, notebook, raquete, VR com o visual novo; FPS com sessão real; o cartão de elenco do editor ainda usa o boneco procedural.
 - O que está abaixo é anterior a esta sessão onde falar de `glbLook.ts` e de 4 modelos.
 
-Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork miltonabdon) até `0ae9835`. `.claude/` não rastreado (worktrees antigos): não commitar. Lint, typecheck, testes (671 passed, 2 skipped) e `build` passam; `build:pages` não foi rodado depois dos modelos. O serviço na 4317 serve o `dist/` com a última versão. Esta atualização do HANDOFF ainda não foi commitada.
+Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork miltonabdon). `.claude/` não rastreado (worktrees antigos): não commitar. Lint, typecheck, testes (679 passed, 2 skipped) e `build` passam (2026-12-23). O serviço na 4317 serve o `dist/` com a última versão.
 
 ### Done
 - **2026-12-22 — bonecos 3D prontos (só na casa, ligado por padrão)**: Configurações → "Bonecos 3D prontos" (`settings.readyModels`). 4 modelos CC0 da Quaternius em `public/models/` (~6,3 MB; origem em `README.md` ali), um por papel (`glbLook.ts`), pintados com pele/cabelo/calça/roupa do papel; óculos e barba criados por código e presos ao osso da cabeça (`GlbBody.tsx`). O pacote não tem animação de sentar nem digitar: as duas, e os braços para beber/comer/ler, são feitas girando ossos. Objetos (caneca, copo, pizza, raquete, livro, notebook) continuam sendo os do `Character.tsx`, posicionados nas mãos/colo. **Visto na tela**: 9 papéis de longe, DevOps de perto, sentado digitando (antes de baixar os braços), caneca na mão. **Não visto**: pizza, livro, notebook, raquete, a calça comprida, o botão da configuração, FPS.
@@ -57,7 +57,7 @@ Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork milto
 
 ### In progress
 
-- Casa-incubadora e bonecos prontos: aguardam avaliação visual do usuário.
+- Casa-incubadora e bonecos prontos: visual aprovado em 2026-12-23.
 - Bonecos prontos: ganharam sobrancelhas e boca por papel/estado, óculos escuros, headset, escuta, boina, capacete/boné, headset e controles de VR, itens de torso (crachá, lenço, escudo, tubo, gravata) e os selos de estado, glifos e aura (antes ficavam ocultos). Visto na tela: boina, lenço, escuta, headset, óculos, rosto, selos e caneca. **Não visto**: capacete/boné (só com arquétipos desligados), VR, escudo/crachá de frente, expressão de erro, pizza, livro, notebook, raquete. Colete, blazer, jaleco, capuz e quarter-zip ficam de fora (atravessavam a roupa do modelo). O cartão de elenco do editor ainda usa o boneco procedural.
 - Faltam na casa: fumaça/faíscas de erro, skins, cenas de debug `cast|props` (usam coordenadas do escritório), poses próprias de arcade/VR/ping-pong, porta animada.
 
@@ -66,11 +66,11 @@ Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork milto
 
 ## 3. Próximos passos
 
-1. Usuário avaliar a casa com os bonecos prontos (`#/office?demo=1&map=house&debug=roles`) e, se possível, mandar 2–3 imagens do nível esperado — define o rumo
-2. Conferir na tela pizza, livro, notebook e raquete nas mãos; ajustar posições em `GlbBody.tsx`
-3. Girando a câmera, a parede da frente continua de pé e esconde o boneco: esconder paredes do lado da câmera
+1. ~~Usuário avaliar a casa~~ aprovada em 2026-12-23
+2. ~~Conferir pizza, livro, notebook e raquete~~ feito em 2026-12-23: objetos de mão e livro presos na palma (`PALM` em `GlbBody.tsx`), raquete aproximada (`Character.tsx`). Conferido de perto em 5 papéis, em bancada temporária (já removida), não nos pontos da casa; a pizza continua pequena
+3. ~~Esconder paredes do lado da câmera~~ feito em 2026-12-23: fundo e esquerda viram um rodapé quando a câmera passa para trás delas, com placas; a sombra continua (`house/cutaway.ts`). Divisórias internas (1,15 m) continuam de pé
 4. Testar com sessão real do Claude Code e medir FPS com 10 agentes (modelos com esqueleto + N8AO)
-5. Rodar `build:pages` e conferir que os modelos carregam na demo publicada
+5. ~~Rodar `build:pages`~~ feito em 2026-12-23: build OK e, na prévia local, os 3 modelos carregam (200). Demo publicada de fato não conferida
 6. Completar o que falta (ver In progress)
 7. Pendências anteriores: passos manuais do release checklist; Dependabot (`@types/node` e Actions sim, TypeScript 7 não); ver o terminal Matrix com comandos reais numa sessão nova; validar de perto franja/óculos de `mop`/`shaggy`/`crown`
 

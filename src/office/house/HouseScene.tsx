@@ -2,7 +2,7 @@
  * The incubator-house map: its own scenery, lights and post effects, with the same walking characters, camera
  * controls and selection as the office. Chosen in Settings (or `#/office?demo=1&map=house`).
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
@@ -14,7 +14,8 @@ import { Kit } from '../furniture/kit.ts';
 import { useScene } from '../runtime.ts';
 import { SKINS } from '../skins.ts';
 import { tileTexture, woodFloorTexture } from '../textures.ts';
-import { buildHouse, cableCurves, SCREENS } from './build.ts';
+import { buildHouse, buildStub, buildWall, cableCurves, SCREENS } from './build.ts';
+import { hiddenWalls, type WallSide } from './cutaway.ts';
 import { HOUSE, PLACES, SPLIT_X, SPLIT_Z } from './layout.ts';
 import { codeTexture, concreteTexture, signTexture, whiteboardTexture } from './textures.ts';
 
@@ -87,6 +88,50 @@ function FloorPlane({ map, x0, x1, z0, z1, y, repeat }: { map: THREE.Texture; x0
 
 const ONE: [number, number] = [1, 1];
 const TWO: [number, number] = [2, 2];
+
+/** Draws nothing but keeps casting shadows, so the afternoon light does not change as walls are cut away. */
+const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+
+/** A full-height wall with whatever hangs on it, swapped for a low stub while it is between camera and room. */
+function CutawayWall({ side, detail, glow, children }: { side: WallSide; detail: boolean; glow: number; children: ReactNode }) {
+  const parts = useMemo(() => {
+    const build = (make: typeof buildWall) => {
+      const kit = new Kit({ detail, glow });
+      make(kit, side);
+      return kit.build();
+    };
+    return { wall: build(buildWall).map((mesh) => ({ mesh, material: mesh.material })), stub: build(buildStub) };
+  }, [side, detail, glow]);
+  useEffect(
+    () => () => {
+      parts.wall.forEach((p) => p.mesh.dispose());
+      parts.stub.forEach((m) => m.dispose());
+    },
+    [parts],
+  );
+  const hung = useRef<THREE.Group>(null);
+  const stub = useRef<THREE.Group>(null);
+  const view = useRef(new THREE.Vector3());
+  useFrame(({ camera }) => {
+    const cut = hiddenWalls(camera.getWorldDirection(view.current))[side];
+    for (const p of parts.wall) p.mesh.material = cut ? GHOST : p.material;
+    if (hung.current) hung.current.visible = !cut;
+    if (stub.current) stub.current.visible = cut;
+  });
+  return (
+    <>
+      {parts.wall.map((p) => (
+        <primitive key={p.mesh.uuid} object={p.mesh} />
+      ))}
+      <group ref={stub} visible={false}>
+        {parts.stub.map((m) => (
+          <primitive key={m.uuid} object={m} />
+        ))}
+      </group>
+      <group ref={hung}>{children}</group>
+    </>
+  );
+}
 
 /**
  * Redraws the shadow map on every other frame: only the characters move, slowly enough that shadows at half the
@@ -171,9 +216,13 @@ export function HouseScene() {
 
       <Screens />
       <Panel map={whiteboardTexture()} w={board.w - 0.1} h={1.14} position={[board.x, 1.25, board.z + 0.03]} />
-      <Panel map={signTexture('PIED PIPER', '#14301f', '#9df0a8')} w={2.4} h={0.9} position={[1.0, 2.05, HOUSE.minZ + 0.02]} />
-      <Panel map={signTexture('MIDDLE-OUT', '#f4eee2', '#2458b8')} w={1.5} h={0.56} position={[-3.4, 2.15, HOUSE.minZ + 0.02]} />
-      <Panel map={signTexture('INCUBADORA', '#7a2e24', '#ffe2b0')} w={1.8} h={0.68} position={[HOUSE.minX + 0.03, 2.3, -0.2]} yaw={Math.PI / 2} />
+      <CutawayWall side="back" detail={config.detail} glow={config.glow}>
+        <Panel map={signTexture('PIED PIPER', '#14301f', '#9df0a8')} w={2.4} h={0.9} position={[1.0, 2.05, HOUSE.minZ + 0.02]} />
+        <Panel map={signTexture('MIDDLE-OUT', '#f4eee2', '#2458b8')} w={1.5} h={0.56} position={[-3.4, 2.15, HOUSE.minZ + 0.02]} />
+      </CutawayWall>
+      <CutawayWall side="left" detail={config.detail} glow={config.glow}>
+        <Panel map={signTexture('INCUBADORA', '#7a2e24', '#ffe2b0')} w={1.8} h={0.68} position={[HOUSE.minX + 0.03, 2.3, -0.2]} yaw={Math.PI / 2} />
+      </CutawayWall>
       <Panel map={signTexture('ANTON', '#f4eee2', '#8a2f2a')} w={0.38} h={0.13} position={[rack.x + 0.18, 1.96, rack.z + 0.33]} />
 
       <Characters />
