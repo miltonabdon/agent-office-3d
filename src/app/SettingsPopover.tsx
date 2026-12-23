@@ -206,6 +206,12 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
           />
         </div>
 
+        {settings.map === 'house' && (
+          <div className={row}>
+            <Switch id="set-readymodels" label={t('app.settings.readyModels')} checked={settings.readyModels} onChange={(readyModels) => update({ readyModels })} />
+          </div>
+        )}
+
         <div className={row}>
           <span className={label}>{t('app.settings.skin')}</span>
           <Segmented<SkinId>

@@ -19,12 +19,12 @@ import { HOUSE, PLACES, SPLIT_X, SPLIT_Z } from './layout.ts';
 import { codeTexture, concreteTexture, signTexture, whiteboardTexture } from './textures.ts';
 
 const FRAMING: Framing = {
-  target: [-0.2, 0.3, 1.4],
+  target: [-0.6, 0.6, -0.8],
   azimuth: Math.PI / 6,
   elevation: 35,
   fitWidth: 21,
   fitHeight: 15,
-  homeZoom: 1.05,
+  homeZoom: 1.38,
   pan: { minX: -8, maxX: 8, minZ: -6, maxZ: 9 },
 };
 

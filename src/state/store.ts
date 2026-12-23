@@ -59,6 +59,8 @@ export interface Settings {
   skin: SkinId;
   /** Which place the agents work in; unknown values sanitise to `office`. */
   map: 'office' | 'house';
+  /** Incubator house only: ready-made 3D models instead of the procedural characters. */
+  readyModels: boolean;
 }
 
 export interface Filters {
@@ -172,6 +174,7 @@ export const DEFAULT_SETTINGS: Settings = {
   eventEffects: false,
   skin: 'pied-piper',
   map: 'office',
+  readyModels: true,
 };
 
 function loadSettings(): Settings {
@@ -214,6 +217,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     eventEffects: bool(r.eventEffects, base.eventEffects),
     skin: r.skin === undefined ? base.skin : sanitizeSkinId(r.skin),
     map: r.map === undefined ? base.map : r.map === 'house' ? 'house' : 'office',
+    readyModels: bool(r.readyModels, base.readyModels),
   };
 }
 

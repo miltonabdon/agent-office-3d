@@ -14,8 +14,9 @@
  * Which activity an agent gets (and where) lives in crowd.ts (`desiredSpot`): working -> type/laptop, error -> slump,
  * waiting -> tap, unknown -> puzzled, done -> celebrate then relax, available -> wander (look/mug/read/play/vr/...).
  */
-import { createRef, forwardRef, memo, useEffect, useMemo, useRef } from 'react';
+import { createRef, forwardRef, memo, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { GlbBody } from './GlbBody.tsx';
 import * as THREE from 'three';
 import type { AgentSnapshot } from '../../../shared/protocol.ts';
 import { ROLES } from '../../state/roles.ts';
@@ -26,6 +27,7 @@ import { badgeTexture, type BadgeKind } from '../textures.ts';
 import { approach, clamp } from '../util/random.ts';
 import { AgentLabel } from './AgentLabel.tsx';
 import { QuoteBubble } from './QuoteBubble.tsx';
+import { expressionOf } from './parts/expression.ts';
 import { Confetti } from './Confetti.tsx';
 import type { AgentSim } from './crowd.ts';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
@@ -92,6 +94,11 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const build = crowd.map.builds?.[roleId];
   const wide = build?.w ?? 1;
   const tall = build?.h ?? 1;
+  // House map only: bigger eyes with whites, and brows / mouth that follow the role and the state.
+  const mood = build ? expressionOf(roleId, agent.state) : null;
+  // House map only: ready-made models, unless the setting asks for the procedural characters.
+  const readyModels = useOfficeStore((st) => st.settings.readyModels);
+  const glb = build !== undefined && readyModels;
 
   const rig = useMemo(
     () => ({
@@ -571,6 +578,41 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const hairCapRot: [number, number, number] = [-0.5, 0, 0];
   const headY = HEAD_OFFSET;
 
+  // Props are placed by whoever wears them: the procedural body, or the ready-made model's hands.
+  const handProps = (
+    <>
+      <group ref={rig.mug} position={[0, -0.02, 0.06]} rotation={[1.25, 0, 0]} visible={false}>
+        <mesh geometry={g.mug} material={mats.prop} />
+      </group>
+      <group ref={rig.cup} position={[0, -0.02, 0.05]} rotation={[1.25, 0, 0]} visible={false}>
+        <mesh geometry={g.mug} material={mats.paper} scale={[0.8, 0.9, 0.8]} />
+      </group>
+      <group ref={rig.slice} position={[0, -0.02, 0.06]} rotation={[1.25, 0, 0]} visible={false}>
+        <mesh geometry={g.box} material={mats.vest} scale={[0.07, 0.015, 0.09]} />
+        <mesh geometry={g.sphere} material={mats.prop} position={[0, 0.011, 0.01]} scale={0.014} />
+      </group>
+      <group ref={rig.paddle} position={[0, -0.08, 0.02]} visible={false}>
+        <mesh geometry={g.paddle} material={mats.paddle} rotation={[0, 0, Math.PI / 2]} position={[0, -0.06, 0]} />
+        <mesh geometry={g.box} material={mats.book} scale={[0.02, 0.08, 0.03]} />
+      </group>
+    </>
+  );
+  const bookProp = (
+    <group ref={rig.book} rotation={[-0.6, 0, 0]} visible={false}>
+      <mesh geometry={g.box} material={mats.book} scale={[0.22, 0.02, 0.16]} />
+      <mesh geometry={g.box} material={mats.paper} position={[0, 0.012, 0]} scale={[0.2, 0.006, 0.15]} />
+    </group>
+  );
+  const laptopProp = (
+    <group ref={rig.laptop} visible={false}>
+      <mesh geometry={g.box} material={mats.laptop} scale={[0.32, 0.016, 0.22]} />
+      <group position={[0, 0.008, 0.11]} rotation={[0.3, 0, 0]}>
+        <mesh geometry={g.box} material={mats.laptop} position={[0, 0.1, 0]} scale={[0.32, 0.2, 0.012]} />
+        <mesh geometry={g.box} material={mats.laptopScreen} position={[0, 0.1, -0.007]} scale={[0.29, 0.17, 0.002]} />
+      </group>
+    </group>
+  );
+
   return (
     <group ref={rig.root} name={`agent:${key}`}>
       {/* floor decals */}
@@ -583,7 +625,12 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
       <mesh geometry={g.hit} visible={false} onClick={onClick} onPointerOver={onOver} onPointerOut={onOut} />
 
       <group ref={rig.figure}>
-        <group ref={rig.body}>
+        {glb && (
+          <Suspense fallback={null}>
+            <GlbBody sim={sim} role={roleId} look={look} color={agent.color} glasses={accessory === 'glasses'} selected={selected} hand={handProps} book={bookProp} lap={laptopProp} />
+          </Suspense>
+        )}
+        <group ref={rig.body} visible={!glb}>
           {/* legs */}
           <group ref={rig.legL} position={[LEG_X, HIP_Y, 0]}>
             <mesh geometry={g.leg} material={mats.pants} castShadow={shadows} />
@@ -617,57 +664,57 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             <mesh geometry={g.arm} material={body.sleeve} castShadow={shadows} />
             <mesh geometry={g.sphere} material={mats.skin} position={[0, -ARM_LEN, 0]} scale={0.06} />
             <VrPad ref={rig.vrPadR} mats={mats} />
-            {/* hand props */}
-            <group ref={rig.mug} position={[0, -ARM_LEN - 0.02, 0.06]} rotation={[1.25, 0, 0]} visible={false}>
-              <mesh geometry={g.mug} material={mats.prop} />
-            </group>
-            <group ref={rig.cup} position={[0, -ARM_LEN - 0.02, 0.05]} rotation={[1.25, 0, 0]} visible={false}>
-              <mesh geometry={g.mug} material={mats.paper} scale={[0.8, 0.9, 0.8]} />
-            </group>
-            <group ref={rig.slice} position={[0, -ARM_LEN - 0.02, 0.06]} rotation={[1.25, 0, 0]} visible={false}>
-              <mesh geometry={g.box} material={mats.vest} scale={[0.07, 0.015, 0.09]} />
-              <mesh geometry={g.sphere} material={mats.prop} position={[0, 0.011, 0.01]} scale={0.014} />
-            </group>
-            <group ref={rig.paddle} position={[0, -ARM_LEN - 0.08, 0.02]} visible={false}>
-              <mesh geometry={g.paddle} material={mats.paddle} rotation={[0, 0, Math.PI / 2]} position={[0, -0.06, 0]} />
-              <mesh geometry={g.box} material={mats.book} scale={[0.02, 0.08, 0.03]} />
-            </group>
+            {!glb && <group position={[0, -ARM_LEN, 0]}>{handProps}</group>}
           </group>
-          {/* book held with both hands */}
-          <group ref={rig.book} position={[0, 0.7, 0.27]} rotation={[-0.6, 0, 0]} visible={false}>
-            <mesh geometry={g.box} material={mats.book} scale={[0.22, 0.02, 0.16]} />
-            <mesh geometry={g.box} material={mats.paper} position={[0, 0.012, 0]} scale={[0.2, 0.006, 0.15]} />
-          </group>
-          {/* laptop on the lap */}
-          <group ref={rig.laptop} position={[0, HIP_Y + 0.09, 0.24]} visible={false}>
-            <mesh geometry={g.box} material={mats.laptop} scale={[0.32, 0.016, 0.22]} />
-            <group position={[0, 0.008, 0.11]} rotation={[0.3, 0, 0]}>
-              <mesh geometry={g.box} material={mats.laptop} position={[0, 0.1, 0]} scale={[0.32, 0.2, 0.012]} />
-              <mesh geometry={g.box} material={mats.laptopScreen} position={[0, 0.1, -0.007]} scale={[0.29, 0.17, 0.002]} />
-            </group>
-          </group>
+          {!glb && (
+            <>
+              <group position={[0, 0.7, 0.27]}>{bookProp}</group>
+              <group position={[0, HIP_Y + 0.09, 0.24]}>{laptopProp}</group>
+            </>
+          )}
           {/* head */}
           <group ref={rig.head} position={[0, NECK_Y, 0]} scale={build ? [build.head / build.w, build.head / build.h, build.head / build.w] : 1}>
             <mesh geometry={g.head} material={mats.skin} position={[0, headY, 0]} scale={[1, 0.95, 0.96]} castShadow={shadows} />
             {/* face */}
-            <group ref={rig.eyeL} position={[0.09, headY + 0.035, HEAD_R * 0.93]}>
-              <mesh geometry={g.sphere} material={mats.dark} scale={[0.036, 0.05, 0.02]} />
-              <mesh geometry={g.sphere} material={mats.white} position={[0.011, 0.018, 0.016]} scale={0.011} />
-            </group>
-            <group ref={rig.eyeR} position={[-0.09, headY + 0.035, HEAD_R * 0.93]}>
-              <mesh geometry={g.sphere} material={mats.dark} scale={[0.036, 0.05, 0.02]} />
-              <mesh geometry={g.sphere} material={mats.white} position={[0.011, 0.018, 0.016]} scale={0.011} />
-            </group>
+            {[1, -1].map((side) => (
+              <group key={side} ref={side === 1 ? rig.eyeL : rig.eyeR} position={[side * 0.09, headY + 0.035, HEAD_R * 0.93]}>
+                <group scale={mood ? [mood.eyes[0], mood.eyes[1], 1] : 1}>
+                  {mood && <mesh geometry={g.sphere} material={mats.white} position={[0, 0, -0.006]} scale={[0.058, 0.066, 0.02]} />}
+                  <mesh geometry={g.sphere} material={mats.dark} position={[0, 0, mood ? 0.006 : 0]} scale={[0.036, 0.05, 0.02]} />
+                  <mesh geometry={g.sphere} material={mats.white} position={[0.011, 0.018, mood ? 0.024 : 0.016]} scale={0.011} />
+                </group>
+              </group>
+            ))}
             <mesh geometry={g.sphere} material={mats.cheek} position={[0.15, headY - 0.04, HEAD_R * 0.84]} scale={[0.04, 0.024, 0.012]} />
             <mesh geometry={g.sphere} material={mats.cheek} position={[-0.15, headY - 0.04, HEAD_R * 0.84]} scale={[0.04, 0.024, 0.012]} />
-            {build && (
+            {mood ? (
               <>
-                <mesh geometry={g.box} material={mats.dark} position={[0.09, headY + 0.11, HEAD_R * 0.9]} rotation={[0, 0.3, 0.1]} scale={[0.085, 0.018, 0.02]} />
-                <mesh geometry={g.box} material={mats.dark} position={[-0.09, headY + 0.11, HEAD_R * 0.9]} rotation={[0, -0.3, -0.1]} scale={[0.085, 0.018, 0.02]} />
+                {[1, -1].map((side, i) => (
+                  <mesh
+                    key={side}
+                    geometry={g.box}
+                    material={mats.dark}
+                    position={[side * 0.09, headY + 0.118 + mood.lift[i], HEAD_R * 0.91]}
+                    rotation={[0, side * 0.3, side * mood.tilt[i]]}
+                    scale={[0.09, mood.thick, 0.022]}
+                  />
+                ))}
                 <mesh geometry={g.sphere} material={mats.skin} position={[0, headY - 0.015, HEAD_R * 0.98]} scale={[0.032, 0.045, 0.035]} />
+                {mood.mouth === 'flat' && <mesh geometry={g.box} material={mats.dark} position={[0, headY - 0.085, HEAD_R * 0.95]} scale={[0.085, 0.016, 0.02]} />}
+                {mood.mouth === 'open' && <mesh geometry={g.sphere} material={mats.dark} position={[0, headY - 0.085, HEAD_R * 0.93]} scale={[0.045, 0.036, 0.02]} />}
+                {(mood.mouth === 'smile' || mood.mouth === 'smirk' || mood.mouth === 'frown') && (
+                  <mesh
+                    geometry={g.smile}
+                    material={mats.dark}
+                    position={[mood.mouth === 'smirk' ? 0.015 : 0, headY - (mood.mouth === 'frown' ? 0.1 : 0.07), HEAD_R * 0.95]}
+                    rotation={[0, 0, mood.mouth === 'frown' ? 0 : mood.mouth === 'smirk' ? Math.PI + 0.4 : Math.PI]}
+                    scale={1.35}
+                  />
+                )}
               </>
+            ) : (
+              <mesh geometry={g.smile} material={mats.dark} position={[0, headY - 0.06, HEAD_R * 0.95]} rotation={[0, 0, Math.PI]} />
             )}
-            <mesh geometry={g.smile} material={mats.dark} position={[0, headY - 0.06, HEAD_R * 0.95]} rotation={[0, 0, Math.PI]} />
             <Hair look={hairLook} mats={mats} headY={headY} capRot={hairCapRot} />
             {gear.has('earpiece') && (
               <group position={[0, headY, 0]}>
