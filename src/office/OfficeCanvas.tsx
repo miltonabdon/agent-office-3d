@@ -165,7 +165,8 @@ function MapCanvas({ variant, className, map }: OfficeCanvasProps & { map: Crowd
           <Canvas
             key={`${quality}:${generation}`}
             orthographic
-            dpr={config.dpr}
+            /* The house is fill-rate bound (post effects): 1.25 looks about the same as 1.5 and is cheaper. */
+            dpr={map.id === 'house' && config.postFx ? [1, 1.25] : config.dpr}
             shadows={config.shadows ? { enabled: true, type: THREE.PCFShadowMap } : false}
             frameloop="never"
             camera={{ position: [30, 30, 30], zoom: 30, near: 0.1, far: 400 }}
