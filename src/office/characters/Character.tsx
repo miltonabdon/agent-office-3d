@@ -22,6 +22,7 @@ import type { AgentSnapshot } from '../../../shared/protocol.ts';
 import { ROLES } from '../../state/roles.ts';
 import { roleIdOf, useOfficeStore } from '../../state/store.ts';
 import { pingPongPhase } from '../furniture/Animated.tsx';
+import { hitPhase, paddleSwing, PLAY_LEFT_ARM_X, playArm, vrArms } from './gamePoses.ts';
 import { animationsOn, animSpeed, useScene } from '../runtime.ts';
 import { badgeTexture, type BadgeKind } from '../textures.ts';
 import { approach, clamp } from '../util/random.ts';
@@ -339,21 +340,16 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         break;
       case 'play': {
         showPaddle = true;
-        const hit = s.spot?.id === 'poi:pingpong-1' ? 0 : 0.5;
-        if (animate) {
-          const pp = pingPongPhase(crowd.time);
-          let d = Math.abs(pp - hit);
-          d = Math.min(d, 1 - d);
-          const swing = Math.exp(-((d / 0.07) ** 2));
-          Q.armRx = -0.5 - swing * 1.1;
-          Q.armRz = -0.35 - swing * 0.5;
+        const pp = pingPongPhase(crowd.time);
+        const swing = animate ? paddleSwing(pp, hitPhase(s.spot?.id)) : null;
+        const arm = playArm(swing);
+        Q.armRx = arm.x;
+        Q.armRz = arm.z;
+        if (swing !== null) {
           Q.bodyRy = -swing * 0.4;
           Q.bodyY = -0.02 + Math.abs(Math.sin(pp * Math.PI * 2)) * 0.015;
-        } else {
-          Q.armRx = -0.6;
-          Q.armRz = -0.35;
         }
-        Q.armLx = -0.4;
+        Q.armLx = PLAY_LEFT_ARM_X;
         Q.legL = 0.12;
         Q.legR = -0.12;
         break;
@@ -363,10 +359,11 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         const k = animate ? 1 : 0;
         // dodge: a quick duck every few seconds
         const dodge = animate ? Math.pow(Math.max(0, Math.sin(t * 0.9 + s.seed * 6)), 10) : 0;
-        Q.armLx = -1.25 + Math.sin(t * 1.7) * 0.38 * k;
-        Q.armRx = -1.1 + Math.sin(t * 2.1 + 1.2) * 0.42 * k;
-        Q.armLz = 0.28 + Math.sin(t * 1.3 + 1) * 0.16 * k;
-        Q.armRz = -(0.3 + Math.sin(t * 1.5) * 0.2 * k);
+        const arms = vrArms(t, k);
+        Q.armLx = arms.lx;
+        Q.armRx = arms.rx;
+        Q.armLz = arms.lz;
+        Q.armRz = arms.rz;
         Q.bodyRy = Math.sin(t * 0.8) * 0.24 * k;
         Q.bodyRz = Math.sin(t * 1.1) * 0.06 * k;
         Q.headRy = Math.sin(t * 0.8 + 0.5) * 0.4 * k;

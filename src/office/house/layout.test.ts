@@ -46,6 +46,19 @@ describe('incubator-house layout', () => {
     expect(FRONT_DOOR.x).toBe(PLACES.door.from);
   });
 
+  it('has a games corner with the ping-pong, arcade and VR spots', () => {
+    const byId = Object.fromEntries(POIS.map((p) => [p.id, p.activity]));
+    expect(byId).toMatchObject({ 'pingpong-1': 'play', 'pingpong-2': 'play', 'arcade-1': 'arcade', 'vr-play': 'vr' });
+  });
+
+  it('sends a debug=vr agent to the VR spot', () => {
+    const crowd = new Crowd(grid, HOUSE_MAP);
+    crowd.forcePoiPrefix = 'vr-';
+    crowd.sync([{ key: 'a', state: 'available' as AgentState, deskIndex: -1 }]);
+    for (let i = 0; i < 40 * 20; i++) crowd.update(0.05, { animate: true, speed: 1 });
+    expect(crowd.list()[0]?.spot?.id).toBe('poi:vr-play');
+  });
+
   it('walks agents to their desks, sits them, and lets idle ones wander and leave', () => {
     const crowd = new Crowd(grid, HOUSE_MAP);
     const agents = (state: AgentState) => DESKS.map((d) => ({ key: `a${d.index}`, state, deskIndex: d.index }));

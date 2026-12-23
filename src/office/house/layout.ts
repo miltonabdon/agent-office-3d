@@ -8,12 +8,12 @@
  *        │  2 desks back to back                         │ GARAGE: 2 desks           │
  *        │  TV, coffee table, couch, meditation cushion  │                           │
  *   z=+6 └────────────── front door ─────────────────────┴───────────────────────────┘
- *          front yard: path, kiddie pool, flashy car                               z=+9.8
+ *          front yard: kiddie pool, ping-pong, path, flashy car                    z=+9.8
  */
 import { DESK_COUNT } from '../../../shared/protocol.ts';
 import type { RoleId } from '../../state/roles.ts';
 import type { CrowdLayout } from '../characters/crowd.ts';
-import type { DeskLayout, Poi, PoiActivity, Rect, Vec2 } from '../layout.ts';
+import { PLACES as OFFICE_PLACES, type DeskLayout, type Poi, type PoiActivity, type Rect, type Vec2 } from '../layout.ts';
 
 export const HOUSE = { minX: -8, maxX: 8, minZ: -6, maxZ: 6, wall: 2.8 } as const;
 /** x where the living room ends; z where the kitchen ends and the garage starts. */
@@ -23,6 +23,8 @@ export const SPLIT_Z = -1.4;
 export const BOUNDS = { minX: -8, maxX: 8, minZ: -6, maxZ: 9.8 } as const;
 
 const PI = Math.PI;
+/** Same cabinet model as the office. */
+const ARCADE_SIZE = OFFICE_PLACES.arcadeSize;
 const rect = (tag: string, x: number, z: number, w: number, d: number): Rect => ({ tag, minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
 const dir = (yaw: number): Vec2 => ({ x: Math.sin(yaw), z: Math.cos(yaw) });
 const towards = (a: Vec2, b: Vec2) => Math.atan2(b.x - a.x, b.z - a.z);
@@ -100,6 +102,18 @@ export const PLACES = {
   bike: { x: 5.0, z: 5.6, w: 1.6, d: 0.3 },
   plant: { x: 1.9, z: -5.5 },
   pool: { x: -5.4, z: 8.0, r: 1.3 },
+  /** Games corner. The table's long side runs along z, between the pool and the front path. */
+  pingPong: { x: -2.5, z: 7.9, w: 1.2, d: 2.1 },
+  /** Cabinet against the left wall, screen facing +x. */
+  arcade: { x: -7.65, z: 3.8 },
+  /** VR space: a low console with a TV facing +x and a rug where the player stands. */
+  vr: {
+    rug: { x: 0.2, z: 0.9, w: 2.0, d: 1.9 },
+    console: { x: -1.2, z: 0.9, w: 0.36, d: 1.2, h: 0.42 },
+    tv: { w: 1.1, h: 0.64, y: 0.95 },
+    player: { x: 0.35, z: 0.9 },
+    boundaryR: 0.75,
+  },
   car: { x: 5.0, z: 8.2, w: 3.3, d: 1.8 },
   /** Front door gap in the low front wall. */
   door: { from: -1.4, to: 0 },
@@ -151,6 +165,10 @@ export const OBSTACLES: Rect[] = [
   rect('plant', PLACES.plant.x, PLACES.plant.z, 0.4, 0.4),
   rect('pool', PLACES.pool.x, PLACES.pool.z, PLACES.pool.r * 2, PLACES.pool.r * 2),
   rect('car', PLACES.car.x, PLACES.car.z, PLACES.car.w, PLACES.car.d),
+  rect('ping-pong', PLACES.pingPong.x, PLACES.pingPong.z, PLACES.pingPong.w, PLACES.pingPong.d),
+  // the cabinet is rotated by π/2: local depth runs along x
+  rect('arcade', PLACES.arcade.x, PLACES.arcade.z, ARCADE_SIZE.d, ARCADE_SIZE.w),
+  rect('vr-console', PLACES.vr.console.x, PLACES.vr.console.z, PLACES.vr.console.w, PLACES.vr.console.d),
 ];
 
 /* ---------------------------- Points of interest --------------------------- */
@@ -188,6 +206,11 @@ export const POIS: Poi[] = [
   stand('pool-side', -3.5, 8.0, -PI / 2, 'drink', [8, 14]),
   stand('car', 2.8, 8.2, PI / 2, 'look', [6, 12]),
   stand('mailbox', 1.2, 9.3, PI / 2, 'idle'),
+  // games corner (ping-pong ids match the office, so Character knows who hits first)
+  stand('pingpong-1', PLACES.pingPong.x, PLACES.pingPong.z - PLACES.pingPong.d / 2 - 0.4, 0, 'play', [10, 16]),
+  stand('pingpong-2', PLACES.pingPong.x, PLACES.pingPong.z + PLACES.pingPong.d / 2 + 0.4, PI, 'play', [10, 16]),
+  stand('arcade-1', PLACES.arcade.x + 0.85, PLACES.arcade.z, -PI / 2, 'arcade', [8, 14]),
+  stand('vr-play', PLACES.vr.player.x, PLACES.vr.player.z, -PI / 2, 'vr', [16, 26]),
   // loiter
   stand('loiter-1', -5.4, 0.4, PI / 4, 'idle', [4, 7]),
   stand('loiter-2', 0.6, 2.6, -PI / 2, 'idle', [4, 7]),

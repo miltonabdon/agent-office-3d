@@ -355,8 +355,8 @@ function coatRack(kit: Kit): void {
   kit.sphere('fabric', PALETTE.terracotta, 0.12, 0.07, 0.12, c.x - 0.08, 1.83, c.z + 0.04, { seg: 12, detail: true });
 }
 
-function pingPong(kit: Kit): void {
-  const t = P.pingPong;
+/** `t` is the table's footprint, long side along x. */
+export function pingPong(kit: Kit, t: { x: number; z: number; w: number; d: number } = P.pingPong): void {
   const y = 0.76;
   kit.box('satin', '#2f7d6b', t.w, 0.03, t.d, t.x, y - 0.015, t.z);
   const lw = 0.02;

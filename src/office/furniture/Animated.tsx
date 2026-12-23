@@ -184,12 +184,18 @@ export function pingPongPhase(time: number): number {
   return (time / PING_PONG_PERIOD) % 1;
 }
 
-export function PingPongBall() {
+const OFFICE_ENDS: [number, number] = [POI_BY_ID[PING_PONG_POIS[0]].approach.x + 0.38, POI_BY_ID[PING_PONG_POIS[1]].approach.x - 0.38];
+
+interface PingPongBallProps {
+  /** Table footprint; the rally runs along its longer side. */
+  table?: { x: number; z: number; w: number; d: number };
+  /** Where the first and second player meet the ball, along that side. */
+  ends?: [number, number];
+}
+
+export function PingPongBall({ table: t = PLACES.pingPong, ends: [left, right] = OFFICE_ENDS }: PingPongBallProps) {
   const { crowd } = useScene();
   const ball = useRef<THREE.Mesh>(null);
-  const t = PLACES.pingPong;
-  const left = POI_BY_ID[PING_PONG_POIS[0]].approach.x + 0.38;
-  const right = POI_BY_ID[PING_PONG_POIS[1]].approach.x - 0.38;
 
   useFrame(() => {
     const m = ball.current;
@@ -215,7 +221,10 @@ export function PingPongBall() {
       const s = (u - ub) / (1 - ub);
       y = 0.78 * (1 - s) + 0.93 * s + 0.12 * Math.sin(Math.PI * s);
     }
-    m.position.set(xa + (xb - xa) * u, y, t.z + Math.sin(ph * Math.PI * 2) * 0.22);
+    const along = xa + (xb - xa) * u;
+    const side = Math.sin(ph * Math.PI * 2) * 0.22;
+    if (t.w >= t.d) m.position.set(along, y, t.z + side);
+    else m.position.set(t.x + side, y, along);
   });
 
   return (

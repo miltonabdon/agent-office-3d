@@ -9,11 +9,13 @@ import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { AgentSnapshot } from '../../../shared/protocol.ts';
-import { animationsOn, animSpeed } from '../runtime.ts';
+import { pingPongPhase } from '../furniture/Animated.tsx';
+import { animationsOn, animSpeed, useScene } from '../runtime.ts';
 import { approach, clamp } from '../util/random.ts';
 import type { AgentSim } from './crowd.ts';
 import { acquireGeometry, buildGeometry, characterMaterial, dress, readBase, releaseGeometry } from './cast/build.ts';
 import { COSTUMES, type ModelName } from './cast/costumes.ts';
+import { hitPhase, paddleSwing, PLAY_LEFT_ARM_X, playArm, vrArms } from './gamePoses.ts';
 import { MeshoptDecoder } from '../../vendor/meshoptDecoder.js';
 import { HEAD_OFFSET, HEAD_R } from './geometry.ts';
 import { expressionOf } from './parts/expression.ts';
@@ -28,7 +30,9 @@ const FOLD = 1.45;
 const PALM = 0.4;
 
 const X = new THREE.Vector3(1, 0, 0);
+const Z = new THREE.Vector3(0, 0, 1);
 const axis = new THREE.Vector3();
+const axisZ = new THREE.Vector3();
 const qParent = new THREE.Quaternion();
 const qDelta = new THREE.Quaternion();
 const qFigure = new THREE.Quaternion();
@@ -128,6 +132,7 @@ function toMouth(activity: string, at: number): number {
 }
 
 export function GlbBody({ sim, role, state, color, selected, hand, book, lap, headGear, padL, padR }: Props) {
+  const { crowd } = useScene();
   const costume = COSTUMES[role];
   // The models are meshopt-compressed (scripts/optimize-models.mjs). drei's own decoder is WebAssembly, which the
   // service's Content-Security-Policy blocks, so it is off and the plain-JavaScript one is plugged in.
@@ -211,11 +216,18 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
     group.updateWorldMatrix(true, true);
 
     axis.copy(X).applyQuaternion(figure.getWorldQuaternion(qFigure));
+    axisZ.copy(Z).applyQuaternion(qFigure);
     const { activity } = sim;
     const typing = activity === 'type' || activity === 'laptop';
     const sipping = activity === 'mug' || activity === 'drink' || activity === 'eat';
     const reading = activity === 'read';
-    s.hold = approach(s.hold, (sipping || reading || activity === 'play') && sim.walk < 0.2 ? 1 : 0, animate ? delta * 4 : 1);
+    const playing = activity === 'play';
+    const vr = activity === 'vr';
+    // The arcade cabinet is 'type' on foot.
+    const arcade = typing && !!sim.spot?.id.startsWith('poi:arcade-');
+    s.hold = approach(s.hold, (sipping || reading || playing || vr || arcade) && sim.walk < 0.2 ? 1 : 0, animate ? delta * 4 : 1);
+    const swing = playing && animate ? paddleSwing(pingPongPhase(crowd.time), hitPhase(sim.spot?.id)) : null;
+    const vrPose = vr ? vrArms(s.t, animate ? 1 : 0) : null;
     sides.forEach((side, i) => {
       if (sit >= 0.01) {
         turn(side.upper, axis, -FOLD * sit);
@@ -239,8 +251,20 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
         const up = animate ? toMouth(activity, sim.activityTime) : 0;
         turn(side.arm, axis, (-0.3 - up * 0.45) * s.hold);
         turn(side.fore, axis, (-1.2 - up * 0.8) * s.hold);
-      } else if (activity === 'play' && isRight) {
-        turn(side.fore, axis, -0.9 * s.hold);
+      } else if (playing) {
+        // sideways first, then forwards: the order of the procedural arm's Euler rotation
+        const arm = isRight ? playArm(swing) : { x: PLAY_LEFT_ARM_X, z: 0 };
+        turn(side.arm, axisZ, arm.z * s.hold);
+        turn(side.arm, axis, arm.x * s.hold);
+        if (isRight) turn(side.fore, axis, -0.9 * s.hold);
+      } else if (vrPose) {
+        turn(side.arm, axisZ, (isRight ? vrPose.rz : vrPose.lz) * s.hold);
+        turn(side.arm, axis, (isRight ? vrPose.rx : vrPose.lx) * s.hold);
+      } else if (arcade) {
+        const tap = animate ? Math.sin(s.t * 17 + i * 1.7) * 0.08 : 0;
+        turn(side.arm, axis, -0.2 * s.hold);
+        turn(side.fore, axis, (-0.9 + tap) * s.hold);
+        turn(side.arm, axisZ, (isRight ? 0.22 : -0.22) * s.hold);
       }
     });
 

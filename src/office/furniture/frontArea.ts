@@ -57,7 +57,7 @@ const ARCADE_SKINS = [
 ] as const;
 
 /** Arcade cabinet in its local frame: screen faces local +z, origin on the floor. */
-function arcade(kit: Kit, x: number, z: number, variant: number): void {
+export function arcade(kit: Kit, x: number, z: number, variant: number): void {
   const { w, d, h } = P.arcadeSize;
   const skin = ARCADE_SKINS[variant % ARCADE_SKINS.length];
   kit.push(x, 0, z, Math.PI / 2);

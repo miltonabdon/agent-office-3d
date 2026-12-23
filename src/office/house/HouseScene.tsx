@@ -11,13 +11,15 @@ import { useOfficeStore } from '../../state/store.ts';
 import { CameraRig, type Framing } from '../camera/CameraRig.tsx';
 import { Characters } from '../characters/Characters.tsx';
 import { DatacenterSmoke, ScoreSparks, useScoreBursts } from '../effects/EventEffects.tsx';
-import { Door } from '../furniture/Animated.tsx';
+import { Door, PingPongBall } from '../furniture/Animated.tsx';
 import { Kit } from '../furniture/kit.ts';
+import { VrCorner } from '../furniture/VrCorner.tsx';
 import { useScene } from '../runtime.ts';
 import { SKINS, skinOf, type SkinPalette } from '../skins.ts';
 import { tileTexture, woodFloorTexture } from '../textures.ts';
 import { buildHouse, buildStub, buildWall, cableCurves, restylesHouse, SCREENS } from './build.ts';
 import { hiddenWalls, type WallSide } from './cutaway.ts';
+import { buildGames, PING_PONG_ENDS } from './games.ts';
 import { DOOR, FRONT_DOOR, HOUSE, PLACES, SCORE_BOARD, SIGN, SMOKE, SPLIT_X, SPLIT_Z } from './layout.ts';
 import { codeTexture, concreteTexture, signTexture, whiteboardTexture } from './textures.ts';
 
@@ -170,6 +172,7 @@ export function HouseScene() {
   const meshes = useMemo(() => {
     const kit = new Kit({ detail: config.detail, glow: config.glow });
     buildHouse(kit, skin.palette);
+    buildGames(kit);
     return kit.build();
   }, [skin, config.detail, config.glow]);
   useEffect(() => () => meshes.forEach((m) => m.dispose()), [meshes]);
@@ -236,6 +239,8 @@ export function HouseScene() {
       <Panel map={signTexture('ANTON', '#f4eee2', '#8a2f2a')} w={0.38} h={0.13} position={[rack.x + 0.18, 1.96, rack.z + 0.33]} />
 
       <Door hinge={FRONT_DOOR} near={DOOR.spawn} size={DOOR_SIZE} />
+      <VrCorner glow={config.glow} place={PLACES.vr} title="VR" />
+      <PingPongBall table={PLACES.pingPong} ends={PING_PONG_ENDS} />
       <DatacenterSmoke at={SMOKE} />
       <ScoreSparks at={SCORE_BOARD} />
 

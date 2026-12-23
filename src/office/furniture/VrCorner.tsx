@@ -10,12 +10,11 @@ import { animationsOn, animSpeed, useScene } from '../runtime.ts';
 
 const W = 320;
 const H = 180;
-const V = PLACES.vr;
 const PLAY_POI = 'poi:vr-play';
 
 type Mode = 'home' | 'game';
 
-function drawHome(ctx: CanvasRenderingContext2D, t: number): void {
+function drawHome(ctx: CanvasRenderingContext2D, t: number, title: string): void {
   const g = ctx.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, '#0b2a6b');
   g.addColorStop(1, '#0a1230');
@@ -52,7 +51,7 @@ function drawHome(ctx: CanvasRenderingContext2D, t: number): void {
   ctx.globalAlpha = 1;
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('PS VR2', 20, 30);
+  ctx.fillText(title, 20, 30);
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.fillText('Press  ◯  to start', 20, 150);
 }
@@ -101,7 +100,15 @@ function drawGame(ctx: CanvasRenderingContext2D, t: number): void {
   ctx.fillText(`SCORE ${String(Math.floor(t * 137) % 100000).padStart(5, '0')}`, 12, 20);
 }
 
-export function VrCorner({ glow }: { glow: number }) {
+interface VrCornerProps {
+  glow: number;
+  /** Console, TV and player placement. */
+  place?: { console: { x: number; z: number }; tv: { w: number; h: number; y: number }; player: { x: number; z: number }; boundaryR: number };
+  /** Heading of the idle screen. */
+  title?: string;
+}
+
+export function VrCorner({ glow, place: V = PLACES.vr, title = 'PS VR2' }: VrCornerProps) {
   const { crowd } = useScene();
   const screen = useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -143,7 +150,7 @@ export function VrCorner({ glow }: { glow: number }) {
       s.mode = mode;
       s.wait = 1 / (mode === 'game' ? 14 : 6);
       if (mode === 'game') drawGame(screen.ctx, s.t);
-      else drawHome(screen.ctx, s.t);
+      else drawHome(screen.ctx, s.t, title);
       screen.texture.needsUpdate = true;
     }
     ringMat.opacity = playing ? 0.75 + (animate ? Math.sin(s.t * 3.2) * 0.2 : 0) : 0.25;
