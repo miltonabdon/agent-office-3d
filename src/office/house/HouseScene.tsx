@@ -238,7 +238,7 @@ export function HouseScene() {
       </CutawayWall>
       <Panel map={signTexture('ANTON', '#f4eee2', '#8a2f2a')} w={0.38} h={0.13} position={[rack.x + 0.18, 1.96, rack.z + 0.33]} />
 
-      <Door hinge={FRONT_DOOR} near={DOOR.spawn} size={DOOR_SIZE} />
+      <Door hinge={FRONT_DOOR} near={DOOR.spawn} size={DOOR_SIZE} twoSided />
       <VrCorner glow={config.glow} place={PLACES.vr} title="VR" />
       <PingPongBall table={PLACES.pingPong} ends={PING_PONG_ENDS} />
       <DatacenterSmoke at={SMOKE} />

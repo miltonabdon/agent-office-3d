@@ -126,9 +126,11 @@ interface DoorProps {
   /** Walkers close to this point open the door. */
   near?: Vec2;
   size?: { width: number; height: number };
+  /** Panel and knob on both faces, for a door that is also seen from outside. */
+  twoSided?: boolean;
 }
 
-export function Door({ hinge = OFFICE_HINGE, near: spot = DOOR.spawn, size = DOOR }: DoorProps) {
+export function Door({ hinge = OFFICE_HINGE, near: spot = DOOR.spawn, size = DOOR, twoSided = false }: DoorProps) {
   const { crowd } = useScene();
   const leaf = useRef<THREE.Group>(null);
   const angle = useRef(0);
@@ -163,14 +165,18 @@ export function Door({ hinge = OFFICE_HINGE, near: spot = DOOR.spawn, size = DOO
         <boxGeometry args={[0.05, h, w]} />
         <meshStandardMaterial color={PALETTE.walnut} roughness={0.6} />
       </mesh>
-      <mesh position={[0.03, h / 2, w / 2]}>
-        <boxGeometry args={[0.012, h - 0.3, w - 0.3]} />
-        <meshStandardMaterial color={PALETTE.walnutDark} roughness={0.7} />
-      </mesh>
-      <mesh position={[0.06, Math.min(1.0, h * 0.6), w - 0.12]}>
-        <sphereGeometry args={[0.035, 12, 10]} />
-        <meshStandardMaterial color={PALETTE.chrome} roughness={0.25} metalness={0.8} />
-      </mesh>
+      {(twoSided ? [1, -1] : [1]).map((face) => (
+        <group key={face}>
+          <mesh position={[0.03 * face, h / 2, w / 2]}>
+            <boxGeometry args={[0.012, h - 0.3, w - 0.3]} />
+            <meshStandardMaterial color={PALETTE.walnutDark} roughness={0.7} />
+          </mesh>
+          <mesh position={[0.06 * face, Math.min(1.0, h * 0.6), w - 0.12]}>
+            <sphereGeometry args={[0.035, 12, 10]} />
+            <meshStandardMaterial color={PALETTE.chrome} roughness={0.25} metalness={0.8} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }

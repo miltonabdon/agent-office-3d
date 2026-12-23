@@ -104,7 +104,7 @@ export function castPins(scene: DebugScene | null, map: DebugMap = 'office'): Ma
 /** Camera framing of the `cast` scene (same shape as a PROP_FOCUS preset): the whole row, labels included. */
 export const CAST_CAMERA = { x: -1.7, y: 0.9, z: -3.2, zoom: 2.1 } as const;
 
-const HOUSE_CAST_CAMERA: DebugCamera = { x: CAST_ROW.x, y: 0.9, z: CAST_ROW.z, zoom: 1.6 };
+const HOUSE_CAST_CAMERA: DebugCamera = { x: CAST_ROW.x, y: 0.9, z: CAST_ROW.z, zoom: 1.3 };
 
 /** Camera preset of the active debug scene (`props&focus=` or `cast`), or null. */
 export function parseDebugCamera(hash: string, mode: 'demo' | 'live', map: DebugMap = 'office'): DebugCamera | null {

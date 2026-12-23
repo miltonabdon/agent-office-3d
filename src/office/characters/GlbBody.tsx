@@ -144,7 +144,7 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
   const lapRef = useRef<THREE.Group>(null);
   const padLRef = useRef<THREE.Group>(null);
   const padRRef = useRef<THREE.Group>(null);
-  const st = useRef({ walk: 0, wave: 0, hold: 0, t: 0, fade: -1, grey: -1, saved: null as null | { q: THREE.Quaternion; p: THREE.Vector3 }[] });
+  const st = useRef({ walk: 0, wave: 0, hold: 0, held: '', t: 0, fade: -1, grey: -1, saved: null as null | { q: THREE.Quaternion; p: THREE.Vector3 }[] });
 
   useEffect(() => {
     // A new model starts from scratch: no saved pose, and the fade/grey pass must run again.
@@ -219,15 +219,18 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
     axisZ.copy(Z).applyQuaternion(qFigure);
     const { activity } = sim;
     const typing = activity === 'type' || activity === 'laptop';
-    const sipping = activity === 'mug' || activity === 'drink' || activity === 'eat';
-    const reading = activity === 'read';
-    const playing = activity === 'play';
-    const vr = activity === 'vr';
     // The arcade cabinet is 'type' on foot.
     const arcade = typing && !!sim.spot?.id.startsWith('poi:arcade-');
-    s.hold = approach(s.hold, (sipping || reading || playing || vr || arcade) && sim.walk < 0.2 ? 1 : 0, animate ? delta * 4 : 1);
-    const swing = playing && animate ? paddleSwing(pingPongPhase(crowd.time), hitPhase(sim.spot?.id)) : null;
-    const vrPose = vr ? vrArms(s.t, animate ? 1 : 0) : null;
+    const holding = ['mug', 'drink', 'eat', 'read', 'play', 'vr'].includes(activity) || arcade;
+    // Keep the last arm pose while it eases out, so the arms do not snap when the activity changes.
+    if (holding) s.held = arcade ? 'arcade' : activity;
+    const { held } = s;
+    const sipping = held === 'mug' || held === 'drink' || held === 'eat';
+    const reading = held === 'read';
+    const playing = held === 'play';
+    s.hold = approach(s.hold, holding && sim.walk < 0.2 ? 1 : 0, animate ? delta * 4 : 1);
+    const swing = activity === 'play' && animate ? paddleSwing(pingPongPhase(crowd.time), hitPhase(sim.spot?.id)) : null;
+    const vrPose = held === 'vr' ? vrArms(s.t, animate ? 1 : 0) : null;
     sides.forEach((side, i) => {
       if (sit >= 0.01) {
         turn(side.upper, axis, -FOLD * sit);
@@ -248,7 +251,7 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
         turn(side.arm, axis, -0.3 * s.hold);
         turn(side.fore, axis, -1.2 * s.hold);
       } else if (sipping && isRight) {
-        const up = animate ? toMouth(activity, sim.activityTime) : 0;
+        const up = animate && activity === held ? toMouth(activity, sim.activityTime) : 0;
         turn(side.arm, axis, (-0.3 - up * 0.45) * s.hold);
         turn(side.fore, axis, (-1.2 - up * 0.8) * s.hold);
       } else if (playing) {
@@ -260,7 +263,7 @@ export function GlbBody({ sim, role, state, color, selected, hand, book, lap, he
       } else if (vrPose) {
         turn(side.arm, axisZ, (isRight ? vrPose.rz : vrPose.lz) * s.hold);
         turn(side.arm, axis, (isRight ? vrPose.rx : vrPose.lx) * s.hold);
-      } else if (arcade) {
+      } else if (held === 'arcade') {
         const tap = animate ? Math.sin(s.t * 17 + i * 1.7) * 0.08 : 0;
         turn(side.arm, axis, -0.2 * s.hold);
         turn(side.fore, axis, (-0.9 + tap) * s.hold);

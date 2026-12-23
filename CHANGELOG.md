@@ -9,16 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Incubator house on par with the office: error smoke/sparks and score bursts, animated front door, skins, the
+  `cast`, `props` and `vr` debug scenes, and a games corner (ping-pong, arcade, VR) with matching poses on the
+  ready-made characters.
 - Second place to work: the incubator house (Settings → Place). Agents walk, sit, wander (house and front yard)
   and are selectable as in the office. Original parody scenery.
 - Ready-made 3D characters in the incubator house: CC0 rigged models (Quaternius, `public/models/`), one per role,
   each with its own parody look (hair, beard, glasses, clothes, build). On by default; Settings → "Ready-made
   3D characters".
 
+### Fixed
+
+- Ready-made characters no longer snap their arms when an activity ends.
+
 ### Changed
 
 - Incubator house performance: models compressed to about a tenth of their size, one mesh and one draw call per
-  character, pixel ratio capped at 1.5 in high quality, shadows redrawn every other frame, lighter ambient occlusion.
+  character, pixel ratio capped at 1.25 with post effects, shadows redrawn every other frame, lighter ambient occlusion.
 - Default name of the architect is now "Erlich" (was "Peter").
 
 ### Added

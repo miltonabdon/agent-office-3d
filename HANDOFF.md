@@ -1,4 +1,4 @@
-# Handoff — 2026-12-22 (atualizado: bonecos 3D prontos na casa-incubadora)
+# Handoff — 2026-12-23 (atualizado: casa-incubadora em paridade com o escritório)
 
 ## 1. Contexto
 
@@ -18,9 +18,10 @@ Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, data
 - Não visto: pizza, livro, notebook, raquete, VR com o visual novo; FPS com sessão real; o cartão de elenco do editor ainda usa o boneco procedural.
 - O que está abaixo é anterior a esta sessão onde falar de `glbLook.ts` e de 4 modelos.
 
-Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork miltonabdon). `.claude/` não rastreado (worktrees antigos): não commitar. Lint, typecheck, testes (679 passed, 2 skipped) e `build` passam (2026-12-23). O serviço na 4317 serve o `dist/` com a última versão.
+Branch de trabalho: `feat/pied-piper-hooli`; os commits da paridade da casa (de `5ad0893` em diante) **ainda não foram enviados** ao `origin` (fork miltonabdon). `.claude/` não rastreado (worktrees antigos): não commitar. Lint, typecheck, testes (690 passed, 2 skipped) e `build` passam (2026-12-23). O serviço na 4317 serve o `dist/` com a última versão.
 
 ### Done
+- **2026-12-23 — paridade da casa** (commits `5ad0893`…`d3a8a7d` + verificação visual): efeitos de erro/pontuação, porta animada, skins, cenas de debug `cast|props|vr` e canto de jogos (ping-pong, arcade, VR). Plano em `docs/superpowers/plans/2026-12-23-house-parity.md`. **Visto na tela** (demo, `map=house`): elenco inteiro em `debug=cast`, focos datacenter (fumaça e faíscas, sutis), quadro (faíscas, pequenas), placa, garagem e pizza, porta abrindo sem atravessar quem está no ponto de saída, `debug=vr`, rali de ping-pong com dois jogadores, arcade e VR com os modelos prontos, skins default = pied-piper (inalteradas), hooli e raviga. Corrigido na verificação: câmera do `cast` cortava as pontas (zoom 1.6 → 1.3), a porta só tinha almofada e maçaneta por dentro, e os braços davam um salto ao trocar de atividade. **Não visto**: poses de ping-pong/arcade/VR com os bonecos procedurais (modelos prontos desligados), movimento em tempo real (só quadros avançados à mão), agente entrando/saindo de verdade pela porta, dados ao vivo, navegador em primeiro plano. Bancada (`debug=roles`, 12 agentes, 880×859, máquina com carga 30–80): mediana 23,1 ms (5 rodadas, 21,1–23,7) contra 21,8 ms no `2fdd248` medido em seguida nas mesmas condições (+6%)
 - **2026-12-22 — bonecos 3D prontos (só na casa, ligado por padrão)**: Configurações → "Bonecos 3D prontos" (`settings.readyModels`). 4 modelos CC0 da Quaternius em `public/models/` (~6,3 MB; origem em `README.md` ali), um por papel (`glbLook.ts`), pintados com pele/cabelo/calça/roupa do papel; óculos e barba criados por código e presos ao osso da cabeça (`GlbBody.tsx`). O pacote não tem animação de sentar nem digitar: as duas, e os braços para beber/comer/ler, são feitas girando ossos. Objetos (caneca, copo, pizza, raquete, livro, notebook) continuam sendo os do `Character.tsx`, posicionados nas mãos/colo. **Visto na tela**: 9 papéis de longe, DevOps de perto, sentado digitando (antes de baixar os braços), caneca na mão. **Não visto**: pizza, livro, notebook, raquete, a calça comprida, o botão da configuração, FPS.
 - **2026-12-22 — rostos e câmera**: câmera padrão da casa mais próxima (`HouseScene.tsx`); os bonecos procedurais da casa ganharam olhos, sobrancelhas e boca por papel e estado (`parts/expression.ts`), visíveis só com os modelos prontos desligados. Expressões por estado cobertas só por teste.
 - **Casa-incubadora** (Configurações → Cenário, `settings.map`, padrão `office`; demo: `#/office?demo=1&map=house`): sala-escritório com 10 mesas, cozinha, garagem com racks, quintal com piscina e carro. Agentes entram pela porta, andam, sentam, passeiam, são selecionáveis e "Focar" funciona. Silhuetas por papel (`BUILDS`). Em `src/office/house/`; `Crowd`, `NavGrid` e `CameraRig` agora recebem o mapa (`CrowdLayout` / `Framing`, padrão = escritório). Conferido na tela em demo: render, caminhada, seleção, foco e troca de cenário nos dois sentidos. **Não testado**: dados reais (ao vivo), zoom/rotação/pan pelos botões na casa, 10 agentes na tela, FPS.
@@ -59,7 +60,6 @@ Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork milto
 
 - Casa-incubadora e bonecos prontos: visual aprovado em 2026-12-23.
 - Bonecos prontos: ganharam sobrancelhas e boca por papel/estado, óculos escuros, headset, escuta, boina, capacete/boné, headset e controles de VR, itens de torso (crachá, lenço, escudo, tubo, gravata) e os selos de estado, glifos e aura (antes ficavam ocultos). Visto na tela: boina, lenço, escuta, headset, óculos, rosto, selos e caneca. **Não visto**: capacete/boné (só com arquétipos desligados), VR, escudo/crachá de frente, expressão de erro, pizza, livro, notebook, raquete. Colete, blazer, jaleco, capuz e quarter-zip ficam de fora (atravessavam a roupa do modelo). O cartão de elenco do editor ainda usa o boneco procedural.
-- Faltam na casa: fumaça/faíscas de erro, skins, cenas de debug `cast|props` (usam coordenadas do escritório), poses próprias de arcade/VR/ping-pong, porta animada.
 
 ### Blocked
 - Nada bloqueado. Itens do release checklist que dependem de você: CI remoto, teste real com Claude Code (`npm run setup`, hooks, `uninstall`), responsivo (390/768/1280/1920), teclado/foco, screenshots em `docs/screenshots`.
@@ -72,7 +72,7 @@ Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork milto
 4. Sessões reais na casa: testadas em 2026-12-23 (3–4 agentes, renderizam; JS ~4–5 ms por quadro, 199 draw calls). Em demo com 12 agentes, quadro com GPU mediano 23–31 ms e p95 ~50 ms (1024×768, tela 2x, M3, painel embutido): no limite do teto de 30 fps. O painel estrangula o `requestAnimationFrame`, então **medir o FPS de novo num navegador normal em primeiro plano**. `?map=house` só vale no demo; ao vivo, usar Configurações → Cenário
    - Otimização (2026-12-23): na casa com pós-efeitos o `dpr` máximo passou de 1.5 para 1.25 (`OfficeCanvas.tsx`). Bancada `scripts/bench-frame.js`, 12 agentes: mediana ~25,5 → ~21 ms; p95 oscila (32–52 ms). Medido e sem ganho que justifique: passe de transparência do N8AO, luzes pontuais, sombras. Custos restantes: N8AO ~5 ms, Bloom ~3,5 ms (qualidade "Média" desliga os dois)
 5. ~~Rodar `build:pages`~~ feito em 2026-12-23: build OK e, na prévia local, os 3 modelos carregam (200). Demo publicada de fato não conferida
-6. Completar o que falta (ver In progress)
+6. ~~Completar a paridade da casa~~ feito em 2026-12-23. Ficam ajustes menores da revisão: só há um ponto de pizza e um de meditação na casa (`debug=eat|meditate` mostra 1 agente); o quadro não usa `SCORE_BOARD`; sem teste das pontas do ping-pong; fumaça e faíscas discretas
 7. Pendências anteriores: passos manuais do release checklist; Dependabot (`@types/node` e Actions sim, TypeScript 7 não); ver o terminal Matrix com comandos reais numa sessão nova; validar de perto franja/óculos de `mop`/`shaggy`/`crown`
 
 ## 4. Decisões pendentes
@@ -85,6 +85,7 @@ Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork milto
 
 ## 5. Armadilhas conhecidas
 
+- Chamar `advance()` na bancada com tempo adiantado deixa o `delta` seguinte negativo e os bonecos andam para fora do mapa: recarregue a página depois de medir, ou restaure `clock.elapsedTime`.
 - Nos modelos da Quaternius os pés são filhos da raiz (rig com IK), não da canela: ao dobrar as pernas é preciso reposicionar o pé.
 - O `AnimationMixer` não reescreve ossos cujo valor não mudou; poses aplicadas por cima precisam ser desfeitas no quadro seguinte, senão acumulam.
 - O `GLTFLoader` tira os pontos dos nomes (`UpperLeg.L` vira `UpperLegL`).
