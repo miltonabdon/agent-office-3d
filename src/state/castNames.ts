@@ -7,7 +7,7 @@ import type { RoleId } from './roles.ts';
 export const CAST_NAMES: Readonly<Record<RoleId, string>> = {
   dev: 'Richard',
   qa: 'Dinesh',
-  architect: 'Peter',
+  architect: 'Erlich',
   designer: 'Jared',
   devops: 'Gilfoyle',
   pm: 'Monica',

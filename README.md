@@ -174,7 +174,7 @@ build has no backend and never connects to anything.
 ## Privacy & security
 
 - **Nothing leaves your machine.** No telemetry, no analytics, no external requests at runtime
-  (fonts are bundled, all 3D models are procedural code).
+  (fonts are bundled, all 3D models are procedural code or bundled CC0 files).
 - **Never sent, not even locally:** prompts, tool inputs (commands, file contents, edits, search
   patterns, URLs), tool outputs, assistant/notification messages, transcript paths, raw error texts.
 - **Sent to `127.0.0.1` only:** event name, session id, project folder path (the UI shows only the

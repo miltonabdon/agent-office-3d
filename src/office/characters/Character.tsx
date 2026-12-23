@@ -105,6 +105,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
       root: createRef<THREE.Group>(),
       figure: createRef<THREE.Group>(),
       body: createRef<THREE.Group>(),
+      emblems: createRef<THREE.Group>(),
       torso: createRef<THREE.Group>(),
       legL: createRef<THREE.Group>(),
       legR: createRef<THREE.Group>(),
@@ -423,6 +424,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
 
     // ---- apply ----------------------------------------------------------------
     body.position.y = P.bodyY;
+    if (rig.emblems.current) rig.emblems.current.position.y = P.bodyY;
     body.rotation.set(P.bodyRx, P.bodyRy, P.bodyRz);
     rig.torso.current?.scale.set(1, 1 + breath, 1);
     // Cross-legged: tilt the (already forward-folded) legs inward so the ankles cross.
@@ -613,6 +615,43 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
     </group>
   );
 
+  const vrHeadset = (
+    <group ref={rig.vrHeadset} position={[0, headY + 0.03, 0]} visible={false}>
+      <mesh geometry={g.box} material={mats.vrWhite} position={[0, 0, HEAD_R * 0.95]} scale={[0.34, 0.15, 0.13]} />
+      <mesh geometry={g.box} material={mats.vrDark} position={[0, 0, HEAD_R * 0.95 + 0.07]} scale={[0.3, 0.11, 0.01]} />
+      <mesh geometry={g.box} material={mats.vrGlow} position={[0.1, 0.075, HEAD_R * 0.95 + 0.07]} scale={[0.02, 0.012, 0.004]} />
+      {[1, -1].map((sx) => (
+        <mesh key={sx} geometry={g.box} material={mats.vrDark} position={[sx * (HEAD_R + 0.005), 0.0, 0.02]} scale={[0.03, 0.07, 0.3]} />
+      ))}
+      <mesh geometry={g.box} material={mats.vrDark} position={[0, 0, -HEAD_R - 0.005]} scale={[0.36, 0.07, 0.03]} />
+    </group>
+  );
+
+  const headProps = (
+    <>
+      {gear.has('earpiece') && (
+        <group position={[0, headY, 0]}>
+          {/* wireless earpiece on the right ear + a thin boom mic toward the mouth */}
+          <mesh geometry={g.sphere} material={mats.dark} position={[-HEAD_R - 0.015, -0.01, 0.0]} scale={[0.03, 0.05, 0.035]} />
+          <mesh geometry={g.sphere} material={mats.roleAccent} position={[-HEAD_R - 0.04, -0.01, 0.0]} scale={0.014} />
+          <mesh geometry={g.box} material={mats.dark} position={[-HEAD_R + 0.0, -0.08, 0.1]} rotation={[0.2, 0.9, 0]} scale={[0.01, 0.01, 0.2]} />
+          <mesh geometry={g.sphere} material={mats.dark} position={[-0.05, -0.115, HEAD_R * 0.97]} scale={0.016} />
+        </group>
+      )}
+      {accessory === 'headset' && (
+        <group position={[0, headY, 0]}>
+          <mesh geometry={g.band} material={mats.accent} />
+          <mesh geometry={g.cup} material={mats.accent} position={[HEAD_R + 0.01, 0, 0]} rotation={[0, 0, Math.PI / 2]} />
+          <mesh geometry={g.cup} material={mats.accent} position={[-HEAD_R - 0.01, 0, 0]} rotation={[0, 0, Math.PI / 2]} />
+          <mesh geometry={g.box} material={mats.accent} position={[HEAD_R - 0.02, -0.1, 0.12]} rotation={[0.5, -0.5, 0]} scale={[0.012, 0.012, 0.2]} />
+          <mesh geometry={g.sphere} material={mats.shirt} position={[HEAD_R - 0.08, -0.15, 0.2]} scale={0.022} />
+        </group>
+      )}
+      {vrHeadset}
+      <HeadGear gear={gear} mats={mats} headY={headY} />
+    </>
+  );
+
   return (
     <group ref={rig.root} name={`agent:${key}`}>
       {/* floor decals */}
@@ -627,10 +666,13 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
       <group ref={rig.figure}>
         {glb && (
           <Suspense fallback={null}>
-            <GlbBody sim={sim} role={roleId} look={look} color={agent.color} glasses={accessory === 'glasses'} selected={selected} hand={handProps} book={bookProp} lap={laptopProp} />
+            <GlbBody sim={sim} role={roleId} state={agent.state} color={agent.color} selected={selected} hand={handProps} book={bookProp} lap={laptopProp} headGear={vrHeadset}
+              padL={<group position={[0, ARM_LEN, 0]}><VrPad ref={rig.vrPadL} mats={mats} /></group>} padR={<group position={[0, ARM_LEN, 0]}><VrPad ref={rig.vrPadR} mats={mats} /></group>} />
           </Suspense>
         )}
-        <group ref={rig.body} visible={!glb}>
+        <group ref={rig.body}>
+          {!glb && (
+            <>
           {/* legs */}
           <group ref={rig.legL} position={[LEG_X, HIP_Y, 0]}>
             <mesh geometry={g.leg} material={mats.pants} castShadow={shadows} />
@@ -639,11 +681,6 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
           <group ref={rig.legR} position={[-LEG_X, HIP_Y, 0]}>
             <mesh geometry={g.leg} material={mats.pants} castShadow={shadows} />
             <mesh geometry={g.sphere} material={mats.shoes} position={[0, -0.33, 0.035]} scale={[0.075, 0.05, 0.11]} castShadow={shadows} />
-          </group>
-          {/* meditation aura (hidden unless meditating) */}
-          <group ref={rig.aura} position={[0, 0.55, 0]} visible={false}>
-            <mesh geometry={g.sphere} material={mats.aura} scale={[0.5, 0.6, 0.5]} />
-            <mesh geometry={g.sphere} material={mats.aura} scale={[0.38, 0.48, 0.38]} />
           </group>
           {/* torso */}
           <group ref={rig.torso} position={[0, 0.37, 0]}>
@@ -664,14 +701,10 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
             <mesh geometry={g.arm} material={body.sleeve} castShadow={shadows} />
             <mesh geometry={g.sphere} material={mats.skin} position={[0, -ARM_LEN, 0]} scale={0.06} />
             <VrPad ref={rig.vrPadR} mats={mats} />
-            {!glb && <group position={[0, -ARM_LEN, 0]}>{handProps}</group>}
+            <group position={[0, -ARM_LEN, 0]}>{handProps}</group>
           </group>
-          {!glb && (
-            <>
-              <group position={[0, 0.7, 0.27]}>{bookProp}</group>
-              <group position={[0, HIP_Y + 0.09, 0.24]}>{laptopProp}</group>
-            </>
-          )}
+          <group position={[0, 0.7, 0.27]}>{bookProp}</group>
+          <group position={[0, HIP_Y + 0.09, 0.24]}>{laptopProp}</group>
           {/* head */}
           <group ref={rig.head} position={[0, NECK_Y, 0]} scale={build ? [build.head / build.w, build.head / build.h, build.head / build.w] : 1}>
             <mesh geometry={g.head} material={mats.skin} position={[0, headY, 0]} scale={[1, 0.95, 0.96]} castShadow={shadows} />
@@ -716,36 +749,19 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
               <mesh geometry={g.smile} material={mats.dark} position={[0, headY - 0.06, HEAD_R * 0.95]} rotation={[0, 0, Math.PI]} />
             )}
             <Hair look={hairLook} mats={mats} headY={headY} capRot={hairCapRot} />
-            {gear.has('earpiece') && (
-              <group position={[0, headY, 0]}>
-                {/* wireless earpiece on the right ear + a thin boom mic toward the mouth */}
-                <mesh geometry={g.sphere} material={mats.dark} position={[-HEAD_R - 0.015, -0.01, 0.0]} scale={[0.03, 0.05, 0.035]} />
-                <mesh geometry={g.sphere} material={mats.roleAccent} position={[-HEAD_R - 0.04, -0.01, 0.0]} scale={0.014} />
-                <mesh geometry={g.box} material={mats.dark} position={[-HEAD_R + 0.0, -0.08, 0.1]} rotation={[0.2, 0.9, 0]} scale={[0.01, 0.01, 0.2]} />
-                <mesh geometry={g.sphere} material={mats.dark} position={[-0.05, -0.115, HEAD_R * 0.97]} scale={0.016} />
-              </group>
-            )}
-            {accessory === 'headset' && (
-              <group position={[0, headY, 0]}>
-                <mesh geometry={g.band} material={mats.accent} />
-                <mesh geometry={g.cup} material={mats.accent} position={[HEAD_R + 0.01, 0, 0]} rotation={[0, 0, Math.PI / 2]} />
-                <mesh geometry={g.cup} material={mats.accent} position={[-HEAD_R - 0.01, 0, 0]} rotation={[0, 0, Math.PI / 2]} />
-                <mesh geometry={g.box} material={mats.accent} position={[HEAD_R - 0.02, -0.1, 0.12]} rotation={[0.5, -0.5, 0]} scale={[0.012, 0.012, 0.2]} />
-                <mesh geometry={g.sphere} material={mats.shirt} position={[HEAD_R - 0.08, -0.15, 0.2]} scale={0.022} />
-              </group>
-            )}
-            <group ref={rig.vrHeadset} position={[0, headY + 0.03, 0]} visible={false}>
-              <mesh geometry={g.box} material={mats.vrWhite} position={[0, 0, HEAD_R * 0.95]} scale={[0.34, 0.15, 0.13]} />
-              <mesh geometry={g.box} material={mats.vrDark} position={[0, 0, HEAD_R * 0.95 + 0.07]} scale={[0.3, 0.11, 0.01]} />
-              <mesh geometry={g.box} material={mats.vrGlow} position={[0.1, 0.075, HEAD_R * 0.95 + 0.07]} scale={[0.02, 0.012, 0.004]} />
-              {[1, -1].map((sx) => (
-                <mesh key={sx} geometry={g.box} material={mats.vrDark} position={[sx * (HEAD_R + 0.005), 0.0, 0.02]} scale={[0.03, 0.07, 0.3]} />
-              ))}
-              <mesh geometry={g.box} material={mats.vrDark} position={[0, 0, -HEAD_R - 0.005]} scale={[0.36, 0.07, 0.03]} />
-            </group>
-            <HeadGear gear={gear} mats={mats} headY={headY} />
+            {headProps}
             <Eyewear accessory={accessory} look={look} mats={mats} headY={headY} />
             <Beard look={look} mats={mats} headY={headY} />
+          </group>
+            </>
+          )}
+        </group>
+        {/* outside the procedural body so ready-made models get them too; follows its height */}
+        <group ref={rig.emblems}>
+          {/* meditation aura (hidden unless meditating) */}
+          <group ref={rig.aura} position={[0, 0.55, 0]} visible={false}>
+            <mesh geometry={g.sphere} material={mats.aura} scale={[0.5, 0.6, 0.5]} />
+            <mesh geometry={g.sphere} material={mats.aura} scale={[0.38, 0.48, 0.38]} />
           </group>
           {/* emblems (sprites face the camera) */}
           <sprite ref={rig.badge} material={mats.badge} position={[0, 1.68, 0]} scale={[0.34, 0.34, 1]} visible={false} renderOrder={10} />

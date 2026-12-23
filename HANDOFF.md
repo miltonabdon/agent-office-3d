@@ -1,4 +1,4 @@
-# Handoff — 2026-12-22 (atualizado: casa-incubadora como segundo cenário)
+# Handoff — 2026-12-22 (atualizado: bonecos 3D prontos na casa-incubadora)
 
 ## 1. Contexto
 
@@ -6,13 +6,23 @@ Fork local do Agent Office 3D (escritório 3D que mostra sessões do Claude Code
 
 Objetivos do usuário: papéis/nomes editáveis para agentes, canto PS5/VR, datacenter e, depois, deixar a versão local parecida com a série *Silicon Valley* (paródia, sem assets oficiais).
 
-**Foco atual:** o usuário achou o escritório muito distante do que espera da série ("referências muito inferiores"). Diagnóstico: era um coworking genérico e as skins só trocam cores. Resposta: um segundo cenário, a casa-incubadora (paródia original), aprovado como protótipo ("sim, pode evoluir"). **O usuário ainda não viu/avaliou a versão com agentes andando** e não mandou imagens de referência do nível esperado.
+**Foco atual:** o usuário achou o escritório muito distante do que espera da série ("referências muito inferiores"). Diagnóstico: era um coworking genérico e as skins só trocam cores. Resposta: um segundo cenário, a casa-incubadora (paródia original), aprovado como protótipo ("sim, pode evoluir"). Depois da casa, pediu câmera mais próxima, rostos e modelos 3D prontos, e mandou levar os modelos a todos os papéis. **Ainda não deu avaliação visual do resultado** nem mandou imagens de referência do nível esperado.
 
 ## 2. Estado atual
 
-Branch de trabalho: `feat/pied-piper-hooli`. A casa-incubadora está commitada localmente (`feat: add the incubator house…`), **ainda não enviada** ao `origin` (fork miltonabdon). `.claude/` não rastreado (worktrees antigos): não commitar. Lint, typecheck, testes (665 passed, 2 skipped), `build` e `build:pages` passam. O serviço na 4317 serve o `dist/` já reconstruído com a casa.
+### Sessão de 2026-12-22 (noite) — bonecos como personagens + desempenho (NÃO commitado)
+- Cada papel tem visual próprio (cabelo, barba, óculos, roupa, porte): `src/office/characters/cast/` (`costumes.ts`, `build.ts`). `glbLook.ts` foi removido. São paródias: sem rostos de atores.
+- Modelos comprimidos ~10x (`npm run models`; originais em `assets-src/models/`). `adventurer.glb` removido.
+- **Armadilha**: a CSP do serviço (`script-src 'self'`) bloqueia WebAssembly. Por isso o app usa o decodificador meshopt em JavaScript (`src/vendor/meshoptDecoder.js`). Não voltar para `useGLTF(url, false, true)`: só quebra no serviço, não no Vite.
+- Medido (casa, `debug=roles`, 1024×687 CSS em tela 2x): quadro mediano 28 → 8 ms; draw calls 531 → 139–196 (quadro sem/com sombra); triângulos 372 mil → 124–236 mil; modelos 6,2 MB → 0,46 MB; heap ~114 → 106–117 MB (sem ganho relevante); geometria dos personagens 3,3 → 3,9 MB (piorou).
+- Não visto: pizza, livro, notebook, raquete, VR com o visual novo; FPS com sessão real; o cartão de elenco do editor ainda usa o boneco procedural.
+- O que está abaixo é anterior a esta sessão onde falar de `glbLook.ts` e de 4 modelos.
+
+Branch de trabalho: `feat/pied-piper-hooli`, **enviada** ao `origin` (fork miltonabdon) até `0ae9835`. `.claude/` não rastreado (worktrees antigos): não commitar. Lint, typecheck, testes (671 passed, 2 skipped) e `build` passam; `build:pages` não foi rodado depois dos modelos. O serviço na 4317 serve o `dist/` com a última versão. Esta atualização do HANDOFF ainda não foi commitada.
 
 ### Done
+- **2026-12-22 — bonecos 3D prontos (só na casa, ligado por padrão)**: Configurações → "Bonecos 3D prontos" (`settings.readyModels`). 4 modelos CC0 da Quaternius em `public/models/` (~6,3 MB; origem em `README.md` ali), um por papel (`glbLook.ts`), pintados com pele/cabelo/calça/roupa do papel; óculos e barba criados por código e presos ao osso da cabeça (`GlbBody.tsx`). O pacote não tem animação de sentar nem digitar: as duas, e os braços para beber/comer/ler, são feitas girando ossos. Objetos (caneca, copo, pizza, raquete, livro, notebook) continuam sendo os do `Character.tsx`, posicionados nas mãos/colo. **Visto na tela**: 9 papéis de longe, DevOps de perto, sentado digitando (antes de baixar os braços), caneca na mão. **Não visto**: pizza, livro, notebook, raquete, a calça comprida, o botão da configuração, FPS.
+- **2026-12-22 — rostos e câmera**: câmera padrão da casa mais próxima (`HouseScene.tsx`); os bonecos procedurais da casa ganharam olhos, sobrancelhas e boca por papel e estado (`parts/expression.ts`), visíveis só com os modelos prontos desligados. Expressões por estado cobertas só por teste.
 - **Casa-incubadora** (Configurações → Cenário, `settings.map`, padrão `office`; demo: `#/office?demo=1&map=house`): sala-escritório com 10 mesas, cozinha, garagem com racks, quintal com piscina e carro. Agentes entram pela porta, andam, sentam, passeiam, são selecionáveis e "Focar" funciona. Silhuetas por papel (`BUILDS`). Em `src/office/house/`; `Crowd`, `NavGrid` e `CameraRig` agora recebem o mapa (`CrowdLayout` / `Framing`, padrão = escritório). Conferido na tela em demo: render, caminhada, seleção, foco e troca de cenário nos dois sentidos. **Não testado**: dados reais (ao vivo), zoom/rotação/pan pelos botões na casa, 10 agentes na tela, FPS.
 - **2026-12-22 — nomes da série**: `FRIENDLY_NAMES` (`shared/engine.ts`) agora vem do elenco de Silicon Valley (só primeiros nomes; Yang/Amir trocados por Aly/Dan, **conferir se são mesmo da série**). Setting opt-in `castNames` (desligado) mostra um nome por papel no cartão de elenco e na etiqueta expandida (`src/state/castNames.ts`). `presentation.ts` mantém o visual coerente com o nome (nome feminino sem barba/corte masculino; masculino sem coque/cabelo longo e liso). (`c09f4b8`, `52a5ee0`, `f5eae8c`, `6e99a05`)
 - **2026-12-22 — terminal Matrix** no painel do agente (`src/app/MatrixTerminal.tsx`, `matrix.ts`): chuva de glifos + últimas ações, linha nova digitada; parado com reduced-motion/animações off. Funciona para qualquer agente. (`6e99a05`)
@@ -47,30 +57,38 @@ Branch de trabalho: `feat/pied-piper-hooli`. A casa-incubadora está commitada l
 
 ### In progress
 
-- Casa-incubadora: aguarda avaliação visual do usuário.
-- Faltam na casa: fumaça/faíscas de erro, skins, cenas de debug (`debug=cast|props` usam coordenadas do escritório e são ignoradas), poses próprias de arcade/VR/ping-pong, porta animada.
+- Casa-incubadora e bonecos prontos: aguardam avaliação visual do usuário.
+- Bonecos prontos: ganharam sobrancelhas e boca por papel/estado, óculos escuros, headset, escuta, boina, capacete/boné, headset e controles de VR, itens de torso (crachá, lenço, escudo, tubo, gravata) e os selos de estado, glifos e aura (antes ficavam ocultos). Visto na tela: boina, lenço, escuta, headset, óculos, rosto, selos e caneca. **Não visto**: capacete/boné (só com arquétipos desligados), VR, escudo/crachá de frente, expressão de erro, pizza, livro, notebook, raquete. Colete, blazer, jaleco, capuz e quarter-zip ficam de fora (atravessavam a roupa do modelo). O cartão de elenco do editor ainda usa o boneco procedural.
+- Faltam na casa: fumaça/faíscas de erro, skins, cenas de debug `cast|props` (usam coordenadas do escritório), poses próprias de arcade/VR/ping-pong, porta animada.
 
 ### Blocked
 - Nada bloqueado. Itens do release checklist que dependem de você: CI remoto, teste real com Claude Code (`npm run setup`, hooks, `uninstall`), responsivo (390/768/1280/1920), teclado/foco, screenshots em `docs/screenshots`.
 
 ## 3. Próximos passos
 
-1. Usuário avaliar a casa (`#/office?demo=1&map=house`) e, se possível, mandar 2–3 imagens do nível esperado — define o rumo
-2. Push da branch para o fork (pedir OK antes)
-3. Personagens: continuam pequenos e parecidos de longe (ponto mais fraco): câmera mais próxima, rostos/posturas, ou modelos GLB
-4. Testar a casa com sessão real do Claude Code e medir FPS com 10 agentes (há N8AO, custo extra)
-5. Completar o que falta na casa (ver In progress)
-6. Pendências anteriores: passos manuais do release checklist; Dependabot (`@types/node` e Actions sim, TypeScript 7 não); ver o terminal Matrix com comandos reais numa sessão nova; validar de perto franja/óculos de `mop`/`shaggy`/`crown`
+1. Usuário avaliar a casa com os bonecos prontos (`#/office?demo=1&map=house&debug=roles`) e, se possível, mandar 2–3 imagens do nível esperado — define o rumo
+2. Conferir na tela pizza, livro, notebook e raquete nas mãos; ajustar posições em `GlbBody.tsx`
+3. Girando a câmera, a parede da frente continua de pé e esconde o boneco: esconder paredes do lado da câmera
+4. Testar com sessão real do Claude Code e medir FPS com 10 agentes (modelos com esqueleto + N8AO)
+5. Rodar `build:pages` e conferir que os modelos carregam na demo publicada
+6. Completar o que falta (ver In progress)
+7. Pendências anteriores: passos manuais do release checklist; Dependabot (`@types/node` e Actions sim, TypeScript 7 não); ver o terminal Matrix com comandos reais numa sessão nova; validar de perto franja/óculos de `mop`/`shaggy`/`crown`
 
 ## 4. Decisões pendentes
 
-- **Nível de realismo**: cartoon bem feito (geometria procedural atual, barato) vs. mais realista (GLB/texturas; caro, muda o pipeline).
+- **Nível de realismo** (em avaliação): modelos prontos na casa vs. procedural. A regra "tudo procedural" do cabeçalho do `OfficeCanvas` já não vale para os bonecos da casa.
+- **Mais modelos**: hoje 4 repetidos entre 9 papéis; o pacote tem 11, e um pacote feminino existe com licença variando por modelo (há CC-BY).
 - **Cenário padrão**: manter `office` vs. abrir na casa (mais fiel à série, menos testada).
 - **Limite de paródia** (mantido): sem logos, rostos ou assets oficiais.
 - **Upstream** (decidido): nada vai para vitormenoli; sem PR.
 
 ## 5. Armadilhas conhecidas
 
+- Nos modelos da Quaternius os pés são filhos da raiz (rig com IK), não da canela: ao dobrar as pernas é preciso reposicionar o pé.
+- O `AnimationMixer` não reescreve ossos cujo valor não mudou; poses aplicadas por cima precisam ser desfeitas no quadro seguinte, senão acumulam.
+- O `GLTFLoader` tira os pontos dos nomes (`UpperLeg.L` vira `UpperLegL`).
+- `src/office/characters/poses/reactions.test.ts` ("no frame-to-frame jumps") falha às vezes (2 em 4 execuções numa sessão, depois passou sempre); causa não investigada.
+- `?debug=roles` e `?debug=eat` funcionam na casa e são úteis para ver os bonecos.
 - Coordenadas da casa: `src/office/house/layout.ts` é a fonte única (cena e navegação). Mexeu em móvel/POI, rode `layout.test.ts`: a grade tem células de 0,2 m e raio 0,25 m, então destino a menos de ~0,4 m de um obstáculo pode cair em célula bloqueada (aconteceu com cadeiras e banquetas).
 - Cabos, pisos e placas da casa são posicionados à mão (`build.ts`, `HouseScene.tsx`) e não seguem o layout automaticamente.
 - Parâmetros da URL (`map`, `skin`, `debug`) são lidos na montagem: trocar só o hash não aplica; recarregue a página.
@@ -91,16 +109,17 @@ Branch de trabalho: `feat/pied-piper-hooli`. A casa-incubadora está commitada l
 
 ```bash
 cd ~/IA-Arch/agent-office-3d
-git status            # a casa está commitada, sem push
+git status -sb        # compare com origin/feat/pied-piper-hooli
 npm run lint && npm run typecheck && npx vitest run --no-file-parallelism
 npm run build && npm start -- --no-open   # http://127.0.0.1:4317/#/office
 npm run dev                               # desenvolvimento (Vite 5173 + serviço)
 # casa: http://127.0.0.1:4317/#/office?demo=1&map=house
+# todos os papéis: acrescente &debug=roles
 ```
 
 Skills sugeridas: `superpowers:brainstorming` se a direção visual mudar.
 
-Leitura recomendada: `src/office/house/layout.ts`, `HouseScene.tsx`, `src/data/debug.ts` (cenas e presets de props), `src/office/layout.ts`, `src/state/roles.ts`, `src/state/store.ts`, `src/office/characters/Character.tsx`, `archetypes.ts`, `parts/`, `docs/visual-roadmap.md`.
+Leitura recomendada: `src/office/house/layout.ts`, `HouseScene.tsx`, `src/data/debug.ts` (cenas e presets de props), `src/office/layout.ts`, `src/state/roles.ts`, `src/state/store.ts`, `src/office/characters/Character.tsx`, `GlbBody.tsx`, `glbLook.ts`, `archetypes.ts`, `parts/`, `docs/visual-roadmap.md`.
 
 ## Referências
 

@@ -12,7 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Second place to work: the incubator house (Settings → Place). Agents walk, sit, wander (house and front yard)
   and are selectable as in the office. Original parody scenery.
 - Ready-made 3D characters in the incubator house: CC0 rigged models (Quaternius, `public/models/`), one per role,
-  painted with the role's colors, with its glasses and beard. On by default; Settings → "Ready-made 3D characters".
+  each with its own parody look (hair, beard, glasses, clothes, build). On by default; Settings → "Ready-made
+  3D characters".
+
+### Changed
+
+- Incubator house performance: models compressed to about a tenth of their size, one mesh and one draw call per
+  character, pixel ratio capped at 1.5 in high quality, shadows redrawn every other frame, lighter ambient occlusion.
+- Default name of the architect is now "Erlich" (was "Peter").
 
 ### Added
 

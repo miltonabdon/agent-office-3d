@@ -174,8 +174,10 @@ function MapCanvas({ variant, className, map }: OfficeCanvasProps & { map: Crowd
             role="img"
             aria-label={officeString(locale, 'canvasLabel')}
             style={{ touchAction: variant === 'preview' ? 'pan-y' : 'none' }}
-            onCreated={({ gl }) => {
-              gl.setClearColor(BACKGROUND, 1);
+            onCreated={(root) => {
+              root.gl.setClearColor(BACKGROUND, 1);
+              // Dev-only handle for the frame benchmark (scripts/bench-frame.js).
+              if (import.meta.env.DEV) (window as unknown as { __r3f?: typeof root }).__r3f = root;
             }}
           >
             <FrameLimiter active={inView} />

@@ -1,10 +1,10 @@
 /**
  * Ready-made rigged models in place of the procedural body, worn in the incubator house.
- * Models: Quaternius' Ultimate Modular Men Pack (CC0), see public/models/README.md.
- * The pack has no sitting or typing clip, so both are posed here by turning bones on top of the idle clip.
+ * Base models: Quaternius' Ultimate Modular Men Pack (CC0), see public/models/README.md; each role's costume is
+ * built on top of them (cast/). The pack has no sitting or typing clip, so both are posed here by turning bones.
  */
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { createPortal, useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -12,8 +12,11 @@ import type { AgentSnapshot } from '../../../shared/protocol.ts';
 import { animationsOn, animSpeed } from '../runtime.ts';
 import { approach, clamp } from '../util/random.ts';
 import type { AgentSim } from './crowd.ts';
-import { MODEL_FOR, partColor, type ModelName, type Part } from './glbLook.ts';
-import type { Look } from './look.ts';
+import { acquireGeometry, buildGeometry, characterMaterial, dress, readBase, releaseGeometry } from './cast/build.ts';
+import { COSTUMES, type ModelName } from './cast/costumes.ts';
+import { MeshoptDecoder } from '../../vendor/meshoptDecoder.js';
+import { HEAD_OFFSET, HEAD_R } from './geometry.ts';
+import { expressionOf } from './parts/expression.ts';
 import type { RoleId } from '../../state/roles.ts';
 
 const url = (name: ModelName) => `${import.meta.env.BASE_URL}models/${name}.glb`;
@@ -37,74 +40,24 @@ function turn(bone: THREE.Object3D, worldAxis: THREE.Vector3, angle: number) {
   bone.updateWorldMatrix(false, true);
 }
 
-/** Glasses and beard, placed from where the model's eyes are, then hung on the head bone. */
-function addFace(scene: THREE.Group, eyes: THREE.Box3, mats: THREE.MeshStandardMaterial[], glasses: boolean, look: Look) {
-  const head = scene.getObjectByName('Head');
-  if (!head || eyes.isEmpty()) return;
-  const c = eyes.getCenter(new THREE.Vector3());
-  const w = eyes.max.x - eyes.min.x;
-  const face = new THREE.Group();
-  const paint = (color: string) => {
-    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0 });
-    mats.push(m);
-    return m;
-  };
-  if (glasses) {
-    const frame = paint(look.frameColor);
-    const rim = new THREE.TorusGeometry(w * 0.24, w * 0.035, 6, 16);
-    for (const side of [-1, 1]) {
-      const lens = new THREE.Mesh(rim, frame);
-      lens.position.set(c.x + side * w * 0.33, c.y, eyes.max.z + w * 0.08);
-      face.add(lens);
-    }
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(w * 0.2, w * 0.05, w * 0.05), frame);
-    bridge.position.set(c.x, c.y, eyes.max.z + w * 0.08);
-    face.add(bridge);
-  }
-  if (look.beard !== 'none') {
-    const beard = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), paint(look.beardColor));
-    const full = look.beard === 'full';
-    beard.scale.set(w * (full ? 0.55 : 0.3), w * (full ? 0.4 : 0.22), w * 0.22);
-    beard.position.set(c.x, c.y - w * (full ? 1.05 : 1.1), eyes.max.z - w * 0.1);
-    face.add(beard);
-  }
-  scene.add(face);
-  face.updateMatrixWorld(true);
-  head.attach(face);
+/** An empty node on a bone, placed and scaled so the procedural accessories fit the model. */
+function anchor(scene: THREE.Object3D, boneName: string, at: THREE.Vector3, scale: number) {
+  const node = new THREE.Group();
+  node.position.copy(at);
+  node.scale.setScalar(scale);
+  scene.add(node);
+  node.updateMatrixWorld(true);
+  (scene.getObjectByName(boneName) ?? scene).attach(node);
+  return node;
 }
 
-interface Style {
-  look: Look;
-  color: string;
-  glasses: boolean;
-}
-
-function build(source: THREE.Group, clips: THREE.AnimationClip[], { look, color, glasses }: Style) {
+function build(source: THREE.Group, clips: THREE.AnimationClip[]) {
+  const base = readBase(source);
   const scene = clone(source) as THREE.Group;
   scene.updateMatrixWorld(true);
-  const mats: THREE.MeshStandardMaterial[] = [];
-  const garment: THREE.MeshStandardMaterial[] = [];
-  const eyes = new THREE.Box3();
-  scene.traverse((o) => {
-    if (o.name === 'Backpack') o.visible = false;
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    mesh.castShadow = true;
-    mesh.frustumCulled = false;
-    const found = /_(Head|Body|Legs|Pants|Feet)$/.exec(mesh.parent?.name ?? '') ?? /_(Head|Body|Legs|Pants|Feet)$/.exec(mesh.name);
-    const part = (found?.[1] === 'Pants' ? 'Legs' : (found?.[1] ?? 'Body')) as Part;
-    const from = mesh.material as THREE.MeshStandardMaterial;
-    if (from.name === 'Eye') eyes.union(new THREE.Box3().setFromObject(mesh, true));
-    // Same matte finish as the procedural characters: the pack's materials read very dark in this light.
-    const paint = partColor(part, from.name, look, color);
-    const to = new THREE.MeshStandardMaterial({ color: paint ?? from.color, roughness: 0.75, metalness: 0 });
-    mats.push(to);
-    if (part === 'Body' && paint !== null && paint !== look.skin) garment.push(to);
-    mesh.material = to;
-  });
-  addFace(scene, eyes, mats, glasses, look);
-  const base = mats.map((m) => m.color.clone());
-  const box = new THREE.Box3().setFromObject(scene, true);
+  const material = characterMaterial();
+  const box = new THREE.Box3();
+  for (const v of base.verts) box.expandByPoint(v.p);
   const scale = HEIGHT / Math.max(box.max.y - box.min.y, 1e-3);
   // GLTFLoader strips dots from node names: "UpperLeg.L" becomes "UpperLegL".
   const bone = (name: string) => scene.getObjectByName(name)!;
@@ -123,10 +76,13 @@ function build(source: THREE.Group, clips: THREE.AnimationClip[], { look, color,
     };
   });
   const hipY = (sides[0].upper.getWorldPosition(new THREE.Vector3()).y - box.min.y) * scale;
+  // Procedural head: a sphere of radius HEAD_R centered at HEAD_OFFSET.
+  const { c, r } = base.skull;
+  const headScale = (r.x / HEAD_R) * 1.1;
+  const head = anchor(scene, 'Head', c.clone().setY(c.y + r.y - HEAD_R * 0.95 * headScale), headScale);
   const mixer = new THREE.AnimationMixer(scene);
   const action = (name: string) => {
-    const clip = clips.find((c) => c.name.endsWith(`|${name}`));
-    const a = mixer.clipAction(clip!);
+    const a = mixer.clipAction(clips.find((clip) => clip.name === name)!);
     a.play();
     a.setEffectiveWeight(0);
     return a;
@@ -134,17 +90,24 @@ function build(source: THREE.Group, clips: THREE.AnimationClip[], { look, color,
   const actions = { idle: action('Idle_Neutral'), walk: action('Walk'), wave: action('Wave') };
   actions.idle.setEffectiveWeight(1);
   const posed = sides.flatMap((s) => [s.upper, s.lower, s.foot, s.arm, s.fore]);
-  return { scene, scale, minY: box.min.y, hipY, sides, mixer, actions, posed, mats, base, garment };
+  return { base, scene, material, scale, minY: box.min.y, hipY, sides, mixer, actions, posed, head };
 }
 
-interface Props extends Style {
+interface Props {
   sim: AgentSim<AgentSnapshot>;
   role: RoleId;
+  state: AgentSnapshot['state'];
+  /** Agent color, used for the selection glow. */
+  color: string;
   selected: boolean;
   /** Props owned by the character (it toggles their visibility); this body only places them. */
   hand: ReactNode;
   book: ReactNode;
   lap: ReactNode;
+  /** VR headset (in procedural head space) and controllers. */
+  headGear: ReactNode;
+  padL: ReactNode;
+  padR: ReactNode;
 }
 
 /** How high the right hand is (0..1) along the bite or sip cycle, same timing as the procedural body. */
@@ -154,30 +117,41 @@ function toMouth(activity: string, at: number): number {
   return p < length ? Math.sin((Math.PI * p) / length) : 0;
 }
 
-export function GlbBody({ sim, role, look, color, glasses, selected, hand, book, lap }: Props) {
-  const gltf = useGLTF(url(MODEL_FOR[role]), false, false);
-  const model = useMemo(() => build(gltf.scene, gltf.animations, { look, color, glasses }), [gltf, look, color, glasses]);
+export function GlbBody({ sim, role, state, color, selected, hand, book, lap, headGear, padL, padR }: Props) {
+  const costume = COSTUMES[role];
+  // The models are meshopt-compressed (scripts/optimize-models.mjs). drei's own decoder is WebAssembly, which the
+  // service's Content-Security-Policy blocks, so it is off and the plain-JavaScript one is plugged in.
+  const gltf = useGLTF(url(costume.model), false, false, (loader) => loader.setMeshoptDecoder(MeshoptDecoder));
+  const model = useMemo(() => build(gltf.scene, gltf.animations), [gltf]);
   const ref = useRef<THREE.Group>(null);
   const handRef = useRef<THREE.Group>(null);
   const bookRef = useRef<THREE.Group>(null);
   const lapRef = useRef<THREE.Group>(null);
+  const padLRef = useRef<THREE.Group>(null);
+  const padRRef = useRef<THREE.Group>(null);
   const st = useRef({ walk: 0, wave: 0, hold: 0, t: 0, fade: -1, grey: -1, saved: null as null | { q: THREE.Quaternion; p: THREE.Vector3 }[] });
 
   useEffect(() => {
-    // A rebuilt model starts from scratch: no saved pose, and the fade/grey pass must run again.
+    // A new model starts from scratch: no saved pose, and the fade/grey pass must run again.
     Object.assign(st.current, { saved: null, fade: -1, grey: -1 });
     return () => {
       model.mixer.stopAllAction();
-      model.mats.forEach((m) => m.dispose());
+      model.material.dispose();
     };
   }, [model]);
 
+  // Outfit, hair and face are baked into one geometry, shared by agents in the same role and mood.
+  useLayoutEffect(() => {
+    const mood = expressionOf(role, state);
+    const key = `${role}|${mood.mouth}|${mood.lift}|${mood.tilt}`;
+    dress(model.scene, model.base, acquireGeometry(key, () => buildGeometry(model.base, COSTUMES[role], mood)), model.material);
+    return () => releaseGeometry(key);
+  }, [model, role, state]);
+
   // Selection glow on the clothes, as on the procedural shirt.
   useEffect(() => {
-    model.garment.forEach((m) => {
-      m.emissive.set(selected ? color : '#000000');
-      m.emissiveIntensity = selected ? 0.22 : 0;
-    });
+    model.material.emissive.set(selected ? color : '#000000');
+    model.material.emissiveIntensity = selected ? 0.22 : 0;
   }, [model, selected, color]);
 
   useFrame((_, deltaRaw) => {
@@ -194,9 +168,15 @@ export function GlbBody({ sim, role, look, color, glasses, selected, hand, book,
     if (s.saved) posed.forEach((b, i) => (b.quaternion.copy(s.saved![i].q), b.position.copy(s.saved![i].p)));
     s.walk = approach(s.walk, sim.walk > 0.3 ? 1 : 0, delta * 5);
     s.wave = approach(s.wave, sim.activity === 'celebrate' && sim.walk < 0.3 ? 1 : 0, delta * 5);
-    actions.walk.setEffectiveWeight(s.walk);
-    actions.wave.setEffectiveWeight(s.wave * (1 - s.walk));
-    actions.idle.setEffectiveWeight(Math.max(0, (1 - s.walk) * (1 - s.wave)));
+    // An action with no weight is switched off, so the mixer does not even sample its tracks.
+    for (const [action, weight] of [
+      [actions.walk, s.walk],
+      [actions.wave, s.wave * (1 - s.walk)],
+      [actions.idle, Math.max(0, (1 - s.walk) * (1 - s.wave))],
+    ] as const) {
+      action.enabled = weight > 0;
+      action.setEffectiveWeight(weight);
+    }
     mixer.update(animate ? delta * animSpeed() : 0);
     s.saved ??= posed.map(() => ({ q: new THREE.Quaternion(), p: new THREE.Vector3() }));
     posed.forEach((b, i) => (s.saved![i].q.copy(b.quaternion), s.saved![i].p.copy(b.position)));
@@ -205,18 +185,15 @@ export function GlbBody({ sim, role, look, color, glasses, selected, hand, book,
     if (Math.abs(fade - s.fade) > 0.004 || Math.abs(sim.grey - s.grey) > 0.004) {
       s.fade = fade;
       s.grey = sim.grey;
+      const { material } = model;
       const transparent = fade < 0.995;
-      model.mats.forEach((m, i) => {
-        const c = model.base[i];
-        const lum = (0.3 * c.r + 0.59 * c.g + 0.11 * c.b) * 0.85;
-        m.color.setRGB(c.r + (lum - c.r) * sim.grey, c.g + (lum - c.g) * sim.grey, c.b + (lum - c.b) * sim.grey);
-        m.opacity = fade;
-        if (m.transparent !== transparent) {
-          m.transparent = transparent;
-          m.depthWrite = !transparent;
-          m.needsUpdate = true;
-        }
-      });
+      material.grey.value = sim.grey;
+      material.opacity = fade;
+      if (material.transparent !== transparent) {
+        material.transparent = transparent;
+        material.depthWrite = !transparent;
+        material.needsUpdate = true;
+      }
     }
 
     const sit = clamp(sim.sit, 0, 1);
@@ -261,6 +238,8 @@ export function GlbBody({ sim, role, look, color, glasses, selected, hand, book,
     group.updateWorldMatrix(true, true);
     const [left, right] = sides;
     if (handRef.current) group.worldToLocal(right.wrist.getWorldPosition(handRef.current.position));
+    if (padLRef.current) group.worldToLocal(left.wrist.getWorldPosition(padLRef.current.position));
+    if (padRRef.current) group.worldToLocal(right.wrist.getWorldPosition(padRRef.current.position));
     if (bookRef.current) {
       const at = bookRef.current.position;
       group.worldToLocal(at.copy(left.wrist.getWorldPosition(v).add(right.wrist.getWorldPosition(at)).multiplyScalar(0.5)));
@@ -285,6 +264,9 @@ export function GlbBody({ sim, role, look, color, glasses, selected, hand, book,
       </group>
       <group ref={bookRef}>{book}</group>
       <group ref={lapRef}>{lap}</group>
+      <group ref={padLRef}>{padL}</group>
+      <group ref={padRRef}>{padR}</group>
+      {createPortal(<group position={[0, -HEAD_OFFSET, 0]}>{headGear}</group>, model.head)}
     </group>
   );
 }

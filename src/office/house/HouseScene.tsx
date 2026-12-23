@@ -3,7 +3,7 @@
  * controls and selection as the office. Chosen in Settings (or `#/office?demo=1&map=house`).
  */
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
@@ -88,6 +88,28 @@ function FloorPlane({ map, x0, x1, z0, z1, y, repeat }: { map: THREE.Texture; x0
 const ONE: [number, number] = [1, 1];
 const TWO: [number, number] = [2, 2];
 
+/**
+ * Redraws the shadow map on every other frame: only the characters move, slowly enough that shadows at half the
+ * frame rate look the same, and the shadow pass is one of the most expensive parts of the frame.
+ */
+function HalfRateShadows() {
+  const gl = useThree((s) => s.gl);
+  const frame = useRef(0);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
+  useFrame(() => {
+    // The first frames always draw, so the map exists as soon as the scene and the models have loaded.
+    const n = frame.current++;
+    if (n < 4 || n % 2 === 0) gl.shadowMap.needsUpdate = true;
+  });
+  return null;
+}
+
 export function HouseScene() {
   const { config, variant } = useScene();
 
@@ -109,6 +131,7 @@ export function HouseScene() {
     <>
       <color attach="background" args={['#a9cbe6']} />
       <CameraRig framing={FRAMING} />
+      <HalfRateShadows />
 
       <hemisphereLight args={['#dcecff', '#6b4a32', 0.85]} />
       <directionalLight
@@ -157,7 +180,7 @@ export function HouseScene() {
 
       {config.postFx && (
         <EffectComposer multisampling={0}>
-          <N8AO halfRes aoRadius={0.7} intensity={3} distanceFalloff={0.8} />
+          <N8AO halfRes quality="performance" aoRadius={0.7} intensity={3} distanceFalloff={0.8} />
           <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={0.6} radius={0.7} />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
           <Vignette offset={0.3} darkness={variant === 'app' ? 0.45 : 0} />

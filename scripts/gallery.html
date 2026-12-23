@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Dev only: the whole cast side by side. /scripts/gallery.html[?role=dev,qa&yaw=0.5&view=head] on the dev server. -->
+<meta charset="utf-8" />
+<title>Cast gallery</title>
+<style>
+  body { margin: 0; background: #c9d2da; font: 13px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  span { position: absolute; transform: translateX(-50%); background: #111c; color: #fff; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+</style>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+  import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+  import { COSTUMES } from '/src/office/characters/cast/costumes.ts';
+  import { readBase, buildGeometry, characterMaterial, dress } from '/src/office/characters/cast/build.ts';
+  import { expressionOf } from '/src/office/characters/parts/expression.ts';
+  import { CAST_NAMES } from '/src/state/castNames.ts';
+
+  const q = new URLSearchParams(location.search);
+  const roles = q.get('role')?.split(',') ?? Object.keys(COSTUMES);
+  const yaw = Number(q.get('yaw') ?? 0.35);
+  const head = q.get('view') === 'head';
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(devicePixelRatio);
+  document.body.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#c9d2da');
+  scene.add(new THREE.HemisphereLight('#dcecff', '#6b4a32', 1.4));
+  const sun = new THREE.DirectionalLight('#ffd9a8', 2.4);
+  sun.position.set(-3, 4, 5);
+  scene.add(sun);
+
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const perRow = roles.length > 4 ? Math.ceil(roles.length / 2) : roles.length;
+  const rows = Math.ceil(roles.length / perRow);
+  const gapX = head ? 0.75 : 1.15;
+  const gapY = head ? 0.8 : 2.15;
+  const place = (i) => {
+    const row = Math.floor(i / perRow);
+    const inRow = Math.min(perRow, roles.length - row * perRow);
+    return [((i % perRow) - (inRow - 1) / 2) * gapX, (rows - 1 - row) * gapY];
+  };
+  const stats = [];
+  await Promise.all(
+    roles.map(async (role, i) => {
+      const costume = COSTUMES[role];
+      const gltf = await loader.loadAsync(`/models/${costume.model}.glb`);
+      const base = readBase(gltf.scene);
+      const t0 = performance.now();
+      const geometry = buildGeometry(base, costume, expressionOf(role, 'available'));
+      stats.push({ role, ms: +(performance.now() - t0).toFixed(1), tris: geometry.index.count / 3, verts: geometry.getAttribute('position').count });
+      const body = clone(gltf.scene);
+      dress(body, base, geometry, characterMaterial());
+      const mixer = new THREE.AnimationMixer(body);
+      mixer.clipAction(gltf.animations.find((a) => a.name === 'Idle_Neutral')).play();
+      mixer.update(0.3);
+      body.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(body, true);
+      const scale = 1.75 / (box.max.y - box.min.y);
+      const holder = new THREE.Group();
+      body.scale.setScalar(scale);
+      body.position.y = -box.min.y * scale - (head ? 1.45 : 0);
+      holder.add(body);
+      holder.rotation.y = yaw;
+      const [x, y] = place(i);
+      holder.position.set(x, y, 0);
+      holder.visible = true;
+      if (head) holder.userData.clip = true;
+      scene.add(holder);
+    }),
+  );
+  const aspect = innerWidth / innerHeight;
+  const height = Math.max(rows * gapY, (perRow * gapX) / aspect);
+  const camera = new THREE.OrthographicCamera((-height * aspect) / 2, (height * aspect) / 2, height / 2, -height / 2, 0.1, 50);
+  const mid = ((rows - 1) * gapY) / 2 + (head ? 0.05 : 0.9);
+  camera.position.set(0, mid + 0.6, 6);
+  camera.lookAt(0, mid, 0);
+  renderer.render(scene, camera);
+  roles.forEach((role, i) => {
+    const [x, y] = place(i);
+    const tag = document.createElement('span');
+    tag.textContent = `${role} · ${CAST_NAMES[role]}`;
+    tag.style.left = `${(0.5 + x / (height * aspect)) * 100}%`;
+    tag.style.top = `${(0.5 - (y - mid + (head ? -0.32 : -0.08)) / height) * 100}%`;
+    document.body.append(tag);
+  });
+  window.__stats = stats;
+  document.title = 'ready';
+</script>
