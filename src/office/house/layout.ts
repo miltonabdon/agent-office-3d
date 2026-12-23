@@ -111,6 +111,10 @@ export const PLACES = {
 export const SMOKE = { x: (PLACES.racks[0].x + PLACES.racks[1].x) / 2, y: 2.05, z: PLACES.racks[0].z };
 /** Writing face of the rolling whiteboard: where score sparks burst. */
 export const SCORE_BOARD = { x: PLACES.whiteboard.x, y: 1.25, z: PLACES.whiteboard.z + 0.03, yaw: 0 };
+/** Company sign on the back wall. */
+export const SIGN = { x: 1.0, y: 2.05, z: HOUSE.minZ + 0.02 } as const;
+/** Debug `cast` scene: middle of the row of 9 and the yaw facing the house camera (azimuth π/6). */
+export const CAST_ROW = { x: -2.4, z: -2.0, yaw: PI / 6 } as const;
 /** Front door hinge; yaw π/2 lays the leaf along the front wall, and it swings into the house. */
 export const FRONT_DOOR = { x: PLACES.door.from, z: HOUSE.maxZ + 0.09, yaw: PI / 2 };
 

@@ -18,7 +18,7 @@ import { SKINS, skinOf, type SkinPalette } from '../skins.ts';
 import { tileTexture, woodFloorTexture } from '../textures.ts';
 import { buildHouse, buildStub, buildWall, cableCurves, restylesHouse, SCREENS } from './build.ts';
 import { hiddenWalls, type WallSide } from './cutaway.ts';
-import { DOOR, FRONT_DOOR, HOUSE, PLACES, SCORE_BOARD, SMOKE, SPLIT_X, SPLIT_Z } from './layout.ts';
+import { DOOR, FRONT_DOOR, HOUSE, PLACES, SCORE_BOARD, SIGN, SMOKE, SPLIT_X, SPLIT_Z } from './layout.ts';
 import { codeTexture, concreteTexture, signTexture, whiteboardTexture } from './textures.ts';
 
 const FRAMING: Framing = {
@@ -227,7 +227,7 @@ export function HouseScene() {
       <Screens />
       <Panel map={whiteboardTexture()} w={board.w - 0.1} h={1.14} position={[board.x, 1.25, board.z + 0.03]} />
       <CutawayWall side="back" skin={skin.palette} detail={config.detail} glow={config.glow}>
-        <Panel map={signTexture('PIED PIPER', '#14301f', '#9df0a8')} w={2.4} h={0.9} position={[1.0, 2.05, HOUSE.minZ + 0.02]} />
+        <Panel map={signTexture('PIED PIPER', '#14301f', '#9df0a8')} w={2.4} h={0.9} position={[SIGN.x, SIGN.y, SIGN.z]} />
         <Panel map={signTexture('MIDDLE-OUT', '#f4eee2', '#2458b8')} w={1.5} h={0.56} position={[-3.4, 2.15, HOUSE.minZ + 0.02]} />
       </CutawayWall>
       <CutawayWall side="left" skin={skin.palette} detail={config.detail} glow={config.glow}>

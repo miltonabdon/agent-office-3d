@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { roleFromText, ROLE_IDS } from '../state/roles.ts';
+import { Crowd } from '../office/characters/crowd.ts';
+import { HOUSE_MAP, PLACES, SMOKE } from '../office/house/layout.ts';
 import { NavGrid } from '../office/nav/grid.ts';
+import { getNavGrid } from '../office/nav/index.ts';
 import {
   CAST_CAMERA,
   CAST_SPACING,
@@ -16,6 +19,7 @@ import {
   parseSkinOverride,
   PROP_FOCUS,
   parseForcedEffect,
+  HOUSE_PROP_FOCUS,
 } from './debug.ts';
 
 describe('debug scenes', () => {
@@ -200,5 +204,46 @@ describe('skin preview override', () => {
   it('is inert in live mode', () => {
     expect(parseSkinOverride('#/office?skin=hooli', 'live')).toBeNull();
     expect(parseSkinOverride('#/office?demo=1&skin=hooli', 'live')).toBeNull();
+  });
+});
+
+describe('house debug scenes', () => {
+  const props = (focus: string) => `#/office?demo=1&debug=props&focus=${focus}`;
+
+  it('pins the 9 cast agents to separate free cells of the house, facing its camera', () => {
+    const slots = castSlots('house');
+    const grid = getNavGrid(HOUSE_MAP);
+    expect(slots).toHaveLength(ROLE_IDS.length);
+    for (const [i, a] of slots.entries()) {
+      expect(grid.isWalkable(a.x, a.z)).toBe(true);
+      expect(a.yaw).toBeCloseTo(Math.PI / 6);
+      for (const b of slots.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(CAST_SPACING - 1e-6);
+    }
+    expect([...castPins('cast', 'house')!.values()]).toEqual(slots);
+    expect(castPins('roles', 'house')).toBeNull();
+  });
+
+  it('frames house props and the house cast; office-only keys are null', () => {
+    const racks = parseDebugCamera(props('datacenter'), 'demo', 'house');
+    expect(racks?.x).toBeCloseTo(SMOKE.x);
+    expect(racks?.z).toBeCloseTo(PLACES.racks[0].z);
+    for (const key of ['datacenter', 'whiteboard', 'sign', 'garage', 'pizza'] as const) {
+      expect(parseDebugCamera(props(key), 'demo', 'house')).toEqual(HOUSE_PROP_FOCUS[key]);
+      expect(parseDebugCamera(props(key), 'live', 'house')).toBeNull();
+    }
+    for (const key of ['banner', 'trophy', 'seefood', 'nucleus', 'constructor']) {
+      expect(parsePropFocus(props(key), 'demo', 'house')).toBeNull();
+    }
+    const cast = parseDebugCamera('#/office?demo=1&debug=cast', 'demo', 'house');
+    expect(cast).not.toBeNull();
+    expect(cast).not.toEqual(CAST_CAMERA);
+  });
+
+  it('a forced POI prefix with no matching POI in the house leaves agents standing by their desks', () => {
+    const crowd = new Crowd(getNavGrid(HOUSE_MAP), HOUSE_MAP);
+    crowd.forcePoiPrefix = 'vr-';
+    crowd.sync(debugAgents('vr', 0));
+    for (let i = 0; i < 200; i++) crowd.update(0.05, { animate: true, speed: 1 });
+    expect(crowd.size).toBe(3);
   });
 });

@@ -5,9 +5,12 @@
  * persisting it; `state` forces all 9 agents into that state, default `available`, and the pinned agents show the
  * matching pose: type/tap/slump/puzzled/celebrate).
  * `&skin=default|pied-piper|hooli|raviga` previews an office skin in any demo view without persisting it (see `parseSkinOverride`).
+ * The same scenes work in the incubator house: `map` picks its own spots and camera presets (HOUSE_PROP_FOCUS
+ * has fewer `focus=` keys; the office-only ones are inert there).
  * Inert unless the param is present AND the office is in demo mode (never in live mode).
  */
 import type { AgentSnapshot, AgentState } from '../../shared/protocol.ts';
+import { CAST_ROW, HOUSE, PLACES, SCORE_BOARD, SIGN, SMOKE, SPLIT_X, SPLIT_Z } from '../office/house/layout.ts';
 import { isSkinId, type SkinId } from '../office/skins.ts';
 import { ROLE_IDS, type RoleId } from '../state/roles.ts';
 
@@ -31,11 +34,29 @@ export const PROP_FOCUS = {
 } as const;
 export type PropFocus = keyof typeof PROP_FOCUS;
 
-/** Reads `focus=` for the props scene; null when absent/unknown or when the scene is not `props`. */
-export function parsePropFocus(hash: string, mode: 'demo' | 'live'): (typeof PROP_FOCUS)[PropFocus] | null {
+export type DebugMap = 'office' | 'house';
+export interface DebugCamera {
+  x: number;
+  y: number;
+  z: number;
+  zoom: number;
+}
+
+/** The incubator house's own `focus=` presets. */
+export const HOUSE_PROP_FOCUS = {
+  datacenter: { x: SMOKE.x, y: 1.2, z: SMOKE.z, zoom: 2.8 },
+  whiteboard: { x: SCORE_BOARD.x, y: SCORE_BOARD.y, z: SCORE_BOARD.z, zoom: 3.0 },
+  sign: { x: SIGN.x, y: SIGN.y, z: SIGN.z, zoom: 3.0 },
+  garage: { x: (SPLIT_X + HOUSE.maxX) / 2, y: 0.8, z: (SPLIT_Z + HOUSE.maxZ) / 2, zoom: 2.2 },
+  pizza: { x: PLACES.table.x, y: 0.9, z: PLACES.table.z, zoom: 3.4 },
+} as const;
+
+/** Reads `focus=` for the props scene; null when absent/unknown (for this map) or when the scene is not `props`. */
+export function parsePropFocus(hash: string, mode: 'demo' | 'live', map: DebugMap = 'office'): DebugCamera | null {
   if (parseDebugScene(hash, mode) !== 'props') return null;
   const value = new URLSearchParams(hash.split('?')[1] ?? '').get('focus');
-  return value !== null && Object.prototype.hasOwnProperty.call(PROP_FOCUS, value) ? PROP_FOCUS[value as PropFocus] : null;
+  const presets: Record<string, DebugCamera> = map === 'house' ? HOUSE_PROP_FOCUS : PROP_FOCUS;
+  return value !== null && Object.prototype.hasOwnProperty.call(presets, value) ? presets[value] : null;
 }
 
 /**
@@ -53,10 +74,18 @@ export interface CastSlot {
   z: number;
   yaw: number;
 }
-export function castSlots(): CastSlot[] {
+export function castSlots(map: DebugMap = 'office'): CastSlot[] {
   const half = (ROLE_IDS.length - 1) / 2;
   return ROLE_IDS.map((_, i) => {
     const t = i - half;
+    if (map === 'house') {
+      // Same arc, turned to the house camera; a flatter bow keeps the ends clear of the furniture.
+      const along = t * CAST_SPACING;
+      const bow = 0.04 * t * t;
+      const sin = Math.sin(CAST_ROW.yaw);
+      const cos = Math.cos(CAST_ROW.yaw);
+      return { x: CAST_ROW.x + along * cos + bow * sin, z: CAST_ROW.z - along * sin + bow * cos, yaw: CAST_ROW.yaw };
+    }
     const along = t * CAST_SPACING * Math.SQRT1_2;
     const bow = 0.07 * t * t * Math.SQRT1_2;
     return { x: CAST_CENTER.x + along + bow, z: CAST_CENTER.z - along + bow, yaw: CAST_YAW };
@@ -67,18 +96,20 @@ export function castSlots(): CastSlot[] {
 const debugKey = (i: number) => `demo:debug-${i}`;
 
 /** Pin map for the crowd (agent key -> standing spot) in the `cast` scene; null for every other scene. */
-export function castPins(scene: DebugScene | null): Map<string, CastSlot> | null {
+export function castPins(scene: DebugScene | null, map: DebugMap = 'office'): Map<string, CastSlot> | null {
   if (scene !== 'cast') return null;
-  return new Map(castSlots().map((slot, i) => [debugKey(i), slot]));
+  return new Map(castSlots(map).map((slot, i) => [debugKey(i), slot]));
 }
 
 /** Camera framing of the `cast` scene (same shape as a PROP_FOCUS preset): the whole row, labels included. */
 export const CAST_CAMERA = { x: -1.7, y: 0.9, z: -3.2, zoom: 2.1 } as const;
 
+const HOUSE_CAST_CAMERA: DebugCamera = { x: CAST_ROW.x, y: 0.9, z: CAST_ROW.z, zoom: 1.6 };
+
 /** Camera preset of the active debug scene (`props&focus=` or `cast`), or null. */
-export function parseDebugCamera(hash: string, mode: 'demo' | 'live'): { x: number; y: number; z: number; zoom: number } | null {
-  if (parseDebugScene(hash, mode) === 'cast') return CAST_CAMERA;
-  return parsePropFocus(hash, mode);
+export function parseDebugCamera(hash: string, mode: 'demo' | 'live', map: DebugMap = 'office'): DebugCamera | null {
+  if (parseDebugScene(hash, mode) === 'cast') return map === 'house' ? HOUSE_CAST_CAMERA : CAST_CAMERA;
+  return parsePropFocus(hash, mode, map);
 }
 
 /** `archetypes=0|1` override for the `cast` scene only (debugging aid); null when absent or in any other scene. */

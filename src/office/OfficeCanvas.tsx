@@ -95,10 +95,9 @@ function MapCanvas({ variant, className, map }: OfficeCanvasProps & { map: Crowd
   // One crowd per OfficeCanvas: survives quality changes (canvas remount) and store updates.
   const [crowd] = useState(() => {
     const c = new Crowd<AgentSnapshot>(getNavGrid(map), map);
-    // Debug scenes use office coordinates.
-    const scene = map.id === 'office' ? parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live') : null;
+    const scene = parseDebugScene(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
     c.forcePoiPrefix = scene === 'vr' ? 'vr-' : scene === 'meditate' ? 'meditate' : scene === 'eat' ? 'pizza' : null;
-    c.pinned = castPins(scene);
+    c.pinned = castPins(scene, map.id);
     return c;
   });
   const [webgl] = useState(() => (typeof document === 'undefined' ? false : detectWebGL()));

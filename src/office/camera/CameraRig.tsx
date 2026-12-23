@@ -117,8 +117,9 @@ export function CameraRig({ framing }: { framing?: Framing }) {
 
   // Debug scenes (demo only): frame a prop (`#/office?demo=1&debug=props&focus=pizza`) or the cast row (`&debug=cast`) once.
   useEffect(() => {
-    if (typeof window === 'undefined' || framing) return; // debug focus coordinates are office-only
-    const focus = parseDebugCamera(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live');
+    if (typeof window === 'undefined') return;
+    // Only the incubator house passes a framing, so it tells which map's presets to use.
+    const focus = parseDebugCamera(window.location.hash, hashIsDemo(window.location.hash) ? 'demo' : 'live', framing ? 'house' : 'office');
     if (!focus) return;
     // OrbitControls may not be attached on the first effect pass: retry for a few frames.
     let raf = 0;
