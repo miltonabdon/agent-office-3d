@@ -62,11 +62,16 @@ function windowWall(kit: Kit, axis: 'x' | 'z', at: number, from: number, to: num
   wallRun(kit, axis, at, cursor, to, sill, head, color);
 }
 
-/** The house's own paint, used with the `default` skin. */
+/** The house's own paint. */
 const HOUSE_PAINT = { back: '#d9c6a0', kitchen: '#dfe3d3', left: '#b98b5c', batten: '#9c7148', front: '#c9b08a', right: '#cfcac0', divider: '#d9c6a0', kitchenDivider: '#cfcac0' };
 
+/** `pied-piper` (the app's default setting) and `default` keep the house's own paint, floor and light. */
+export function restylesHouse(skin: SkinPalette): boolean {
+  return skin !== SKINS.default.palette && skin !== SKINS['pied-piper'].palette;
+}
+
 function paintOf(skin: SkinPalette): typeof HOUSE_PAINT {
-  if (skin === SKINS.default.palette) return HOUSE_PAINT;
+  if (!restylesHouse(skin)) return HOUSE_PAINT;
   const { wall, wallSide, trim } = skin;
   return { back: wall, kitchen: wall, left: wallSide, batten: trim, front: wall, right: wallSide, divider: wallSide, kitchenDivider: wall };
 }

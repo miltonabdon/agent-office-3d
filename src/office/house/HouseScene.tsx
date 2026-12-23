@@ -16,7 +16,7 @@ import { Kit } from '../furniture/kit.ts';
 import { useScene } from '../runtime.ts';
 import { SKINS, skinOf, type SkinPalette } from '../skins.ts';
 import { tileTexture, woodFloorTexture } from '../textures.ts';
-import { buildHouse, buildStub, buildWall, cableCurves, SCREENS } from './build.ts';
+import { buildHouse, buildStub, buildWall, cableCurves, restylesHouse, SCREENS } from './build.ts';
 import { hiddenWalls, type WallSide } from './cutaway.ts';
 import { DOOR, FRONT_DOOR, HOUSE, PLACES, SCORE_BOARD, SMOKE, SPLIT_X, SPLIT_Z } from './layout.ts';
 import { codeTexture, concreteTexture, signTexture, whiteboardTexture } from './textures.ts';
@@ -163,8 +163,7 @@ function HalfRateShadows() {
 export function HouseScene() {
   const { config, variant } = useScene();
   const skin = skinOf(useOfficeStore((s) => s.settings.skin));
-  // The `default` skin keeps the house's own floor, paint and afternoon light.
-  const themed = skin.id !== 'default';
+  const themed = restylesHouse(skin.palette);
   const { light } = skin;
   useScoreBursts();
 

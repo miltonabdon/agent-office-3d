@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Kit } from '../furniture/kit.ts';
-import { SKINS } from '../skins.ts';
-import { buildWall } from './build.ts';
+import { SKINS, skinOf } from '../skins.ts';
+import { buildWall, restylesHouse } from './build.ts';
 import { hiddenWalls } from './cutaway.ts';
 import { HOUSE } from './layout.ts';
 
@@ -30,5 +30,17 @@ describe('house cut-away', () => {
     for (const mesh of kit.build()) box.union(mesh.boundingBox!);
     expect(box[edge][axis]).toBeLessThan(limit);
     expect(box.max.y).toBeGreaterThan(2.5);
+  });
+});
+
+describe('house skins', () => {
+  it.each([
+    ['default', false],
+    ['pied-piper', false],
+    ['no-such-skin', false],
+    ['hooli', true],
+    ['raviga', true],
+  ])('skin %s restyles the house: %s', (id, restyles) => {
+    expect(restylesHouse(skinOf(id).palette)).toBe(restyles);
   });
 });
