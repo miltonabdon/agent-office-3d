@@ -26,7 +26,7 @@ export function shouldBurst(prev: number, next: number, now: number, lastBurstAt
 }
 
 /**
- * Tiny cross-component signal (the Weissman tick lives in WallDecor, the particles in ScoreSparks):
+ * Tiny cross-component signal (the Weissman tick is `useScoreBursts`, the particles are ScoreSparks):
  * `count` increments on each burst; consumers compare it with the last value they saw, like
  * `sim.celebrateCount` for the confetti.
  */

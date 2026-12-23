@@ -3,7 +3,7 @@ import type { AgentState } from '../../../shared/protocol.ts';
 import { Crowd } from '../characters/crowd.ts';
 import { findPath } from '../nav/astar.ts';
 import { getNavGrid } from '../nav/index.ts';
-import { DESKS, DOOR, EXIT_SPOTS, HOUSE_MAP, OBSTACLES, POIS } from './layout.ts';
+import { DESKS, DOOR, EXIT_SPOTS, FRONT_DOOR, HOUSE_MAP, OBSTACLES, PLACES, POIS, SMOKE } from './layout.ts';
 
 const grid = getNavGrid(HOUSE_MAP);
 
@@ -39,6 +39,11 @@ describe('incubator-house layout', () => {
         prev = p;
       }
     }
+  });
+
+  it('anchors the smoke over the racks and hinges the front door on its gap', () => {
+    expect(SMOKE.x).toBeCloseTo(PLACES.racks.reduce((sum, r) => sum + r.x, 0) / PLACES.racks.length);
+    expect(FRONT_DOOR.x).toBe(PLACES.door.from);
   });
 
   it('walks agents to their desks, sits them, and lets idle ones wander and leave', () => {

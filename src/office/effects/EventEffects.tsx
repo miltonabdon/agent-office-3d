@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { parseForcedEffect, hashIsDemo } from '../../data/debug.ts';
-import { anyAgentInError, scoreBurstSignal } from '../../state/effects.ts';
+import { anyAgentInError, scoreBurstSignal, shouldBurst } from '../../state/effects.ts';
 import { useOfficeStore } from '../../state/store.ts';
+import { WeissmanMeter, displayScore } from '../../state/weissman.ts';
 import { DATACENTER, PLACES } from '../layout.ts';
 import { animationsOn, animSpeed } from '../runtime.ts';
 import { softDotTexture } from '../textures.ts';
@@ -19,10 +20,10 @@ function forced(): 'error' | 'score' | null {
 const PUFFS = 10;
 const SPARKS = 8;
 const AISLE_X = (DATACENTER.minX + DATACENTER.maxX) / 2 - 0.2;
-const TOP_Y = 2.05;
+const OFFICE_SMOKE = { x: AISLE_X, z: DATACENTER.aisleZ, y: 2.05 };
 
 /** Dark smoke puffs plus a few orange sparks above the racks while any agent is in `error`; fades out otherwise. */
-export function DatacenterSmoke() {
+export function DatacenterSmoke({ at = OFFICE_SMOKE }: { at?: { x: number; z: number; y: number } }) {
   const enabled = useOfficeStore((s) => s.settings.eventEffects);
   const anyError = useOfficeStore((s) => anyAgentInError(Object.values(s.agents)));
   const force = useMemo(forced, []);
@@ -65,7 +66,7 @@ export function DatacenterSmoke() {
       if (i === PUFFS) {
         // static faint glow: the only thing shown under reduced motion
         sp.visible = lv > 0;
-        sp.position.set(AISLE_X, TOP_Y - 0.1, DATACENTER.aisleZ);
+        sp.position.set(at.x, at.y - 0.1, at.z);
         sp.scale.setScalar(1.4);
         mats[i].opacity = lv * (on ? 0.35 : 0.3);
         continue;
@@ -74,7 +75,7 @@ export function DatacenterSmoke() {
       if (!anim) continue;
       const life = 3.2;
       const p = ((s.t + (i * life) / PUFFS) % life) / life;
-      sp.position.set(AISLE_X + Math.sin(i * 2.3) * 0.7 + Math.sin(p * 5 + i) * 0.08, TOP_Y + p * 0.9, DATACENTER.aisleZ + Math.cos(i * 1.7) * 0.5);
+      sp.position.set(at.x + Math.sin(i * 2.3) * 0.7 + Math.sin(p * 5 + i) * 0.08, at.y + p * 0.9, at.z + Math.cos(i * 1.7) * 0.5);
       sp.scale.setScalar(0.4 + p * 0.8);
       mats[i].opacity = Math.min(1, Math.sin(p * Math.PI) * 1.1) * 0.85 * lv;
     }
@@ -84,7 +85,7 @@ export function DatacenterSmoke() {
       const p = ((s.t * 1.3 + (i * life) / SPARKS) % life) / life;
       const a = s.seed[i * 2]! * Math.PI * 2;
       const r = 0.15 + p * 0.5 * s.seed[i * 2 + 1]!;
-      s.dummy.position.set(AISLE_X + Math.sin(i * 2.3) * 0.7 + Math.cos(a) * r, TOP_Y - 0.1 + p * 0.5 - p * p * 0.7, DATACENTER.aisleZ + Math.cos(i * 1.7) * 0.5 + Math.sin(a) * r);
+      s.dummy.position.set(at.x + Math.sin(i * 2.3) * 0.7 + Math.cos(a) * r, at.y - 0.1 + p * 0.5 - p * p * 0.7, at.z + Math.cos(i * 1.7) * 0.5 + Math.sin(a) * r);
       s.dummy.scale.setScalar(p > 0.8 ? (1 - p) / 0.2 : 1);
       s.dummy.updateMatrix();
       sparks.setMatrixAt(i, s.dummy.matrix);
@@ -115,8 +116,41 @@ const N = 24;
 const LIFE = 1.4;
 const COLORS = ['#ffe07a', '#77DD77', '#7FB8FF', '#ffffff'];
 
+/**
+ * Live (parody) Weissman score: sampled at 1 Hz, reported when the displayed one-decimal value changes, and
+ * a rise triggers a burst. `onScore` must be stable (it is read once).
+ */
+export function useScoreBursts(onScore?: (score: number) => void): void {
+  useEffect(() => {
+    const meter = new WeissmanMeter();
+    let shown = -1;
+    let lastBurst: number | null = null;
+    const tick = () => {
+      const agents = Object.values(useOfficeStore.getState().agents);
+      const total = agents.reduce((n, a) => n + (a.toolCount || 0), 0);
+      const next = displayScore(meter.update(Date.now(), total, agents.length));
+      if (next !== shown) {
+        const now = Date.now();
+        if (shown >= 0 && useOfficeStore.getState().settings.eventEffects && shouldBurst(shown, next, now, lastBurst)) {
+          lastBurst = now;
+          scoreBurstSignal.count++;
+        }
+        shown = next;
+        onScore?.(next);
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
+const BOARD = PLACES.rollingBoard;
+const OFFICE_BOARD = { x: BOARD.x, y: 1.38, z: BOARD.z, yaw: BOARD.yaw };
+
 /** Small sparkle burst in front of the middle-out board whenever `scoreBurstSignal` increments. */
-export function ScoreSparks() {
+export function ScoreSparks({ at = OFFICE_BOARD }: { at?: { x: number; y: number; z: number; yaw: number } }) {
   const mesh = useMemo(() => {
     const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.05, 0.03), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }), N);
     const c = new THREE.Color();
@@ -134,7 +168,6 @@ export function ScoreSparks() {
     [mesh],
   );
   const st = useRef({ seen: scoreBurstSignal.count, t: -1, vel: new Float32Array(N * 3), pos: new Float32Array(N * 3), dummy: new THREE.Object3D(), nextForced: 0 });
-  const b = PLACES.rollingBoard;
   const force = useMemo(forced, []);
 
   useFrame((_, delta) => {
@@ -190,9 +223,9 @@ export function ScoreSparks() {
     mesh.instanceMatrix.needsUpdate = true;
   });
 
-  // Same frame as the whiteboard: local +z is the writing face, 1.38 m above the floor.
+  // Same frame as the whiteboard: local +z is the writing face.
   return (
-    <group position={[b.x, 1.38, b.z]} rotation={[0, b.yaw, 0]}>
+    <group position={[at.x, at.y, at.z]} rotation={[0, at.yaw, 0]}>
       <primitive object={mesh} />
     </group>
   );

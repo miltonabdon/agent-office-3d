@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { DOOR, LEFT_WALL, PING_PONG_POIS, PLACES, POI_BY_ID } from '../layout.ts';
+import { DOOR, LEFT_WALL, PING_PONG_POIS, PLACES, POI_BY_ID, type Vec2 } from '../layout.ts';
 import { LEDS_PER_UNIT, rackLeds } from './datacenter.ts';
 import { PALETTE } from '../materials.ts';
 import { animationsOn, animSpeed, useScene } from '../runtime.ts';
@@ -118,11 +118,20 @@ export function Steam() {
 
 /* ----------------------------------- Door ---------------------------------- */
 
-export function Door() {
+const OFFICE_HINGE = { x: LEFT_WALL.x - 0.05, z: DOOR.z - DOOR.width / 2 + 0.02, yaw: 0 };
+
+interface DoorProps {
+  /** At yaw 0 the leaf runs along +z from the hinge and swings towards +x. */
+  hinge?: { x: number; z: number; yaw: number };
+  /** Walkers close to this point open the door. */
+  near?: Vec2;
+  size?: { width: number; height: number };
+}
+
+export function Door({ hinge = OFFICE_HINGE, near: spot = DOOR.spawn, size = DOOR }: DoorProps) {
   const { crowd } = useScene();
   const leaf = useRef<THREE.Group>(null);
   const angle = useRef(0);
-  const doorFrom = DOOR.z - DOOR.width / 2;
 
   useFrame((_, delta) => {
     let near = false;
@@ -134,8 +143,8 @@ export function Door() {
         near = true;
         break;
       }
-      const dx = s.x - DOOR.spawn.x;
-      const dz = s.z - DOOR.spawn.z;
+      const dx = s.x - spot.x;
+      const dz = s.z - spot.z;
       if (dx * dx + dz * dz < 1.2 * 1.2 && s.phase === 'walking') {
         near = true;
         break;
@@ -143,13 +152,13 @@ export function Door() {
     }
     const target = near ? 1.25 : 0;
     angle.current = animationsOn() ? damp(angle.current, target, 6, Math.min(delta, 0.1)) : 0;
-    if (leaf.current) leaf.current.rotation.y = angle.current;
+    if (leaf.current) leaf.current.rotation.y = hinge.yaw + angle.current;
   });
 
-  const w = DOOR.width - 0.04;
-  const h = DOOR.height - 0.02;
+  const w = size.width - 0.04;
+  const h = size.height - 0.02;
   return (
-    <group ref={leaf} position={[LEFT_WALL.x - 0.05, 0, doorFrom + 0.02]}>
+    <group ref={leaf} position={[hinge.x, 0, hinge.z]} rotation-y={hinge.yaw}>
       <mesh position={[0, h / 2, w / 2]} castShadow receiveShadow>
         <boxGeometry args={[0.05, h, w]} />
         <meshStandardMaterial color={PALETTE.walnut} roughness={0.6} />
@@ -158,7 +167,7 @@ export function Door() {
         <boxGeometry args={[0.012, h - 0.3, w - 0.3]} />
         <meshStandardMaterial color={PALETTE.walnutDark} roughness={0.7} />
       </mesh>
-      <mesh position={[0.06, 1.0, w - 0.12]}>
+      <mesh position={[0.06, Math.min(1.0, h * 0.6), w - 0.12]}>
         <sphereGeometry args={[0.035, 12, 10]} />
         <meshStandardMaterial color={PALETTE.chrome} roughness={0.25} metalness={0.8} />
       </mesh>

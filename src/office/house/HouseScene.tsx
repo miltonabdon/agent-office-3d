@@ -10,13 +10,15 @@ import * as THREE from 'three';
 import { useOfficeStore } from '../../state/store.ts';
 import { CameraRig, type Framing } from '../camera/CameraRig.tsx';
 import { Characters } from '../characters/Characters.tsx';
+import { DatacenterSmoke, ScoreSparks, useScoreBursts } from '../effects/EventEffects.tsx';
+import { Door } from '../furniture/Animated.tsx';
 import { Kit } from '../furniture/kit.ts';
 import { useScene } from '../runtime.ts';
-import { SKINS } from '../skins.ts';
+import { SKINS, skinOf, type SkinPalette } from '../skins.ts';
 import { tileTexture, woodFloorTexture } from '../textures.ts';
 import { buildHouse, buildStub, buildWall, cableCurves, SCREENS } from './build.ts';
 import { hiddenWalls, type WallSide } from './cutaway.ts';
-import { HOUSE, PLACES, SPLIT_X, SPLIT_Z } from './layout.ts';
+import { DOOR, FRONT_DOOR, HOUSE, PLACES, SCORE_BOARD, SMOKE, SPLIT_X, SPLIT_Z } from './layout.ts';
 import { codeTexture, concreteTexture, signTexture, whiteboardTexture } from './textures.ts';
 
 const FRAMING: Framing = {
@@ -86,6 +88,9 @@ function FloorPlane({ map, x0, x1, z0, z1, y, repeat }: { map: THREE.Texture; x0
   );
 }
 
+/** Same height as the other camera-side openings, so the door does not hide the living room. */
+const DOOR_SIZE = { width: PLACES.door.to - PLACES.door.from, height: 1.15 };
+
 const ONE: [number, number] = [1, 1];
 const TWO: [number, number] = [2, 2];
 
@@ -93,15 +98,15 @@ const TWO: [number, number] = [2, 2];
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
 /** A full-height wall with whatever hangs on it, swapped for a low stub while it is between camera and room. */
-function CutawayWall({ side, detail, glow, children }: { side: WallSide; detail: boolean; glow: number; children: ReactNode }) {
+function CutawayWall({ side, skin, detail, glow, children }: { side: WallSide; skin: SkinPalette; detail: boolean; glow: number; children: ReactNode }) {
   const parts = useMemo(() => {
     const build = (make: typeof buildWall) => {
       const kit = new Kit({ detail, glow });
-      make(kit, side);
+      make(kit, side, skin);
       return kit.build();
     };
     return { wall: build(buildWall).map((mesh) => ({ mesh, material: mesh.material })), stub: build(buildStub) };
-  }, [side, detail, glow]);
+  }, [side, skin, detail, glow]);
   useEffect(
     () => () => {
       parts.wall.forEach((p) => p.mesh.dispose());
@@ -157,18 +162,23 @@ function HalfRateShadows() {
 
 export function HouseScene() {
   const { config, variant } = useScene();
+  const skin = skinOf(useOfficeStore((s) => s.settings.skin));
+  // The `default` skin keeps the house's own floor, paint and afternoon light.
+  const themed = skin.id !== 'default';
+  const { light } = skin;
+  useScoreBursts();
 
   const meshes = useMemo(() => {
     const kit = new Kit({ detail: config.detail, glow: config.glow });
-    buildHouse(kit);
+    buildHouse(kit, skin.palette);
     return kit.build();
-  }, [config.detail, config.glow]);
+  }, [skin, config.detail, config.glow]);
   useEffect(() => () => meshes.forEach((m) => m.dispose()), [meshes]);
 
   const cables = useMemo(() => cableCurves().map((c) => ({ color: c.color, geometry: new THREE.TubeGeometry(c.curve, 80, 0.022, 6) })), []);
   useEffect(() => () => cables.forEach((c) => c.geometry.dispose()), [cables]);
 
-  const floors = useMemo(() => ({ wood: woodFloorTexture(SKINS['pied-piper']), tile: tileTexture(), concrete: concreteTexture() }), []);
+  const floors = useMemo(() => ({ wood: woodFloorTexture(themed ? skin : SKINS['pied-piper']), tile: tileTexture(), concrete: concreteTexture() }), [skin, themed]);
   const rack = PLACES.racks[0];
   const board = PLACES.whiteboard;
 
@@ -178,11 +188,12 @@ export function HouseScene() {
       <CameraRig framing={FRAMING} />
       <HalfRateShadows />
 
-      <hemisphereLight args={['#dcecff', '#6b4a32', 0.85]} />
+      {themed && <ambientLight intensity={light.ambient.intensity} color={light.ambient.color} />}
+      <hemisphereLight args={themed ? [light.hemisphere.sky, light.hemisphere.ground, light.hemisphere.intensity] : ['#dcecff', '#6b4a32', 0.85]} />
       <directionalLight
         position={[-14, 10, -5]}
-        intensity={3.4}
-        color="#ffc27a"
+        intensity={themed ? light.sun.intensity : 3.4}
+        color={themed ? light.sun.color : '#ffc27a'}
         castShadow={config.shadows}
         shadow-mapSize={[config.shadowMapSize, config.shadowMapSize]}
         shadow-camera-left={-16}
@@ -192,7 +203,7 @@ export function HouseScene() {
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />
-      <directionalLight position={[9, 12, 12]} intensity={1.0} color="#e4eeff" />
+      <directionalLight position={[9, 12, 12]} intensity={themed ? light.fill.intensity : 1.0} color={themed ? light.fill.color : '#e4eeff'} />
       {config.pointLights && (
         <>
           <pointLight position={[PLACES.floorLamp.x + 0.3, 1.55, PLACES.floorLamp.z - 0.3]} intensity={5} distance={5} color="#ffb35c" />
@@ -216,14 +227,18 @@ export function HouseScene() {
 
       <Screens />
       <Panel map={whiteboardTexture()} w={board.w - 0.1} h={1.14} position={[board.x, 1.25, board.z + 0.03]} />
-      <CutawayWall side="back" detail={config.detail} glow={config.glow}>
+      <CutawayWall side="back" skin={skin.palette} detail={config.detail} glow={config.glow}>
         <Panel map={signTexture('PIED PIPER', '#14301f', '#9df0a8')} w={2.4} h={0.9} position={[1.0, 2.05, HOUSE.minZ + 0.02]} />
         <Panel map={signTexture('MIDDLE-OUT', '#f4eee2', '#2458b8')} w={1.5} h={0.56} position={[-3.4, 2.15, HOUSE.minZ + 0.02]} />
       </CutawayWall>
-      <CutawayWall side="left" detail={config.detail} glow={config.glow}>
+      <CutawayWall side="left" skin={skin.palette} detail={config.detail} glow={config.glow}>
         <Panel map={signTexture('INCUBADORA', '#7a2e24', '#ffe2b0')} w={1.8} h={0.68} position={[HOUSE.minX + 0.03, 2.3, -0.2]} yaw={Math.PI / 2} />
       </CutawayWall>
       <Panel map={signTexture('ANTON', '#f4eee2', '#8a2f2a')} w={0.38} h={0.13} position={[rack.x + 0.18, 1.96, rack.z + 0.33]} />
+
+      <Door hinge={FRONT_DOOR} near={DOOR.spawn} size={DOOR_SIZE} />
+      <DatacenterSmoke at={SMOKE} />
+      <ScoreSparks at={SCORE_BOARD} />
 
       <Characters />
 

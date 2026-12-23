@@ -105,6 +105,15 @@ export const PLACES = {
   door: { from: -1.4, to: 0 },
 } as const;
 
+/* --------------------------- Effect and door anchors ----------------------- */
+
+/** Smoke and sparks rise from between the two racks. */
+export const SMOKE = { x: (PLACES.racks[0].x + PLACES.racks[1].x) / 2, y: 2.05, z: PLACES.racks[0].z };
+/** Writing face of the rolling whiteboard: where score sparks burst. */
+export const SCORE_BOARD = { x: PLACES.whiteboard.x, y: 1.25, z: PLACES.whiteboard.z + 0.03, yaw: 0 };
+/** Front door hinge; yaw π/2 lays the leaf along the front wall, and it swings into the house. */
+export const FRONT_DOOR = { x: PLACES.door.from, z: HOUSE.maxZ + 0.09, yaw: PI / 2 };
+
 /** Walls that block walking (the back and left walls are the grid bounds). */
 const WALLS: Rect[] = [
   rect('wall-front-a', (HOUSE.minX + PLACES.door.from) / 2, HOUSE.maxZ + 0.09, PLACES.door.from - HOUSE.minX, 0.18),

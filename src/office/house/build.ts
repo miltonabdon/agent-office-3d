@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { Kit } from '../furniture/kit.ts';
 import { officeChair } from '../furniture/workspace.ts';
 import { PALETTE } from '../materials.ts';
+import { SKINS, type SkinPalette } from '../skins.ts';
 import type { WallSide } from './cutaway.ts';
 import { DESK_SIZE, DESKS, HOUSE, PLACES, SPLIT_X, SPLIT_Z, type HouseDesk } from './layout.ts';
 
@@ -61,42 +62,51 @@ function windowWall(kit: Kit, axis: 'x' | 'z', at: number, from: number, to: num
   wallRun(kit, axis, at, cursor, to, sill, head, color);
 }
 
-const BACK_PAINT = '#d9c6a0';
-const LEFT_PAINT = '#b98b5c';
+/** The house's own paint, used with the `default` skin. */
+const HOUSE_PAINT = { back: '#d9c6a0', kitchen: '#dfe3d3', left: '#b98b5c', batten: '#9c7148', front: '#c9b08a', right: '#cfcac0', divider: '#d9c6a0', kitchenDivider: '#cfcac0' };
+
+function paintOf(skin: SkinPalette): typeof HOUSE_PAINT {
+  if (skin === SKINS.default.palette) return HOUSE_PAINT;
+  const { wall, wallSide, trim } = skin;
+  return { back: wall, kitchen: wall, left: wallSide, batten: trim, front: wall, right: wallSide, divider: wallSide, kitchenDivider: wall };
+}
 
 /** One of the two full-height walls, kept apart so the scene can cut it away (see cutaway.ts). */
-export function buildWall(kit: Kit, side: WallSide): void {
+export function buildWall(kit: Kit, side: WallSide, skin: SkinPalette): void {
   const { minX, maxX, minZ, maxZ } = HOUSE;
+  const paint = paintOf(skin);
   if (side === 'back') {
     // wood panelling on the living room, pale paint on the kitchen
-    windowWall(kit, 'x', minZ - 0.09, minX - 0.18, SPLIT_X, [[-5.9, -4.3], [-2.3, -0.7]], BACK_PAINT);
-    windowWall(kit, 'x', minZ - 0.09, SPLIT_X, maxX, [[3.9, 5.3]], '#dfe3d3');
+    windowWall(kit, 'x', minZ - 0.09, minX - 0.18, SPLIT_X, [[-5.9, -4.3], [-2.3, -0.7]], paint.back);
+    windowWall(kit, 'x', minZ - 0.09, SPLIT_X, maxX, [[3.9, 5.3]], paint.kitchen);
     return;
   }
-  windowWall(kit, 'z', minX - 0.09, minZ, maxZ, [[-3.6, -1.6], [1.2, 4.0]], LEFT_PAINT);
+  windowWall(kit, 'z', minX - 0.09, minZ, maxZ, [[-3.6, -1.6], [1.2, 4.0]], paint.left);
   for (let z = minZ + 0.3; z < maxZ; z += 0.32) {
     const inWindow = (z > -3.7 && z < -1.5) || (z > 1.1 && z < 4.1);
-    kit.box('matte', '#9c7148', 0.02, inWindow ? 0.8 : HOUSE.wall - 0.1, 0.03, minX + 0.005, (inWindow ? 0.8 : HOUSE.wall - 0.1) / 2, z, { cast: false, detail: true });
+    kit.box('matte', paint.batten, 0.02, inWindow ? 0.8 : HOUSE.wall - 0.1, 0.03, minX + 0.005, (inWindow ? 0.8 : HOUSE.wall - 0.1) / 2, z, { cast: false, detail: true });
   }
 }
 
 /** What is left standing of a cut-away wall. */
-export function buildStub(kit: Kit, side: WallSide): void {
+export function buildStub(kit: Kit, side: WallSide, skin: SkinPalette): void {
   const { minX, maxX, minZ, maxZ } = HOUSE;
-  if (side === 'back') wallRun(kit, 'x', minZ - 0.09, minX - 0.18, maxX, 0, 0.32, BACK_PAINT);
-  else wallRun(kit, 'z', minX - 0.09, minZ, maxZ, 0, 0.32, LEFT_PAINT);
+  const paint = paintOf(skin);
+  if (side === 'back') wallRun(kit, 'x', minZ - 0.09, minX - 0.18, maxX, 0, 0.32, paint.back);
+  else wallRun(kit, 'z', minX - 0.09, minZ, maxZ, 0, 0.32, paint.left);
 }
 
-function shell(kit: Kit): void {
+function shell(kit: Kit, skin: SkinPalette): void {
   const { minX, maxX, minZ, maxZ } = HOUSE;
+  const paint = paintOf(skin);
   // low cut-away walls on the camera side, with the front door gap
-  wallRun(kit, 'x', maxZ + 0.09, minX - 0.18, PLACES.door.from, 0, 0.32, '#c9b08a');
-  wallRun(kit, 'x', maxZ + 0.09, PLACES.door.to, SPLIT_X, 0, 0.32, '#c9b08a');
-  wallRun(kit, 'z', maxX + 0.09, minZ, maxZ, 0, 0.32, '#cfcac0');
+  wallRun(kit, 'x', maxZ + 0.09, minX - 0.18, PLACES.door.from, 0, 0.32, paint.front);
+  wallRun(kit, 'x', maxZ + 0.09, PLACES.door.to, SPLIT_X, 0, 0.32, paint.front);
+  wallRun(kit, 'z', maxX + 0.09, minZ, maxZ, 0, 0.32, paint.right);
   // living room / garage divider with a doorway, kitchen / garage divider
-  wallRun(kit, 'z', SPLIT_X, SPLIT_Z, 0.2, 0, 1.15, '#d9c6a0');
-  wallRun(kit, 'z', SPLIT_X, 1.6, maxZ, 0, 1.15, '#d9c6a0');
-  wallRun(kit, 'x', SPLIT_Z, 4.0, maxX, 0, 1.15, '#cfcac0');
+  wallRun(kit, 'z', SPLIT_X, SPLIT_Z, 0.2, 0, 1.15, paint.divider);
+  wallRun(kit, 'z', SPLIT_X, 1.6, maxZ, 0, 1.15, paint.divider);
+  wallRun(kit, 'x', SPLIT_Z, 4.0, maxX, 0, 1.15, paint.kitchenDivider);
   // garage door, cut away like the other camera-side walls: short posts and the lowest door panels
   for (const x of [SPLIT_X + 0.1, maxX]) kit.box('satin', '#f4eee2', 0.16, 1.15, 0.16, x, 0.575, maxZ + 0.09);
   for (let i = 0; i < 2; i++) kit.box('satin', i ? '#dcdfda' : '#c9ccc8', maxX - SPLIT_X - 0.26, 0.15, 0.08, (SPLIT_X + maxX) / 2 + 0.05, 0.08 + i * 0.165, maxZ + 0.09);
@@ -277,9 +287,9 @@ function yard(kit: Kit): void {
   for (let i = 0; i < 26; i++) kit.ico('foliage', i % 2 ? '#4f7d4f' : '#6f9e5f', 0.32 + rand(i) * 0.2, -9.2 - rand(i + 2) * 0.4, 0.2, -5 + i * 0.4);
 }
 
-export function buildHouse(kit: Kit): void {
+export function buildHouse(kit: Kit, skin: SkinPalette): void {
   yard(kit);
-  shell(kit);
+  shell(kit, skin);
   living(kit);
   kitchen(kit);
   garage(kit);

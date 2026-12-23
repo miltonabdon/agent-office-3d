@@ -8,9 +8,7 @@ import * as THREE from 'three';
 import { LEFT_WALL, PLACES } from '../layout.ts';
 import { PALETTE } from '../materials.ts';
 import { clockFaceTexture, hooliTexture, logoTexture, middleOutBoardTexture, piedPiperTexture, posterTexture, setMiddleOutBoardScore, tvTexture } from '../textures.ts';
-import { useOfficeStore } from '../../state/store.ts';
-import { scoreBurstSignal, shouldBurst } from '../../state/effects.ts';
-import { WeissmanMeter, displayScore } from '../../state/weissman.ts';
+import { useScoreBursts } from '../effects/EventEffects.tsx';
 import { POSTERS } from './zones.ts';
 
 export function WallDecor({ glow }: { glow: number }) {
@@ -45,30 +43,8 @@ export function WallDecor({ glow }: { glow: number }) {
     [mats],
   );
 
-  // Live (parody) Weissman score on the middle-out board: sampled at 1 Hz, redrawn only when the
-  // displayed one-decimal value changes.
-  useEffect(() => {
-    const meter = new WeissmanMeter();
-    let shown = -1;
-    let lastBurst: number | null = null;
-    const tick = () => {
-      const agents = Object.values(useOfficeStore.getState().agents);
-      const total = agents.reduce((n, a) => n + (a.toolCount || 0), 0);
-      const next = displayScore(meter.update(Date.now(), total, agents.length));
-      if (next !== shown) {
-        const now = Date.now();
-        if (shown >= 0 && useOfficeStore.getState().settings.eventEffects && shouldBurst(shown, next, now, lastBurst)) {
-          lastBurst = now;
-          scoreBurstSignal.count++;
-        }
-        shown = next;
-        setMiddleOutBoardScore(next);
-      }
-    };
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  // Live (parody) Weissman score on the middle-out board.
+  useScoreBursts(setMiddleOutBoardScore);
 
   const hourRef = useRef<THREE.Group>(null);
   const minRef = useRef<THREE.Group>(null);

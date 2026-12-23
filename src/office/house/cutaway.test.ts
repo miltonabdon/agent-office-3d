@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Kit } from '../furniture/kit.ts';
+import { SKINS } from '../skins.ts';
 import { buildWall } from './build.ts';
 import { hiddenWalls } from './cutaway.ts';
 import { HOUSE } from './layout.ts';
@@ -24,7 +25,7 @@ describe('house cut-away', () => {
     ['left', 'max', 'x', HOUSE.minX + 0.2],
   ] as const)('builds only the %s wall in its own batch', (side, edge, axis, limit) => {
     const kit = new Kit({ detail: true, glow: 1 });
-    buildWall(kit, side);
+    buildWall(kit, side, SKINS.default.palette);
     const box = new THREE.Box3();
     for (const mesh of kit.build()) box.union(mesh.boundingBox!);
     expect(box[edge][axis]).toBeLessThan(limit);
