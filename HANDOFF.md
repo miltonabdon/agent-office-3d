@@ -4,7 +4,7 @@
 
 - `src/office/characters/toons/` (`roster.ts`, `sculpt.ts`, `ToonBody.tsx`): 9 figuras originais (6 masculinas, 3 femininas) no estilo de escultura 3D, ligadas por padrão (Configurações → "Personagens originais esculpidos"). Não imitam personagens nem atores da série.
 - Os nomes voltaram a ser os do serviço (`FRIENDLY_NAMES`); a figura segue o nome (feminino/masculino).
-- Visto na tela: as 9 de pé, sentadas digitando, close de 2. Não visto: caneca, pizza, raquete, livro, notebook, VR, FPS, sessão ao vivo.
+- Visto na tela: as 9 de pé, sentadas digitando, close de 2. Caneca, pizza (no auge da mordida) e VR conferidos em bancada temporária com o boneco real, em pé; óculos e alcance da mão ajustados. Não visto: copo, raquete, livro, notebook, poses sentadas com objeto, FPS, sessão ao vivo.
 
 ## 1. Contexto
 

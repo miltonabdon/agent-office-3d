@@ -79,7 +79,7 @@ export function ToonBody({ toon, mats, shadows, joints, hand, book, lap, headGea
             <Meshes parts={f.eye} mats={mats} />
           </group>
         ))}
-        <group position={[0, gearLift, 0]}>{headGear}</group>
+        <group position={[0, gearLift, 0]} scale={[0.85, 1, 0.88]}>{headGear}</group>
       </group>
     </>
   );

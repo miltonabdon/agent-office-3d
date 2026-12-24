@@ -314,7 +314,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         const p = at % 5;
         const bite = animate && p < 1.4 ? Math.sin((Math.PI * p) / 1.4) : 0;
         showSlice = true;
-        Q.armRx = -1.1 - bite * 0.9;
+        Q.armRx = -1.1 - bite * (toon ? 1.15 : 0.9); // the sculpted mouth sits higher above the chin
         Q.armRz = 0.25;
         Q.headRx = -0.12 * bite;
         Q.armLx = 0.05;
@@ -328,7 +328,7 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
         const sip = animate && p < 1 ? Math.sin(Math.PI * p) : 0;
         showMug = s.activity === 'mug';
         showCup = s.activity === 'drink';
-        Q.armRx = -1.25 - sip * 0.75;
+        Q.armRx = -1.25 - sip * (toon ? 1 : 0.75);
         Q.armRz = 0.25;
         Q.headRx = -0.18 * sip;
         Q.armLx = 0.05;
