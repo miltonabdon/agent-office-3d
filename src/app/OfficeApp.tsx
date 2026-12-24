@@ -8,6 +8,7 @@ import { goToLanding, IS_PAGES_BUILD } from '../Router.tsx';
 import { useDataSource } from '../data/useDataSource.ts';
 import { useT } from '../i18n/index.ts';
 import OfficeCanvas from '../office/OfficeCanvas.tsx';
+import { FpsMeter } from './FpsMeter.tsx';
 import { useAchievementStore } from '../state/achievementStore.ts';
 import { useOfficeStore, type DataMode } from '../state/store.ts';
 import { CameraControls } from './CameraControls.tsx';
@@ -153,6 +154,7 @@ export default function OfficeApp({ mode }: { mode: DataMode }) {
         <main className="relative min-w-0 flex-1 overflow-hidden" aria-label={t('app.office.label')}>
           <OfficeCanvas variant="app" className="absolute inset-0 h-full w-full" />
           <DocumentaryOverlay />
+          <FpsMeter />
 
           {mode === 'demo' && (
             <span

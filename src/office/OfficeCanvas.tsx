@@ -180,7 +180,7 @@ function MapCanvas({ variant, className, map }: OfficeCanvasProps & { map: Crowd
               if (import.meta.env.DEV) (window as unknown as { __r3f?: typeof root }).__r3f = root;
             }}
           >
-            <FrameLimiter active={inView} />
+            <FrameLimiter active={inView} meter={variant === 'app'} />
             <SceneContext.Provider value={ctx}>
               <Scene />
             </SceneContext.Provider>

@@ -207,6 +207,10 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className={row}>
+          <Switch id="set-fps" label={t('app.settings.showFps')} checked={settings.showFps} onChange={(showFps) => update({ showFps })} />
+        </div>
+
+        <div className={row}>
           <Switch id="set-caricatures" label={t('app.settings.caricatures')} checked={settings.caricatures} onChange={(caricatures) => update({ caricatures })} />
         </div>
 

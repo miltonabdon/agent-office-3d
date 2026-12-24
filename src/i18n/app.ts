@@ -79,6 +79,9 @@ export const appMessages: Messages = {
     'app.settings.archetypes': 'Series cast archetypes',
     'app.settings.archetypes.hint': 'Each role gets its own outfit, hair, beard and glasses.',
     'app.settings.caricatures': 'Original sculpted characters',
+    'app.settings.showFps': 'FPS meter',
+    'app.fps.title': 'Frames per second drawn / cap, and time to draw one frame',
+    'app.fps.unfocused': 'window not focused',
     'app.settings.castNames': 'Character names',
     'app.settings.castNames.hint': 'Show a character first name next to each role (parody easter egg).',
     // --- /archetypes (T1.5) ---
@@ -412,6 +415,9 @@ export const appMessages: Messages = {
     'app.settings.archetypes': 'Arquétipos de série',
     'app.settings.archetypes.hint': 'Cada papel ganha figurino, cabelo, barba e óculos próprios.',
     'app.settings.caricatures': 'Personagens originais esculpidos',
+    'app.settings.showFps': 'Medidor de FPS',
+    'app.fps.title': 'Quadros por segundo desenhados / teto, e tempo para desenhar um quadro',
+    'app.fps.unfocused': 'janela sem foco',
     'app.settings.castNames': 'Nomes de personagens',
     'app.settings.castNames.hint': 'Mostra o primeiro nome de um personagem ao lado de cada papel (easter egg de paródia).',
     // --- /archetypes (T1.5) ---
