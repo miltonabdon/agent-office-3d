@@ -1,5 +1,11 @@
 # Handoff — 2026-12-23 (atualizado: casa-incubadora em paridade com o escritório)
 
+## Última sessão (2026-12-23, noite): figuras originais esculpidas
+
+- `src/office/characters/toons/` (`roster.ts`, `sculpt.ts`, `ToonBody.tsx`): 9 figuras originais (6 masculinas, 3 femininas) no estilo de escultura 3D, ligadas por padrão (Configurações → "Personagens originais esculpidos"). Não imitam personagens nem atores da série.
+- Os nomes voltaram a ser os do serviço (`FRIENDLY_NAMES`); a figura segue o nome (feminino/masculino).
+- Visto na tela: as 9 de pé, sentadas digitando, close de 2. Não visto: caneca, pizza, raquete, livro, notebook, VR, FPS, sessão ao vivo.
+
 ## 1. Contexto
 
 Fork local do Agent Office 3D (escritório 3D que mostra sessões do Claude Code como bonecos). Upstream: https://github.com/vitormenoli/agent-office-3d. Fork: https://github.com/miltonabdon/agent-office-3d.

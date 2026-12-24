@@ -41,6 +41,8 @@ export interface CharMats {
   frame: THREE.MeshStandardMaterial;
   outfit: THREE.MeshStandardMaterial;
   outfit2: THREE.MeshStandardMaterial;
+  lip: THREE.MeshStandardMaterial;
+  iris: THREE.MeshStandardMaterial;
   /** Soft warm aura shown around someone meditating. */
   aura: THREE.MeshBasicMaterial;
   vrWhite: THREE.MeshStandardMaterial;
@@ -83,9 +85,11 @@ export function createMats(color: string, look: Look, roleColor: string): CharMa
   const frame = std(look.frameColor, 0.4);
   const outfit = std(look.outfitColor, 0.8);
   const outfit2 = std(look.outfitColor2, 0.8);
+  const lip = std(`#${new THREE.Color(look.skin).lerp(new THREE.Color('#a8433f'), 0.6).getHexString()}`, 0.55);
+  const iris = std(look.irisColor ?? '#4a3426', 0.25);
   const vrWhite = std('#eef0f4', 0.3);
   const vrDark = std('#12151b', 0.25);
-  const list = [shirt, pants, skin, hair, hat, shoes, dark, white, cheek, accent, prop, paper, book, paddle, laptop, vrWhite, vrDark, roleAccent, hardhat, vest, reflect, blazer, coat, tube, beard, frame, outfit, outfit2];
+  const list = [shirt, pants, skin, hair, hat, shoes, dark, white, cheek, accent, prop, paper, book, paddle, laptop, vrWhite, vrDark, roleAccent, hardhat, vest, reflect, blazer, coat, tube, beard, frame, outfit, outfit2, lip, iris];
   const laptopScreen = new THREE.MeshBasicMaterial({ color, toneMapped: false });
   const flat = (c: string, map: THREE.Texture, opacity: number) =>
     new THREE.MeshBasicMaterial({ color: c, map, transparent: true, opacity, depthWrite: false, toneMapped: false });
@@ -119,6 +123,8 @@ export function createMats(color: string, look: Look, roleColor: string): CharMa
     frame,
     outfit,
     outfit2,
+    lip,
+    iris,
     vrWhite,
     vrDark,
     aura: new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),

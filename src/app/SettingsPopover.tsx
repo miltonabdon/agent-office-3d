@@ -206,6 +206,10 @@ export function SettingsPopover({ onClose }: { onClose: () => void }) {
           />
         </div>
 
+        <div className={row}>
+          <Switch id="set-caricatures" label={t('app.settings.caricatures')} checked={settings.caricatures} onChange={(caricatures) => update({ caricatures })} />
+        </div>
+
         {settings.map === 'house' && (
           <div className={row}>
             <Switch id="set-readymodels" label={t('app.settings.readyModels')} checked={settings.readyModels} onChange={(readyModels) => update({ readyModels })} />

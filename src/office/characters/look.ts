@@ -32,6 +32,8 @@ export interface Look {
   outfitColor2: string;
   /** Set for female names: draws lashes, lips and earrings. */
   feminine?: boolean;
+  /** Eye color of the sculpted characters. */
+  irisColor?: string;
   /** Slight per-character height variation. */
   height: number;
 }

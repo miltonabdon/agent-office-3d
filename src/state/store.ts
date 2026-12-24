@@ -49,6 +49,8 @@ export interface Settings {
   archetypes: boolean;
   /** Show a character first name per role (parody easter egg, opt-in). */
   castNames: boolean;
+  /** Original sculpted characters for the first agents on screen. */
+  caricatures: boolean;
   /** Opt-in documentary mode: letterbox + narrator captions while following/selecting an agent (off by default). */
   documentary: boolean;
   /** Opt-in title-card opening when the office loads (off by default). */
@@ -169,6 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sonOfAnton: false,
   archetypes: true,
   castNames: false,
+  caricatures: true,
   documentary: false,
   titleCard: false,
   eventEffects: false,
@@ -212,6 +215,7 @@ export function sanitizeSettings(raw: unknown, base: Settings): Settings {
     sonOfAnton: bool(r.sonOfAnton, base.sonOfAnton),
     archetypes: bool(r.archetypes, base.archetypes),
     castNames: bool(r.castNames, base.castNames),
+    caricatures: bool(r.caricatures, base.caricatures),
     documentary: bool(r.documentary, base.documentary),
     titleCard: bool(r.titleCard, base.titleCard),
     eventEffects: bool(r.eventEffects, base.eventEffects),

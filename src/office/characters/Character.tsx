@@ -34,6 +34,9 @@ import type { AgentSim } from './crowd.ts';
 import { ARM_LEN, charGeo, HEAD_OFFSET, HEAD_R, HIP_Y, LEG_X, NECK_Y, SHOULDER_X, SHOULDER_Y } from './geometry.ts';
 import { portraitSpec } from './portrait.ts';
 import { slotFor } from './cast/variants.ts';
+import { claimToon } from './toons/roster.ts';
+import { presentationOf } from './presentation.ts';
+import { ToonBody } from './toons/ToonBody.tsx';
 import { createMats, disposeMats, GLYPH_COUNT } from './mats.ts';
 import { addDelta, archetypeDelta, neutralPose as neutral, type Pose } from './poses/index.ts';
 import { Beard, Eyewear, Feminine } from './parts/Face.tsx';
@@ -91,18 +94,24 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
   const slot = slotFor(key, roleId, agent.name, new Set(Object.keys(useOfficeStore.getState().agents)));
   const spec = useMemo(() => portraitSpec(key, roleId, archetypesOn, agent.name, slot), [key, roleId, archetypesOn, agent.name, slot]);
   const { look, gear, hairLook, accessory } = spec;
-  const mats = useMemo(() => createMats(agent.color, look, role.color), [agent.color, look, role.color]);
+  // An original sculpted character replaces the role look for the first agents on screen; the name stays.
+  const caricatures = useOfficeStore((st) => st.settings.caricatures);
+  const toon = caricatures && agent.kind !== 'subagent'
+    ? claimToon(key, new Set(Object.keys(useOfficeStore.getState().agents)), presentationOf(agent.name))
+    : undefined;
+  const dressed = useMemo(() => (toon ? { ...look, ...toon.colors } : look), [look, toon]);
+  const mats = useMemo(() => createMats(agent.color, dressed, role.color), [agent.color, dressed, role.color]);
   const body = useMemo(() => outfitBody(look, mats), [look, mats]);
   useEffect(() => () => disposeMats(mats), [mats]);
   const baseScale = CHARACTER_SCALE * look.height * (agent.kind === 'subagent' ? SUBAGENT_SCALE : 1);
   const build = crowd.map.builds?.[roleId];
-  const wide = build?.w ?? 1;
-  const tall = build?.h ?? 1;
+  const wide = toon?.w ?? build?.w ?? 1;
+  const tall = toon?.h ?? build?.h ?? 1;
   // House map only: bigger eyes with whites, and brows / mouth that follow the role and the state.
   const mood = build ? expressionOf(roleId, agent.state) : null;
   // House map only: ready-made models, unless the setting asks for the procedural characters.
   const readyModels = useOfficeStore((st) => st.settings.readyModels);
-  const glb = build !== undefined && readyModels;
+  const glb = !toon && build !== undefined && readyModels;
 
   const rig = useMemo(
     () => ({
@@ -672,7 +681,11 @@ export const Character = memo(function Character({ sim, agent, showLabels, shado
           </Suspense>
         )}
         <group ref={rig.body}>
-          {!glb && (
+          {toon && (
+            <ToonBody toon={toon} mats={mats} shadows={shadows} joints={rig} hand={handProps} book={bookProp} lap={laptopProp} headGear={vrHeadset}
+              padL={<VrPad ref={rig.vrPadL} mats={mats} />} padR={<VrPad ref={rig.vrPadR} mats={mats} />} />
+          )}
+          {!glb && !toon && (
             <>
           {/* legs */}
           <group ref={rig.legL} position={[LEG_X, HIP_Y, 0]}>
