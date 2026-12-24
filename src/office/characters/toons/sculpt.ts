@@ -34,6 +34,11 @@ class Sculpt {
     this.add(m, new THREE.SphereGeometry(1, 12, 9), p, s, r);
   }
 
+  /** A speck too small to show its shape: 8 triangles, where a ball costs 192. */
+  dot(m: MatKey, p: V, radius: number) {
+    this.add(m, new THREE.SphereGeometry(1, 4, 2), p, [radius, radius, radius]);
+  }
+
   box(m: MatKey, p: V, s: V, r?: V) {
     this.add(m, new THREE.BoxGeometry(1, 1, 1), p, s, r);
   }
@@ -173,7 +178,7 @@ function facialHair(s: Sculpt, toon: Toon) {
       const y = -0.1 - rnd() * 0.13;
       if (Math.abs(x) < 0.055 && y > -0.135) continue;
       if (Math.abs(x) > 0.19 * taper(y, toon.face.jaw)) continue;
-      s.ball('beard', face(toon, x, y, -0.001), [0.0028, 0.0028, 0.0028]);
+      s.dot('beard', face(toon, x, y, -0.001), 0.0028);
     }
   }
   if (toon.facial === 'mustache' || toon.facial === 'full') {
